@@ -1,0 +1,2256 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Schedule I — Wiki & Command Center</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            wikiBg: '#090d16',
+            wikiCard: '#111827',
+            wikiHover: '#1a2436',
+            wikiBorder: '#1f2d42',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background-color: #090d16;
+      color: #cbd5e1;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #090d16; }
+    ::-webkit-scrollbar-thumb { background: #1f2d42; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334769; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #1a2436;
+      height: 7px;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: #10b981;
+      cursor: pointer;
+      border: 3px solid #090d16;
+      box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.55);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.12); }
+
+    .mutation-glow {
+      box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.55), 0 8px 20px -6px rgba(16, 185, 129, 0.25);
+    }
+
+    .map-pin {
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .map-pin:hover {
+      transform: scale(1.22);
+      filter: drop-shadow(0 0 6px rgba(255,255,255,0.45));
+    }
+    .map-pin-active {
+      transform: scale(1.28);
+      filter: drop-shadow(0 0 8px rgba(16, 185, 129, 0.9));
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade { animation: fadeIn 0.16s ease-out forwards; }
+  </style>
+</head>
+<body class="h-screen w-screen overflow-hidden flex bg-wikiBg text-slate-200 selection:bg-emerald-500/25 selection:text-emerald-200">
+
+  <!-- ==================== MOBILE SIDEBAR BACKDROP ==================== -->
+  <div id="mobile-backdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-40 hidden lg:hidden"></div>
+
+  <!-- ==================== LEFT SIDEBAR (APP SHELL) ==================== -->
+  <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-50 w-64 shrink-0 bg-wikiCard border-r border-wikiBorder flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+    <!-- Brand -->
+    <div class="h-16 px-4 flex items-center justify-between border-b border-wikiBorder shrink-0">
+      <button onclick="switchTab('lab')" class="flex items-center gap-2.5 text-left group">
+        <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/35 flex items-center justify-center shrink-0 group-hover:bg-emerald-500/25 transition">
+          <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6m-5 0v5.5L5.2 16.8A2 2 0 006.9 20h10.2a2 2 0 001.7-3.2L14 8.5V3m-4 9h4" />
+          </svg>
+        </div>
+        <div>
+          <div class="text-sm font-extrabold text-slate-100 tracking-tight leading-tight flex items-center gap-1.5">
+            Schedule I
+            <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">WIKI</span>
+          </div>
+          <div class="text-[11px] text-slate-400 leading-tight mt-0.5">Command Center</div>
+        </div>
+      </button>
+      <button onclick="toggleMobileSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-wikiHover" aria-label="Tutup Menu">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <!-- Sidebar Navigation (7 Tabs) -->
+    <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+      <div class="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500">Produksi & Racikan</div>
+      <button onclick="switchTab('lab')" id="nav-lab" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-left">
+        <span class="text-base">🧪</span><span>Lab Racik</span>
+      </button>
+      <button onclick="switchTab('recipes')" id="nav-recipes" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-left">
+        <span class="text-base">📖</span><span>Buku Resep</span>
+      </button>
+
+      <div class="px-3 pt-3.5 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500">Wiki Hyland Point</div>
+      <button onclick="switchTab('map')" id="nav-map" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-left">
+        <span class="text-base">🗺️</span><span>Peta Hyland Point</span>
+      </button>
+      <button onclick="switchTab('wiki')" id="nav-wiki" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-left">
+        <span class="text-base">📚</span><span>Ensiklopedia Wiki</span>
+      </button>
+
+      <div class="px-3 pt-3.5 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500">Manajemen & Progres</div>
+      <button onclick="switchTab('dealers')" id="nav-dealers" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-left">
+        <span class="text-base">🤝</span><span>Dealer & Pelanggan</span>
+      </button>
+      <button onclick="switchTab('guides')" id="nav-guides" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-left">
+        <span class="text-base">🌿</span><span>Panduan & Kalkulator</span>
+      </button>
+      <button onclick="switchTab('roadmap')" id="nav-roadmap" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-left">
+        <span class="text-base">🚀</span><span>Roadmap & Trik Cuan</span>
+      </button>
+    </nav>
+
+    <!-- Bottom Actions -->
+    <div class="p-3 border-t border-wikiBorder shrink-0 space-y-2">
+      <button onclick="openAssetModal()" class="w-full py-2 px-3 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/35 text-cyan-300 font-bold text-xs transition flex items-center justify-center gap-2">
+        <span>🖼️</span><span>Gambar & Daftar Slug</span>
+      </button>
+      <button onclick="openRandomArticle()" class="w-full py-2 px-3 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/35 text-purple-300 font-bold text-xs transition flex items-center justify-center gap-2">
+        <span>🎲</span><span>Artikel Wiki Acak</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ==================== RIGHT SHELL (TOP BAR + INDEPENDENT VIEWPORT) ==================== -->
+  <div class="flex-1 flex flex-col min-w-0 h-screen overflow-hidden relative">
+
+    <!-- Top Header Bar -->
+    <header class="h-16 shrink-0 bg-wikiCard/95 backdrop-blur-md border-b border-wikiBorder px-3 sm:px-5 flex items-center justify-between gap-2 sm:gap-3 z-30">
+      <div class="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
+        <!-- Mobile Hamburger -->
+        <button onclick="toggleMobileSidebar(true)" class="lg:hidden p-2 rounded-xl bg-wikiBg border border-wikiBorder text-slate-300 hover:text-white shrink-0" aria-label="Buka Menu">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+
+        <!-- Global Instant Search -->
+        <div class="relative flex-1 max-w-lg">
+          <input type="text" id="global-search-input"
+            placeholder="Cari item, bahan, resep, efek, peta, NPC..."
+            oninput="handleGlobalSearch(this.value)"
+            onfocus="handleGlobalSearch(this.value)"
+            autocomplete="off"
+            class="w-full bg-wikiBg border border-wikiBorder rounded-xl pl-9 pr-3 py-2 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition" />
+          <svg class="w-4 h-4 text-slate-500 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" />
+          </svg>
+          <div id="global-search-dropdown" class="hidden absolute left-0 right-0 top-full mt-2 bg-wikiCard border border-wikiBorder rounded-2xl shadow-2xl max-h-96 overflow-y-auto z-50 divide-y divide-wikiBorder"></div>
+        </div>
+      </div>
+
+      <!-- Topbar Action Buttons -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button onclick="openRandomArticle()" title="Artikel Wiki Acak" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/35 text-purple-300 text-xs font-bold transition flex items-center gap-1.5">
+          <span>🎲</span><span class="hidden xl:inline">Artikel Acak</span>
+        </button>
+        <button onclick="openAssetModal()" title="Pengaturan Gambar & Fallback" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/35 text-cyan-300 text-xs font-bold transition flex items-center gap-1.5">
+          <span>🖼️</span><span class="hidden md:inline">Gambar & Fallback</span>
+        </button>
+        <button onclick="switchTab('roadmap')" class="hidden sm:flex items-center gap-2 bg-wikiBg hover:bg-wikiHover border border-wikiBorder px-3 py-1.5 rounded-xl transition">
+          <div class="min-w-[100px]">
+            <div class="flex items-center justify-between text-[11px] font-semibold mb-1">
+              <span class="text-slate-300">Progres</span>
+              <span id="header-progress-pct" class="font-mono font-bold text-emerald-400">0%</span>
+            </div>
+            <div class="w-full h-1.5 bg-wikiCard rounded-full overflow-hidden">
+              <div id="header-progress-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== INDEPENDENT SCROLLABLE MAIN CONTENT ==================== -->
+    <main id="main-content" class="flex-1 overflow-y-auto overflow-x-hidden relative scroll-smooth">
+      <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-7 space-y-6">
+
+        <!-- ========================================================== -->
+        <!-- TAB 1: 🧪 LAB RACIK (TRANSPARENT PROFIT BREAKDOWN)         -->
+        <!-- ========================================================== -->
+        <section id="view-lab" class="space-y-5 animate-fade">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <!-- Left Column: Base Product & 16 Ingredients -->
+            <div class="lg:col-span-6 xl:col-span-7 space-y-5">
+              <div class="bg-wikiCard border border-wikiBorder rounded-2xl p-4 sm:p-5">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <h2 class="text-sm font-extrabold text-slate-100 uppercase tracking-wide">1. Pilih Produk Dasar</h2>
+                  <span class="text-[11px] text-slate-400">7 Produk • Klik untuk ganti</span>
+                </div>
+                <div id="base-product-grid" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5"></div>
+              </div>
+
+              <div class="bg-wikiCard border border-wikiBorder rounded-2xl p-4 sm:p-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-3.5">
+                  <div>
+                    <h2 class="text-sm font-extrabold text-slate-100 uppercase tracking-wide">2. Tambah Bahan Gas-Mart</h2>
+                    <p class="text-xs text-slate-400 mt-0.5">Kartu menyala <span class="text-emerald-400 font-semibold">hijau</span> memicu mutasi efek.</p>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button onclick="undoStep()" id="btn-undo" class="px-3 py-1.5 rounded-xl bg-wikiHover hover:bg-slate-700 border border-wikiBorder text-xs font-semibold text-slate-200 transition disabled:opacity-40">↩️ Undo</button>
+                    <button onclick="resetMix()" id="btn-reset" class="px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-xs font-semibold text-rose-400 transition disabled:opacity-40">🗑️ Reset</button>
+                  </div>
+                </div>
+                <div class="relative mb-3.5">
+                  <input type="text" id="lab-ing-search" placeholder="Cari bahan atau efek..."
+                    oninput="renderLabIngredients()"
+                    class="w-full bg-wikiBg border border-wikiBorder rounded-xl pl-9 pr-3 py-2 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition" />
+                  <svg class="w-4 h-4 text-slate-500 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" /></svg>
+                </div>
+                <div id="ingredients-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+              </div>
+            </div>
+
+            <!-- Right Column: Step-by-Step Profit Breakdown Receipt -->
+            <div class="lg:col-span-6 xl:col-span-5 space-y-4">
+              <div class="bg-wikiCard border border-wikiBorder rounded-2xl p-4 sm:p-5 space-y-4">
+                <!-- Product Header -->
+                <div class="flex items-start justify-between gap-3 pb-3.5 border-b border-wikiBorder">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div id="summary-product-img" class="w-12 h-12 rounded-xl bg-wikiBg border border-wikiBorder flex items-center justify-center shrink-0 overflow-hidden"></div>
+                    <div class="min-w-0">
+                      <span id="summary-cat-badge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full"></span>
+                      <h3 id="summary-product-name" class="text-lg sm:text-xl font-extrabold text-slate-100 mt-1 truncate">OG Kush</h3>
+                    </div>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <div class="text-[11px] text-slate-400">Total Pengali</div>
+                    <div id="summary-multiplier" class="text-xl font-mono font-extrabold text-emerald-400">+10%</div>
+                  </div>
+                </div>
+
+                <!-- Mode Hitung Toggle (Per 1 Unit vs Per 1 Batch) -->
+                <div class="grid grid-cols-2 gap-1.5 bg-wikiBg p-1 rounded-xl border border-wikiBorder">
+                  <button onclick="setLabCalcMode('unit')" id="btn-mode-unit" class="py-2 px-2.5 rounded-lg text-xs font-bold transition">📦 Per 1 Unit</button>
+                  <button onclick="setLabCalcMode('batch')" id="btn-mode-batch" class="py-2 px-2.5 rounded-lg text-xs font-bold transition">🌱 Per 1 Batch (×8)</button>
+                </div>
+
+                <!-- Base Market Value Explanation -->
+                <div class="bg-wikiBg/80 border border-wikiBorder rounded-xl p-3 space-y-1">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="font-bold text-slate-200">Harga Jual Dasar (Base Market Value)</span>
+                    <span id="summary-base-market" class="font-mono font-extrabold text-slate-100">$35 / unit</span>
+                  </div>
+                  <p class="text-[11px] text-slate-400 leading-snug">Patokan nilai jual dasar game per 1 unit (<b>bukan</b> harga beli biji), dikalikan total pengali efek.</p>
+                </div>
+
+                <!-- Editable Modal Produksi Awal + Kemasan -->
+                <div class="bg-wikiBg border border-wikiBorder rounded-xl p-3.5 space-y-3">
+                  <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                      <label for="input-prod-cost" class="text-xs font-bold text-amber-300">Modal Produksi Awal / 1 Unit ($)</label>
+                      <div id="prod-cost-presets" class="flex flex-wrap items-center gap-1"></div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <div class="relative flex-1">
+                        <span class="absolute left-3 top-2 text-xs font-mono font-bold text-amber-400">$</span>
+                        <input type="number" id="input-prod-cost" min="0" step="0.5" value="5"
+                          oninput="onCustomProdCostInput(this.value)"
+                          class="w-full bg-wikiCard border border-wikiBorder rounded-lg pl-7 pr-3 py-1.5 font-mono text-sm font-bold text-slate-100 focus:outline-none focus:border-amber-400" />
+                      </div>
+                      <span id="prod-cost-formula-hint" class="text-[11px] text-slate-400 leading-tight max-w-[55%]"></span>
+                    </div>
+                  </div>
+
+                  <div class="pt-2.5 border-t border-wikiBorder">
+                    <div class="text-xs font-bold text-slate-300 mb-1.5">Modal Kemasan / Unit (Opsional)</div>
+                    <div id="packaging-pills" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5"></div>
+                  </div>
+                </div>
+
+                <!-- A. RECEIPT: HARGA SARAN & PROFIT STANDAR -->
+                <div class="bg-wikiBg border border-wikiBorder rounded-xl p-3.5 space-y-2 text-xs">
+                  <div class="flex items-center justify-between pb-1.5 border-b border-wikiBorder">
+                    <span class="font-extrabold text-slate-200 uppercase tracking-wide text-[11px]">A. Harga Saran & Profit Standar</span>
+                    <span id="receipt-a-mode-tag" class="font-mono text-[10px] px-2 py-0.5 rounded bg-wikiCard text-slate-400">1 Unit</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-slate-400">1. Harga Jual Dasar</span>
+                    <span id="rec-a-base" class="font-mono text-slate-200">$35</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-slate-400">2. Tambahan Efek (<span id="rec-a-mult-pct">+10%</span>)</span>
+                    <span id="rec-a-effect-add" class="font-mono text-emerald-400">+$4</span>
+                  </div>
+                  <div class="flex justify-between font-bold text-slate-100 pt-1 border-t border-wikiBorder/60">
+                    <span>→ Harga Saran (Suggested Price)</span>
+                    <span id="rec-a-suggested" class="font-mono text-sm text-white">$39</span>
+                  </div>
+
+                  <div class="pt-2 mt-1 border-t border-wikiBorder space-y-1">
+                    <div class="text-[11px] font-bold text-slate-400">3. Rincian Modal:</div>
+                    <div class="flex justify-between pl-2">
+                      <span class="text-slate-400">• Modal Awal Produksi</span>
+                      <span id="rec-a-cost-prod" class="font-mono text-amber-400">-$5</span>
+                    </div>
+                    <div class="flex justify-between pl-2">
+                      <span class="text-slate-400">• Modal Bahan Campuran (<span id="rec-a-ing-count">0</span> bahan)</span>
+                      <span id="rec-a-cost-ing" class="font-mono text-amber-400">-$0</span>
+                    </div>
+                    <div class="flex justify-between pl-2">
+                      <span class="text-slate-400">• Modal Kemasan</span>
+                      <span id="rec-a-cost-pack" class="font-mono text-amber-400">-$0</span>
+                    </div>
+                    <div class="flex justify-between font-bold text-amber-300 pt-1 border-t border-wikiBorder/60">
+                      <span>Total Modal</span>
+                      <span id="rec-a-total-cost" class="font-mono">-$5</span>
+                    </div>
+                  </div>
+
+                  <div class="mt-2 p-2.5 rounded-xl bg-wikiCard border border-emerald-500/35">
+                    <div class="flex items-center justify-between">
+                      <span class="font-extrabold text-slate-100">4. Profit Bersih (Harga Saran)</span>
+                      <span id="rec-a-profit" class="font-mono text-base font-extrabold text-emerald-400">+$34</span>
+                    </div>
+                    <div id="rec-a-profit-formula" class="font-mono text-[11px] text-slate-400 mt-0.5 text-right">($39 - $5 = +$34 | Margin +680%)</div>
+                  </div>
+                </div>
+
+                <!-- B. RECEIPT: SIMULASI JUAL DI HP + CURFEW BONUS -->
+                <div class="bg-wikiBg border border-purple-500/35 rounded-xl p-3.5 space-y-3 text-xs">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-extrabold text-purple-300 uppercase tracking-wide text-[11px]">B. Simulasi Jual HP & Curfew</span>
+                    <span id="markup-accept-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400">1.40x Aman</span>
+                  </div>
+
+                  <!-- Markup Slider -->
+                  <div class="space-y-1.5">
+                    <div class="flex items-center justify-between">
+                      <span class="text-slate-300 font-semibold">📱 Markup Harga HP</span>
+                      <span id="markup-label" class="font-mono font-bold text-emerald-400 bg-emerald-500/15 px-2 py-0.5 rounded">1.40x (+40%)</span>
+                    </div>
+                    <input type="range" id="markup-slider" min="100" max="170" step="5" value="140" class="w-full" oninput="updateMarkup(this.value)" />
+                  </div>
+
+                  <!-- Curfew Checkbox -->
+                  <label class="flex items-start gap-2.5 p-2.5 rounded-lg bg-wikiCard border border-wikiBorder cursor-pointer hover:border-purple-500/50 transition">
+                    <input type="checkbox" id="curfew-toggle" onchange="toggleCurfew(this.checked)" class="mt-0.5 accent-purple-500 w-4 h-4 shrink-0" />
+                    <div>
+                      <div class="font-bold text-purple-300">🌙 Aktifkan Curfew Bonus (+20%)</div>
+                      <div class="text-[11px] text-slate-400">Berlaku untuk transaksi malam (9 PM – 5 AM), dihitung +20% dari Harga Pasang di HP.</div>
+                    </div>
+                  </label>
+
+                  <!-- Numbered Receipt 1-6 -->
+                  <div class="space-y-1.5 pt-1 border-t border-wikiBorder">
+                    <div class="flex justify-between">
+                      <span class="text-slate-400">1. Harga Saran</span>
+                      <span id="rec-b-suggested" class="font-mono text-slate-200">$39</span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span class="text-slate-400">2. Markup HP (<span id="rec-b-markup-pct">1.40x / +40%</span>)</span>
+                      <span id="rec-b-markup-add" class="font-mono text-cyan-400">+$16</span>
+                    </div>
+                    <div class="flex justify-between font-bold text-slate-100">
+                      <span>→ Harga Pasang di HP</span>
+                      <span id="rec-b-hp-price" class="font-mono">$55</span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span class="text-slate-400">3. Curfew Bonus (+20% dari <span id="rec-b-curfew-base">$55</span>)</span>
+                      <span id="rec-b-curfew-add" class="font-mono text-slate-500">$0 (Nonaktif)</span>
+                    </div>
+                    <div class="flex justify-between font-bold text-slate-100 pt-1 border-t border-wikiBorder/60">
+                      <span>4. Total Uang Diterima</span>
+                      <span id="rec-b-total-rev" class="font-mono text-sm text-white">$55</span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span class="text-slate-400">5. Dikurangi Total Modal</span>
+                      <span id="rec-b-total-cost" class="font-mono text-amber-400">-$5</span>
+                    </div>
+                  </div>
+
+                  <div class="p-2.5 rounded-xl bg-wikiCard border border-emerald-500/45">
+                    <div class="flex items-center justify-between">
+                      <span class="font-extrabold text-slate-100">6. Profit Bersih Final</span>
+                      <span id="rec-b-final-profit" class="font-mono text-lg font-extrabold text-emerald-400">+$50</span>
+                    </div>
+                    <div id="rec-b-final-formula" class="font-mono text-[11px] text-slate-400 mt-0.5 text-right">($55 - $5 = +$50)</div>
+                  </div>
+
+                  <!-- Comparison Bar -->
+                  <div class="grid grid-cols-2 gap-2 pt-1 text-[11px]">
+                    <div class="bg-wikiCard border border-wikiBorder rounded-lg p-2">
+                      <div class="text-slate-400">Profit Tanpa Curfew</div>
+                      <div id="rec-b-cmp-no" class="font-mono font-bold text-slate-200 mt-0.5">+$50</div>
+                    </div>
+                    <div class="bg-purple-500/10 border border-purple-500/30 rounded-lg p-2">
+                      <div class="text-purple-300">Profit Dengan Curfew</div>
+                      <div id="rec-b-cmp-yes" class="font-mono font-bold text-purple-200 mt-0.5">+$61 (+$11 malam)</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Sequence & Active Effects -->
+                <div>
+                  <div class="flex items-center justify-between mb-1.5">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-300">Urutan Bahan (<span id="step-count">0</span>)</h4>
+                    <span class="text-[11px] text-slate-500">Klik ✕ untuk hapus</span>
+                  </div>
+                  <div id="sequence-chips" class="flex flex-wrap items-center gap-1.5 min-h-[40px] p-2.5 rounded-xl bg-wikiBg border border-wikiBorder"></div>
+                </div>
+
+                <div id="warning-banner" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/35 text-xs text-rose-200 flex items-start gap-2">
+                  <span>⚠️</span><div id="warning-text"></div>
+                </div>
+
+                <div>
+                  <div class="flex items-center justify-between mb-1.5">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-300">Efek Aktif</h4>
+                    <span id="slots-counter" class="text-xs font-mono font-semibold text-slate-400">1 / 8 Efek</span>
+                  </div>
+                  <div class="w-full h-2 bg-wikiBg rounded-full overflow-hidden border border-wikiBorder mb-2.5">
+                    <div id="slots-progress" class="h-full bg-emerald-500 transition-all duration-300 rounded-full" style="width: 12.5%"></div>
+                  </div>
+                  <div id="active-effects-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+                </div>
+
+                <!-- Save & Copy -->
+                <div class="space-y-2.5 pt-2 border-t border-wikiBorder">
+                  <div id="save-recipe-box" class="hidden bg-wikiBg border border-emerald-500/40 rounded-xl p-3 space-y-2">
+                    <label class="text-xs font-semibold text-emerald-400 block">Nama Resep Custom:</label>
+                    <div class="flex gap-2">
+                      <input type="text" id="save-recipe-name" placeholder="Contoh: Meth Sultan 3 Bahan" class="flex-1 bg-wikiCard border border-wikiBorder rounded-lg px-3 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-emerald-500" />
+                      <button onclick="confirmSaveRecipe()" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-wikiBg font-bold text-xs">Simpan</button>
+                      <button onclick="toggleSaveBox(false)" class="px-2.5 py-1.5 rounded-lg bg-wikiHover text-slate-300 text-xs">Batal</button>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2.5">
+                    <button onclick="toggleSaveBox(true)" class="py-2.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-wikiBg font-bold text-xs sm:text-sm transition flex items-center justify-center gap-1.5"><span>💾</span> Simpan Resep</button>
+                    <button onclick="copyCurrentRecipe()" class="py-2.5 px-3 rounded-xl bg-wikiHover hover:bg-slate-700 border border-wikiBorder text-slate-100 font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-1.5"><span>📋</span> Salin Rincian</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- TAB 2: 📖 BUKU RESEP (18+ CURATED & SAVED)                 -->
+        <!-- ========================================================== -->
+        <section id="view-recipes" class="hidden space-y-5 animate-fade">
+          <div class="bg-wikiCard border border-wikiBorder rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-100">📖 Buku Resep Pilihan & Resep Saya</h2>
+              <p class="text-xs sm:text-sm text-slate-400">Klik <b>Buka di Lab</b> untuk langsung melihat rincian modal, profit bersih, dan memodifikasinya.</p>
+            </div>
+            <div class="relative w-full sm:w-72 shrink-0">
+              <input type="text" id="recipe-search" placeholder="Cari resep, bahan, atau efek..."
+                oninput="renderRecipesPage()"
+                class="w-full bg-wikiBg border border-wikiBorder rounded-xl pl-9 pr-3 py-2 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition" />
+              <svg class="w-4 h-4 text-slate-500 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" /></svg>
+            </div>
+          </div>
+          <div id="recipe-category-filters" class="flex flex-wrap items-center gap-2"></div>
+          <div id="recipes-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- TAB 3: 🗺️ PETA HYLAND POINT (SVG + CUSTOM MAP IMAGE)       -->
+        <!-- ========================================================== -->
+        <section id="view-map" class="hidden space-y-5 animate-fade">
+          <div class="bg-wikiCard border border-wikiBorder rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div>
+                <h2 class="text-lg font-extrabold text-slate-100">🗺️ Peta Interaktif Hyland Point</h2>
+                <p class="text-xs sm:text-sm text-slate-400">24 pin lokasi penting di 6 distrik. Mendukung peta screenshot kustom (`hyland-map`).</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="flex items-center bg-wikiBg border border-wikiBorder p-1 rounded-xl">
+                  <button onclick="setMapDisplayMode('svg')" id="btn-map-svg" class="px-3 py-1 rounded-lg text-xs font-bold transition">📐 Peta Vektor SVG</button>
+                  <button onclick="setMapDisplayMode('img')" id="btn-map-img" class="px-3 py-1 rounded-lg text-xs font-bold transition">🖼️ Peta Screenshot</button>
+                </div>
+              </div>
+            </div>
+            <div id="map-filter-pills" class="flex flex-wrap items-center gap-1.5"></div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div class="lg:col-span-8 bg-wikiCard border border-wikiBorder rounded-2xl p-3 sm:p-4 overflow-hidden">
+              <div class="relative w-full aspect-[16/10] bg-[#070b13] rounded-xl border border-wikiBorder overflow-hidden">
+                <!-- Optional Custom Screenshot Layer -->
+                <img id="custom-map-img" alt="Peta Hyland Point" class="hidden absolute inset-0 w-full h-full object-cover opacity-90" />
+                <div id="custom-map-fallback-note" class="hidden absolute top-2 left-2 z-20 px-2.5 py-1 rounded-lg bg-wikiBg/90 border border-amber-500/40 text-[11px] text-amber-300">
+                  Gambar <code class="font-mono">hyland-map</code> belum dimuat — menampilkan SVG. Atur di menu 🖼️ Gambar.
+                </div>
+
+                <!-- Interactive SVG Map + Pins -->
+                <svg id="hyland-svg" viewBox="0 0 800 500" class="relative z-10 w-full h-full select-none">
+                  <g id="svg-vector-bg">
+                    <defs>
+                      <pattern id="gridPattern" width="40" height="40" patternUnits="userSpaceOnUse">
+                        <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1e293b" stroke-width="0.6" stroke-opacity="0.45"/>
+                      </pattern>
+                    </defs>
+                    <rect width="800" height="500" fill="url(#gridPattern)" />
+                    <polygon points="20,25 255,25 265,245 20,255" fill="#06b6d4" fill-opacity="0.11" stroke="#06b6d4" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="5 3" />
+                    <text x="40" y="52" fill="#22d3ee" font-size="13" font-weight="800" opacity="0.85" letter-spacing="1.5">WESTVILLE</text>
+                    <polygon points="265,25 535,25 525,220 275,235" fill="#10b981" fill-opacity="0.12" stroke="#10b981" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="5 3" />
+                    <text x="345" y="52" fill="#34d399" font-size="13" font-weight="800" opacity="0.85" letter-spacing="1.5">NORTHTOWN</text>
+                    <polygon points="545,25 780,25 780,225 535,220" fill="#f43f5e" fill-opacity="0.10" stroke="#f43f5e" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="5 3" />
+                    <text x="645" y="52" fill="#fb7185" font-size="13" font-weight="800" opacity="0.85" letter-spacing="1.5">SUBURBIA</text>
+                    <polygon points="20,270 265,260 275,475 20,475" fill="#a855f7" fill-opacity="0.11" stroke="#a855f7" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="5 3" />
+                    <text x="40" y="458" fill="#c084fc" font-size="13" font-weight="800" opacity="0.85" letter-spacing="1.5">DOCKS</text>
+                    <polygon points="285,250 525,235 535,475 285,475" fill="#f59e0b" fill-opacity="0.10" stroke="#f59e0b" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="5 3" />
+                    <text x="360" y="458" fill="#fbbf24" font-size="13" font-weight="800" opacity="0.85" letter-spacing="1.5">DOWNTOWN</text>
+                    <polygon points="545,235 780,240 780,475 545,475" fill="#eab308" fill-opacity="0.11" stroke="#eab308" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="5 3" />
+                    <text x="675" y="458" fill="#fde047" font-size="13" font-weight="800" opacity="0.85" letter-spacing="1.5">UPTOWN</text>
+                    <path d="M 15,262 Q 160,250 275,245 T 535,228 T 785,232" fill="none" stroke="#0284c7" stroke-width="14" stroke-opacity="0.35" stroke-linecap="round" />
+                    <path d="M 15,262 Q 160,250 275,245 T 535,228 T 785,232" fill="none" stroke="#38bdf8" stroke-width="2" stroke-opacity="0.4" stroke-dasharray="8 6" />
+                    <path d="M 140,25 L 140,475 M 405,25 L 405,475 M 655,25 L 655,475" fill="none" stroke="#475569" stroke-width="3.5" stroke-opacity="0.5" />
+                    <path d="M 20,135 L 780,135 M 20,360 L 780,360" fill="none" stroke="#475569" stroke-width="3.5" stroke-opacity="0.5" />
+                    <rect x="131" y="244" width="18" height="22" rx="3" fill="#334155" stroke="#94a3b8" stroke-width="1" />
+                    <rect x="396" y="229" width="18" height="22" rx="3" fill="#334155" stroke="#94a3b8" stroke-width="1" />
+                    <rect x="646" y="220" width="18" height="22" rx="3" fill="#334155" stroke="#94a3b8" stroke-width="1" />
+                  </g>
+                  <g id="map-pins-layer"></g>
+                </svg>
+              </div>
+              <div class="flex flex-wrap items-center gap-3 mt-3 px-1 text-[11px] text-slate-400">
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> Properti</span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> Toko & Supplier</span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Cuci Uang</span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-purple-400"></span> Zona Dealer</span>
+              </div>
+            </div>
+
+            <div class="lg:col-span-4 bg-wikiCard border border-wikiBorder rounded-2xl p-5">
+              <div id="map-infobox" class="space-y-4"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- TAB 4: 📚 ENSIKLOPEDIA WIKI (51+ ITEMS & 34 EFFECTS)       -->
+        <!-- ========================================================== -->
+        <section id="view-wiki" class="hidden space-y-5 animate-fade">
+          <div class="bg-wikiCard border border-wikiBorder rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div>
+                <h2 class="text-lg font-extrabold text-slate-100">📚 Ensiklopedia Wiki & Kamus 34 Efek</h2>
+                <p class="text-xs sm:text-sm text-slate-400">Klik item mana saja untuk membuka Wiki Infobox lengkap beserta gambar/fallback & tipsnya.</p>
+              </div>
+              <div class="relative w-full md:w-72 shrink-0">
+                <input type="text" id="wiki-local-search" placeholder="Filter item atau efek..."
+                  oninput="renderWikiContent()"
+                  class="w-full bg-wikiBg border border-wikiBorder rounded-xl pl-9 pr-3 py-2 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition" />
+                <svg class="w-4 h-4 text-slate-500 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" /></svg>
+              </div>
+            </div>
+            <div id="wiki-subtabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+          </div>
+
+          <div id="wiki-items-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- TAB 5: 🤝 DEALER & PELANGGAN                               -->
+        <!-- ========================================================== -->
+        <section id="view-dealers" class="hidden space-y-5 animate-fade">
+          <div class="bg-wikiCard border border-wikiBorder rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div>
+                <h2 class="text-lg font-extrabold text-slate-100">🤝 Pembagian 6 Dealer & Direktori NPC</h2>
+                <p class="text-xs sm:text-sm text-slate-400">Assign warga satu distrik agar dealer tidak jalan kejauhan, simpan VIP buat sendiri.</p>
+              </div>
+              <div class="relative w-full md:w-80 shrink-0">
+                <input type="text" id="npc-search" placeholder="Cari nama NPC (misal: Jessi, George)..."
+                  oninput="renderNpcSearch()"
+                  class="w-full bg-wikiBg border border-wikiBorder rounded-xl pl-9 pr-3 py-2 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition" />
+                <svg class="w-4 h-4 text-slate-500 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" /></svg>
+              </div>
+            </div>
+            <div id="npc-search-results" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-3 border-t border-wikiBorder"></div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-wikiCard border border-wikiBorder rounded-2xl p-4 flex items-start gap-3">
+              <div class="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-base shrink-0">📍</div>
+              <div><h3 class="text-sm font-extrabold text-slate-100">1. Wajib Satu Wilayah</h3><p class="text-xs text-slate-400 mt-1">Tiap dealer maksimal 8 pelanggan (komisi 20%). Assign warga satu distrik agar pengantaran super cepat.</p></div>
+            </div>
+            <div class="bg-wikiCard border border-emerald-500/30 rounded-2xl p-4 flex items-start gap-3">
+              <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-base shrink-0">🧱</div>
+              <div><h3 class="text-sm font-extrabold text-emerald-400">2. Kasih Stok Jar / Brick</h3><p class="text-xs text-slate-300 mt-1">Dealer otomatis memecah Jar (5x) & Brick (20x) menjadi satuan tanpa plastik! 1x setor awet berhari-hari.</p></div>
+            </div>
+            <div class="bg-wikiCard border border-amber-500/30 rounded-2xl p-4 flex items-start gap-3">
+              <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-base shrink-0">⭐</div>
+              <div><h3 class="text-sm font-extrabold text-amber-300">3. Simpan VIP Buat Sendiri</h3><p class="text-xs text-slate-300 mt-1">Jangan kasih VIP berbudget besar ke dealer. Jual sendiri saat <b>Late Night</b> (+20% Curfew & bebas potongan 20%).</p></div>
+            </div>
+          </div>
+
+          <div id="dealers-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- TAB 6: 🌿 PANDUAN & KALKULATOR (4 SUB-TABS)                -->
+        <!-- ========================================================== -->
+        <section id="view-guides" class="hidden space-y-5 animate-fade">
+          <div class="bg-wikiCard border border-wikiBorder rounded-2xl p-4 sm:p-5 space-y-3">
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-100">🌿 Panduan & Kalkulator Produksi</h2>
+              <p class="text-xs sm:text-sm text-slate-400">Simulator setup tanam, kalkulator hemat kemasan, manajemen karyawan, dan cuci uang.</p>
+            </div>
+            <div id="guide-subtabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+          </div>
+
+          <!-- Sub-tab 1: Tanam Cepat & Kualitas -->
+          <div id="guide-panel-grow" class="space-y-5">
+            <div class="bg-wikiCard border border-wikiBorder rounded-2xl p-4 sm:p-6">
+              <div class="mb-4">
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Simulator Interaktif</span>
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-100 mt-0.5">🌱 Simulator Setup Tanam & Kualitas</h3>
+              </div>
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                <div class="lg:col-span-7 space-y-4">
+                  <div>
+                    <label class="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-2">1. Pilih Pot</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      <button onclick="setGrowSim('pot','plastic')" id="sim-pot-plastic" class="text-left p-3 rounded-xl border transition"><div class="flex justify-between font-bold text-slate-100 text-xs"><span>Plastic Pot</span><span class="font-mono text-amber-400">$20</span></div><div class="text-[11px] text-slate-400 mt-1">Standar</div></button>
+                      <button onclick="setGrowSim('pot','moisture')" id="sim-pot-moisture" class="text-left p-3 rounded-xl border transition"><div class="flex justify-between font-bold text-slate-100 text-xs"><span>Moisture Pot</span><span class="font-mono text-amber-400">$50</span></div><div class="text-[11px] text-cyan-400 mt-1">Air +40% awet</div></button>
+                      <button onclick="setGrowSim('pot','air')" id="sim-pot-air" class="text-left p-3 rounded-xl border transition"><div class="flex justify-between font-bold text-slate-100 text-xs"><span>Air Pot</span><span class="font-mono text-amber-400">$120</span></div><div class="text-[11px] text-emerald-400 mt-1">+15% Cepat</div></button>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-2">2. Pilih Lampu (Grow Light)</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      <button onclick="setGrowSim('light','halogen')" id="sim-light-halogen" class="text-left p-3 rounded-xl border transition"><div class="flex justify-between font-bold text-slate-100 text-xs"><span>Halogen</span><span class="font-mono text-amber-400">$40</span></div><div class="text-[11px] text-slate-400 mt-1">Standar (100%)</div></button>
+                      <button onclick="setGrowSim('light','led')" id="sim-light-led" class="text-left p-3 rounded-xl border transition"><div class="flex justify-between font-bold text-slate-100 text-xs"><span>LED Grow</span><span class="font-mono text-amber-400">$80</span></div><div class="text-[11px] text-cyan-400 mt-1">+15% Cepat</div></button>
+                      <button onclick="setGrowSim('light','full')" id="sim-light-full" class="text-left p-3 rounded-xl border transition"><div class="flex justify-between font-bold text-slate-100 text-xs"><span>Full-Spectrum</span><span class="font-mono text-amber-400">$200</span></div><div class="text-[11px] text-emerald-400 mt-1">+30% Tercepat</div></button>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-2">3. Pilih Tanah (Soil)</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      <button onclick="setGrowSim('soil','normal')" id="sim-soil-normal" class="text-left p-3 rounded-xl border transition"><div class="flex justify-between font-bold text-slate-100 text-xs"><span>Soil</span><span class="font-mono text-amber-400">$10</span></div><div class="text-[11px] text-slate-400 mt-1">1x Panen</div></button>
+                      <button onclick="setGrowSim('soil','long')" id="sim-soil-long" class="text-left p-3 rounded-xl border transition"><div class="flex justify-between font-bold text-slate-100 text-xs"><span>Long-Life</span><span class="font-mono text-amber-400">$30</span></div><div class="text-[11px] text-cyan-400 mt-1">2x Panen</div></button>
+                      <button onclick="setGrowSim('soil','extralong')" id="sim-soil-extralong" class="text-left p-3 rounded-xl border transition"><div class="flex justify-between font-bold text-slate-100 text-xs"><span>Extra Long-Life</span><span class="font-mono text-amber-400">$60</span></div><div class="text-[11px] text-emerald-400 mt-1">3x Panen</div></button>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-2">4. Pupuk & Drying Rack</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <label class="flex items-start gap-2.5 p-3 rounded-xl bg-wikiBg border border-wikiBorder hover:border-slate-500 cursor-pointer"><input type="checkbox" id="sim-add-pgr" onchange="updateGrowSim()" class="mt-0.5 accent-emerald-500 w-4 h-4" /><div><div class="text-xs font-bold text-slate-100">PGR <span class="font-mono text-amber-400 ml-1">$30</span></div><div class="text-[11px] text-slate-400">+Hasil Panen (12–16), <span class="text-rose-400">-1 Kualitas</span></div></div></label>
+                      <label class="flex items-start gap-2.5 p-3 rounded-xl bg-wikiBg border border-wikiBorder hover:border-slate-500 cursor-pointer"><input type="checkbox" id="sim-add-speed" onchange="updateGrowSim()" class="mt-0.5 accent-emerald-500 w-4 h-4" /><div><div class="text-xs font-bold text-slate-100">Speed Grow <span class="font-mono text-amber-400 ml-1">$30</span></div><div class="text-[11px] text-slate-400">+50% Cepat, <span class="text-rose-400">-1 Kualitas</span></div></div></label>
+                      <label class="flex items-start gap-2.5 p-3 rounded-xl bg-wikiBg border border-wikiBorder hover:border-slate-500 cursor-pointer"><input type="checkbox" id="sim-add-fert" onchange="updateGrowSim()" class="mt-0.5 accent-emerald-500 w-4 h-4" /><div><div class="text-xs font-bold text-slate-100">Fertilizer <span class="font-mono text-amber-400 ml-1">$30</span></div><div class="text-[11px] text-slate-400"><span class="text-emerald-400">+1 Kualitas</span> (netralkan PGR)</div></div></label>
+                      <label class="flex items-start gap-2.5 p-3 rounded-xl bg-wikiBg border border-wikiBorder hover:border-slate-500 cursor-pointer"><input type="checkbox" id="sim-add-rack" onchange="updateGrowSim()" class="mt-0.5 accent-emerald-500 w-4 h-4" /><div><div class="text-xs font-bold text-slate-100">Drying Rack <span class="font-mono text-amber-400 ml-1">$250</span></div><div class="text-[11px] text-slate-400">Kualitas naik ke <span class="text-amber-300 font-semibold">Heavenly ★</span></div></div></label>
+                    </div>
+                  </div>
+                </div>
+                <div class="lg:col-span-5 bg-wikiBg border border-wikiBorder rounded-2xl p-4 sm:p-5 space-y-4">
+                  <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Hasil Analisis Setup</h4>
+                  <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-wikiCard border border-wikiBorder rounded-xl p-3"><div class="text-[11px] text-slate-400">Kecepatan Tumbuh</div><div id="gout-speed" class="text-2xl font-mono font-extrabold text-emerald-400 mt-1">145%</div></div>
+                    <div class="bg-wikiCard border border-wikiBorder rounded-xl p-3"><div class="text-[11px] text-slate-400">Biaya Setup / Pot</div><div id="gout-cost" class="text-2xl font-mono font-extrabold text-amber-400 mt-1">$380</div></div>
+                  </div>
+                  <div class="bg-wikiCard border border-wikiBorder rounded-xl p-3.5 space-y-2 text-xs">
+                    <div class="flex justify-between"><span class="text-slate-400">Hasil Panen</span><span id="gout-yield" class="font-bold text-slate-100">8–12 buds</span></div>
+                    <div class="flex justify-between pt-2 border-t border-wikiBorder"><span class="text-slate-400">Kualitas Akhir</span><span id="gout-quality" class="font-bold px-2.5 py-0.5 rounded-full">Standard</span></div>
+                    <div class="flex justify-between pt-2 border-t border-wikiBorder"><span class="text-slate-400">Ketahanan Tanah</span><span id="gout-soil" class="font-semibold text-slate-200">3x Panen</span></div>
+                  </div>
+                  <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-xs text-slate-200 leading-relaxed">
+                    <div class="font-bold text-emerald-400 mb-1">💡 Rekomendasi:</div>
+                    <p id="gout-advice"></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="bg-wikiCard border border-amber-500/30 rounded-2xl p-4"><h4 class="text-sm font-extrabold text-amber-300 mb-1">❄️ Catatan Khusus Coca Plant</h4><p class="text-xs text-slate-300">Tanaman Coca tumbuh jauh lebih lambat dari Weed. Wajib gunakan <b>Air Pot + Full-Spectrum Grow Light + Extra Long-Life Soil</b> dan Botanist agar panen daun tetap lancar memasok Cauldron.</p></div>
+              <div class="bg-wikiCard border border-purple-500/30 rounded-2xl p-4"><h4 class="text-sm font-extrabold text-purple-300 mb-1">🍄 Catatan Khusus Shrooms</h4><p class="text-xs text-slate-300">Shrooms ditanam di <b>Mushroom Bed + Substrate</b> dalam ruangan sejuk (ber-AC) dan perlu disemprot rutin. Efek bawaannya <i>Euphoric (+18%)</i> bisa langsung diubah ke <i>Zombifying (+58%)</i> dengan 1 Battery.</p></div>
+            </div>
+          </div>
+
+          <!-- Sub-tab 2: Kemasan -->
+          <div id="guide-panel-pack" class="hidden space-y-5">
+            <div class="bg-wikiCard border border-wikiBorder rounded-2xl p-4 sm:p-6">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                <div>
+                  <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">Kalkulator Interaktif</span>
+                  <h3 class="text-base sm:text-lg font-extrabold text-slate-100 mt-0.5">📊 Kalkulator Hemat Kemasan (Plastik vs Toples vs Brick)</h3>
+                </div>
+                <div class="bg-wikiBg border border-wikiBorder px-4 py-2 rounded-xl flex items-center gap-3 shrink-0">
+                  <span class="text-xs text-slate-400 font-semibold">Produksi:</span>
+                  <span id="pack-calc-val" class="text-lg font-mono font-extrabold text-emerald-400">200 unit</span>
+                </div>
+              </div>
+              <input type="range" id="pack-calc-slider" min="20" max="600" step="20" value="200" class="w-full mb-5" oninput="updatePackCalc(this.value)" />
+              <div id="pack-calc-results" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+            </div>
+          </div>
+
+          <!-- Sub-tab 3: Karyawan & Properti -->
+          <div id="guide-panel-staff" class="hidden space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="guide-staff-cards"></div>
+          </div>
+
+          <!-- Sub-tab 4: Cuci Uang & Kas -->
+          <div id="guide-panel-launder" class="hidden space-y-4">
+            <div class="bg-wikiCard border border-amber-500/35 rounded-2xl p-5">
+              <h3 class="text-base font-extrabold text-amber-300 mb-2">🏦 Limit ATM vs 4 Bisnis Cuci Uang ($20.000 / Hari)</h3>
+              <p class="text-xs sm:text-sm text-slate-300">Setor tunai lewat ATM dibatasi <b>$10.000 per minggu</b>. Beli 4 bisnis cuci uang di Ray's Real Estate (pakai saldo bank) agar kamu bisa mencuci hingga <b>$20.000 tunai setiap hari</b>:</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
+                <div class="bg-wikiBg border border-wikiBorder rounded-xl p-3.5"><div class="text-lg">🧺</div><div class="font-bold text-slate-100 text-sm mt-1">Laundromat</div><div class="font-mono text-xs text-amber-400 mt-0.5">Harga: $4.000</div><div class="font-mono text-xs text-emerald-400 font-bold mt-1">Cuci: $2.000 / hari</div></div>
+                <div class="bg-wikiBg border border-wikiBorder rounded-xl p-3.5"><div class="text-lg">✉️</div><div class="font-bold text-slate-100 text-sm mt-1">Post Office</div><div class="font-mono text-xs text-amber-400 mt-0.5">Harga: $10.000</div><div class="font-mono text-xs text-emerald-400 font-bold mt-1">Cuci: $4.000 / hari</div></div>
+                <div class="bg-wikiBg border border-wikiBorder rounded-xl p-3.5"><div class="text-lg">🚗</div><div class="font-bold text-slate-100 text-sm mt-1">Car Wash</div><div class="font-mono text-xs text-amber-400 mt-0.5">Harga: $20.000</div><div class="font-mono text-xs text-emerald-400 font-bold mt-1">Cuci: $6.000 / hari</div></div>
+                <div class="bg-wikiBg border border-wikiBorder rounded-xl p-3.5"><div class="text-lg">🌮</div><div class="font-bold text-slate-100 text-sm mt-1">Taco Ticklers</div><div class="font-mono text-xs text-amber-400 mt-0.5">Harga: $50.000</div><div class="font-mono text-xs text-emerald-400 font-bold mt-1">Cuci: $8.000 / hari</div></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- TAB 7: 🚀 ROADMAP NEW RUN & TRIK CUAN                      -->
+        <!-- ========================================================== -->
+        <section id="view-roadmap" class="hidden space-y-6 animate-fade">
+          <div class="bg-wikiCard border border-wikiBorder rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-100">🚀 Roadmap New Run (Hari 1 → Endgame)</h2>
+              <p class="text-xs sm:text-sm text-slate-400">Centang target yang selesai. Progres tersimpan otomatis & sinkron ke Topbar.</p>
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
+              <div class="text-right">
+                <div id="roadmap-total-text" class="text-sm font-mono font-bold text-emerald-400">0 / 25 (0%)</div>
+                <div class="w-32 h-2 bg-wikiBg rounded-full overflow-hidden border border-wikiBorder mt-1">
+                  <div id="roadmap-total-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+                </div>
+              </div>
+              <div id="reset-roadmap-wrap">
+                <button onclick="showResetRoadmapConfirm(true)" class="px-3 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-xs font-semibold text-rose-400 transition">🔄 Reset</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="roadmap-phases" class="space-y-4"></div>
+
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-100 mb-3 flex items-center gap-2"><span>💎</span> 6 Rahasia Pro Biar Cepat Kaya</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div class="bg-wikiCard border border-purple-500/35 rounded-2xl p-4"><div class="text-xl mb-1">⏳</div><h3 class="text-sm font-extrabold text-purple-300">1. Beku Waktu 4:00 AM</h3><p class="text-xs text-slate-300 mt-1">Waktu berhenti total di jam 4:00 AM sampai kamu tidur. Manfaatkan untuk mixing, panen, & antar pesanan Late Night santai.</p></div>
+              <div class="bg-wikiCard border border-emerald-500/35 rounded-2xl p-4"><div class="text-xl mb-1">🌙</div><h3 class="text-sm font-extrabold text-emerald-400">2. Curfew Bonus (+20%)</h3><p class="text-xs text-slate-300 mt-1">Jadwalkan semua transaksi manual ke slot <b>Late Night</b> agar selalu dapat bonus uang +20% gratis di luar harga jual HP.</p></div>
+              <div class="bg-wikiCard border border-amber-500/35 rounded-2xl p-4"><div class="text-xl mb-1">💰</div><h3 class="text-sm font-extrabold text-amber-300">3. Rumus Markup 1.4x–1.6x</h3><p class="text-xs text-slate-300 mt-1">Produk kecanduan tinggi (Green Crack, Meth, Cocaine) bisa dipasang <b>1.4x–1.6x</b> harga saran di aplikasi Products.</p></div>
+              <div class="bg-wikiCard border border-cyan-500/35 rounded-2xl p-4"><div class="text-xl mb-1">🛹</div><h3 class="text-sm font-extrabold text-cyan-300">4. Golden Skateboard</h3><p class="text-xs text-slate-300 mt-1">Beli Golden Skateboard ($1.500) di Shred Shack secepatnya. Lebih lincah dari mobil & mudah kabur dari polisi.</p></div>
+              <div class="bg-wikiCard border border-wikiBorder rounded-2xl p-4"><div class="text-xl mb-1">♻️</div><h3 class="text-sm font-extrabold text-slate-100">5. Jual Bekas di Pawn Shop</h3><p class="text-xs text-slate-300 mt-1">Jual Grow Tent & lampu Halogen lama ke Mick's Pawn Shop, lalu tawar sedikit lebih tinggi tanpa bikin bar emosinya penuh.</p></div>
+              <div class="bg-wikiCard border border-wikiBorder rounded-2xl p-4"><div class="text-xl mb-1">📦</div><h3 class="text-sm font-extrabold text-slate-100">6. Buka Direct Meeting</h3><p class="text-xs text-slate-300 mt-1">Rajin lunasi utang di Stash supplier agar cepat buka Direct Meeting—bisa beli bahan masif tatap muka tanpa antre dead drop.</p></div>
+            </div>
+          </div>
+        </section>
+
+        <footer class="border-t border-wikiBorder pt-5 pb-8 text-center text-xs text-slate-500">
+          Schedule I — Wiki & Command Center • Seluruh data progres, dealer, resep, & konfigurasi gambar tersimpan lokal di browsermu.
+        </footer>
+      </div>
+    </main>
+
+    <!-- Floating Back-to-Top Button -->
+    <button id="btn-back-top" onclick="resetScroll()" class="hidden fixed bottom-5 right-5 z-30 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-wikiBg font-extrabold text-xs shadow-xl transition flex items-center gap-1.5">
+      <span>↑</span><span>Ke Atas</span>
+    </button>
+  </div>
+
+  <!-- ==================== WIKI INFOBOX MODAL ==================== -->
+  <div id="wiki-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-xs">
+    <div class="bg-wikiCard border border-wikiBorder rounded-2xl max-w-xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden animate-fade">
+      <div class="px-4 sm:px-5 py-3.5 border-b border-wikiBorder flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="modal-icon-box" class="w-11 h-11 rounded-xl bg-wikiBg border border-wikiBorder flex items-center justify-center shrink-0 overflow-hidden"></div>
+          <div class="min-w-0">
+            <span id="modal-category" class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 block">Kategori</span>
+            <h3 id="modal-title" class="text-base sm:text-lg font-extrabold text-slate-100 truncate">Judul Item</h3>
+          </div>
+        </div>
+        <button onclick="closeWikiModal()" class="p-2 rounded-xl bg-wikiBg hover:bg-wikiHover text-slate-400 hover:text-white transition shrink-0">✕</button>
+      </div>
+      <div id="modal-body" class="p-4 sm:p-5 overflow-y-auto space-y-4 text-sm text-slate-300"></div>
+      <div id="modal-footer" class="px-4 sm:px-5 py-3 border-t border-wikiBorder bg-wikiBg/60 flex items-center justify-between gap-2 shrink-0"></div>
+    </div>
+  </div>
+
+  <!-- ==================== ASSET MANAGER & FALLBACK MODAL ==================== -->
+  <div id="asset-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-2.5 sm:p-4 bg-black/80 backdrop-blur-xs">
+    <div class="bg-wikiCard border border-wikiBorder rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-fade">
+      <div class="px-4 sm:px-5 py-3.5 border-b border-wikiBorder flex items-center justify-between gap-3 shrink-0">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold text-slate-100 flex items-center gap-2"><span>🖼️</span> Pengaturan Gambar & Daftar Slug</h3>
+          <p class="text-[11px] sm:text-xs text-slate-400">Tempel link Google Drive (otomatis dikonversi ke CDN <code class="font-mono text-cyan-300">lh3.googleusercontent.com/d/ID</code>) atau pakai folder lokal.</p>
+        </div>
+        <button onclick="closeAssetModal()" class="p-2 rounded-xl bg-wikiBg hover:bg-wikiHover text-slate-400 hover:text-white transition shrink-0">✕</button>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1">
+        <!-- Source Config -->
+        <div class="bg-wikiBg border border-wikiBorder rounded-xl p-3.5 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="text-[11px] font-bold text-slate-400 block mb-1">Mode Sumber Gambar</label>
+              <select id="asset-mode-select" onchange="updateAssetConfigField('mode', this.value)" class="w-full bg-wikiCard border border-wikiBorder rounded-lg px-2.5 py-2 text-xs text-slate-100 focus:outline-none focus:border-cyan-400">
+                <option value="auto">Otomatis (GDrive → Lokal → Ikon)</option>
+                <option value="gdrive">Hanya Link GDrive / URL Custom</option>
+                <option value="local">Hanya Folder Lokal</option>
+                <option value="icon">Hanya Ikon Fallback (Emoji)</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-slate-400 block mb-1">Folder Lokal Item</label>
+              <input type="text" id="asset-local-path" oninput="updateAssetConfigField('localPath', this.value)" class="w-full bg-wikiCard border border-wikiBorder rounded-lg px-2.5 py-2 text-xs font-mono text-slate-100 focus:outline-none focus:border-cyan-400" />
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-slate-400 block mb-1">Ekstensi File Lokal</label>
+              <select id="asset-ext-select" onchange="updateAssetConfigField('ext', this.value)" class="w-full bg-wikiCard border border-wikiBorder rounded-lg px-2.5 py-2 text-xs font-mono text-slate-100 focus:outline-none focus:border-cyan-400">
+                <option value="png">.png</option>
+                <option value="jpg">.jpg</option>
+                <option value="webp">.webp</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-wikiBorder">
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="exportAssetJson()" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 text-xs font-bold">📤 Export JSON</button>
+              <button onclick="toggleImportJsonBox()" class="px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/35 text-cyan-300 text-xs font-bold">📥 Import JSON</button>
+              <button onclick="resetAssetConfig()" class="px-3 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-400 text-xs font-semibold">🔄 Reset</button>
+            </div>
+            <span id="asset-active-count" class="text-xs font-mono text-slate-400">0 link custom</span>
+          </div>
+          <div id="asset-import-box" class="hidden space-y-2 pt-2 border-t border-wikiBorder">
+            <textarea id="asset-import-textarea" rows="3" placeholder='Tempel JSON hasil Export di sini...' class="w-full bg-wikiCard border border-wikiBorder rounded-lg p-2.5 text-xs font-mono text-slate-100 focus:outline-none focus:border-cyan-400"></textarea>
+            <div class="flex justify-end gap-2">
+              <button onclick="toggleImportJsonBox(false)" class="px-3 py-1.5 rounded-lg bg-wikiHover text-slate-300 text-xs">Batal</button>
+              <button onclick="confirmImportAssetJson()" class="px-3.5 py-1.5 rounded-lg bg-cyan-500 text-wikiBg text-xs font-bold">Terapkan Import</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter Slugs -->
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <input type="text" id="asset-slug-search" placeholder="Cari nama item atau slug..." oninput="renderAssetManagerList()" class="flex-1 bg-wikiBg border border-wikiBorder rounded-xl px-3.5 py-2 text-xs text-slate-100 focus:outline-none focus:border-cyan-400" />
+          <select id="asset-slug-cat" onchange="renderAssetManagerList()" class="bg-wikiBg border border-wikiBorder rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-cyan-400">
+            <option value="Semua">Semua Kategori</option>
+            <option value="Map">Peta Kota</option>
+            <option value="Produk Dasar">Produk Dasar</option>
+            <option value="Bahan Campuran">16 Bahan Campuran</option>
+            <option value="Peralatan">Peralatan & Mesin</option>
+            <option value="Alat & Kendaraan">Alat & Kendaraan</option>
+            <option value="Properti & Bisnis">Properti & Bisnis</option>
+          </select>
+        </div>
+
+        <!-- Slug List -->
+        <div id="asset-slug-list" class="space-y-2"></div>
+      </div>
+
+      <div class="px-4 sm:px-5 py-3 border-t border-wikiBorder bg-wikiBg/60 flex items-center justify-between gap-2 shrink-0">
+        <span class="text-[11px] text-slate-400">Pastikan akses Google Drive: <b>Anyone with the link (Viewer)</b>.</span>
+        <button onclick="closeAssetModal()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-wikiBg text-xs font-bold">Selesai & Terapkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST ==================== -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-wikiCard border border-emerald-500/50 text-slate-100 px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2 text-xs sm:text-sm font-semibold whitespace-nowrap">
+      <span id="toast-icon">✅</span>
+      <span id="toast-msg">Berhasil!</span>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CORE DATA WITH STANDARDIZED SLUGS & REALISTIC PRODUCTION COSTS
+    // =========================================================================
+
+    const CATEGORY_STYLES = {
+      Weed:    { badge: 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30', active: 'border-emerald-500 bg-emerald-500/15 ring-1 ring-emerald-500/40', text: 'text-emerald-400', icon: '🌿' },
+      Meth:    { badge: 'bg-cyan-500/15 text-cyan-400 border border-cyan-500/30',          active: 'border-cyan-500 bg-cyan-500/15 ring-1 ring-cyan-500/40',          text: 'text-cyan-400',    icon: '💎' },
+      Shrooms: { badge: 'bg-purple-500/15 text-purple-400 border border-purple-500/30',    active: 'border-purple-500 bg-purple-500/15 ring-1 ring-purple-500/40',    text: 'text-purple-400',  icon: '🍄' },
+      Cocaine: { badge: 'bg-amber-500/15 text-amber-400 border border-amber-500/30',       active: 'border-amber-500 bg-amber-500/15 ring-1 ring-amber-500/40',       text: 'text-amber-400',   icon: '❄️' }
+    };
+
+    const BASE_PRODUCTS = [
+      { id: 'og-kush', slug: 'og-kush', name: 'OG Kush', category: 'Weed', basePrice: 35, initialEffect: 'Calming', defaultProdCost: 5, batchSize: 8, batchFormula: 'Biji $30 + Tanah $10 = $40 ÷ 8 bud', pgrCost: 5.83, pgrFormula: '($30+$10+$30 PGR) ÷ 12 bud', addictiveness: 'Rendah (20%)', how: 'Tanam OG Kush Seed ($30) + Soil ($10) di Pot + Grow Light.', desc: 'Varietas weed pertama di awal game. Mudah dirawat dan cocok untuk belajar dasar mixing.' },
+      { id: 'sour-diesel', slug: 'sour-diesel', name: 'Sour Diesel', category: 'Weed', basePrice: 35, initialEffect: 'Refreshing', defaultProdCost: 5.63, batchSize: 8, batchFormula: 'Biji $35 + Tanah $10 = $45 ÷ 8 bud', pgrCost: 6.25, pgrFormula: '($35+$10+$30 PGR) ÷ 12 bud', addictiveness: 'Sedang (35%)', how: 'Tanam Sour Diesel Seed ($35) + Soil ($10) di Pot + Grow Light.', desc: 'Efek bawaan Refreshing (+14%) sedikit lebih mahal dari OG Kush dan mudah dimutasi dengan Iodine.' },
+      { id: 'green-crack', slug: 'green-crack', name: 'Green Crack', category: 'Weed', basePrice: 35, initialEffect: 'Energizing', defaultProdCost: 6.25, batchSize: 8, batchFormula: 'Biji $40 + Tanah $10 = $50 ÷ 8 bud', pgrCost: 6.67, pgrFormula: '($40+$10+$30 PGR) ÷ 12 bud', addictiveness: 'Tinggi (60%)', how: 'Tanam Green Crack Seed ($40) + Soil ($10) di Pot + Grow Light.', desc: 'Raja Weed Early Game! Tingkat kecanduan paling tinggi di kelas weed dan efek bawaan Energizing (+22%).' },
+      { id: 'granddaddy-purple', slug: 'granddaddy-purple', name: 'Granddaddy Purple', category: 'Weed', basePrice: 35, initialEffect: 'Sedating', defaultProdCost: 6.88, batchSize: 8, batchFormula: 'Biji $45 + Tanah $10 = $55 ÷ 8 bud', pgrCost: 7.08, pgrFormula: '($45+$10+$30 PGR) ÷ 12 bud', addictiveness: 'Sedang (40%)', how: 'Tanam Granddaddy Purple Seed ($45) + Soil ($10) di Pot + Grow Light.', desc: 'Efek bawaan Sedating (+26%) tertinggi di kelas Weed. Cocok untuk racikan Ninja Parkour.' },
+      { id: 'meth', slug: 'meth', name: 'Meth', category: 'Meth', basePrice: 70, initialEffect: null, defaultProdCost: 16, batchSize: 10, batchFormula: 'Acid $40 + Phos $40 + Pseudo $80 = $160 ÷ 10', addictiveness: 'Sangat Tinggi (85%)', how: 'Masak Pseudo + Acid + Phosphorus di Chemistry Station → panggang di Lab Oven.', desc: 'Produk Mid-Game paling menguntungkan. Harga dasar $70 membuat racikan 2 bahan saja langsung tembus $130+.' },
+      { id: 'shrooms', slug: 'shrooms', name: 'Shrooms', category: 'Shrooms', basePrice: 60, initialEffect: 'Euphoric', defaultProdCost: 7, batchSize: 10, batchFormula: 'Spore $50 + Substrate $20 = $70 ÷ 10', addictiveness: 'Sedang (45%)', how: 'Tanam Spore di Mushroom Bed + Substrate dalam ruangan sejuk & semprot rutin.', desc: 'Produk unik dengan efek bawaan Euphoric (+18%) yang bisa langsung dimutasi dengan Battery menjadi Zombifying (+58%).' },
+      { id: 'cocaine', slug: 'cocaine', name: 'Cocaine', category: 'Cocaine', basePrice: 150, initialEffect: null, defaultProdCost: 16.5, batchSize: 10, batchFormula: 'Coca Seed $150 + Tanah $10 + Gas $5 = $165 ÷ 10', addictiveness: 'Maksimal (95%)', how: 'Panen Coca Leaf → masak + Gasoline di Cauldron → panggang di Lab Oven.', desc: 'Produk Endgame dengan harga dasar $150. Dengan God Mix 8 bahan, harga sarannya mencapai $735 sebelum markup!' }
+    ];
+
+    const EFFECTS = {
+      'Shrinking':         { mult: 0.60, tier: 'Sultan',   desc: 'Ukuran tubuh mengecil drastis (pengali tertinggi!)' },
+      'Zombifying':        { mult: 0.58, tier: 'Sultan',   desc: 'Kulit berubah hijau seperti zombi' },
+      'Cyclopean':         { mult: 0.56, tier: 'Sultan',   desc: 'Mata berubah jadi satu di tengah' },
+      'Anti-Gravity':      { mult: 0.54, tier: 'Sultan',   desc: 'Lompatan sangat tinggi & melayang' },
+      'Long Faced':        { mult: 0.52, tier: 'Sultan',   desc: 'Leher dan kepala memanjang' },
+      'Electrifying':      { mult: 0.50, tier: 'Sultan',   desc: 'Tubuh tersengat efek listrik' },
+      'Glowing':           { mult: 0.48, tier: 'Sultan',   desc: 'Seluruh tubuh menyala hijau neon' },
+      'Tropic Thunder':    { mult: 0.46, tier: 'Sultan',   desc: 'Warna kulit berubah gelap' },
+      'Thought-Provoking': { mult: 0.44, tier: 'Menengah', desc: 'Ukuran kepala membesar' },
+      'Jennerising':       { mult: 0.42, tier: 'Menengah', desc: 'Mengubah tampilan wajah' },
+      'Bright-Eyed':       { mult: 0.40, tier: 'Menengah', desc: 'Mata bersinar terang seperti senter' },
+      'Spicy':             { mult: 0.38, tier: 'Menengah', desc: 'Kepala mengeluarkan api' },
+      'Foggy':             { mult: 0.36, tier: 'Menengah', desc: 'Muncul kabut tebal di sekitar' },
+      'Slippery':          { mult: 0.34, tier: 'Menengah', desc: 'Gerakan licin seperti di atas es' },
+      'Athletic':          { mult: 0.32, tier: 'Menengah', desc: 'Kecepatan lari meningkat drastis' },
+      'Balding':           { mult: 0.30, tier: 'Menengah', desc: 'Kepala menjadi botak' },
+      'Calorie-Dense':     { mult: 0.28, tier: 'Dasar',    desc: 'Tubuh menjadi gemuk/lebar' },
+      'Sedating':          { mult: 0.26, tier: 'Dasar',    desc: 'Gerakan lambat, visual tenang' },
+      'Sneaky':            { mult: 0.24, tier: 'Dasar',    desc: 'Lebih sulit terdeteksi polisi' },
+      'Energizing':        { mult: 0.22, tier: 'Dasar',    desc: 'Kecepatan lari sedikit meningkat' },
+      'Gingeritis':        { mult: 0.20, tier: 'Dasar',    desc: 'Rambut berubah merah/oranye' },
+      'Euphoric':          { mult: 0.18, tier: 'Dasar',    desc: 'Efek bahagia / euforia' },
+      'Refreshing':        { mult: 0.14, tier: 'Dasar',    desc: 'Efek menyegarkan' },
+      'Calming':           { mult: 0.10, tier: 'Dasar',    desc: 'Efek menenangkan' },
+      'Focused':           { mult: 0.00, tier: 'Zonk',     desc: 'Fokus tajam (0% pengali, berguna buat rantai mutasi Shrinking)' },
+      'Munchies':          { mult: 0.00, tier: 'Zonk',     desc: 'Rasa lapar berlebih (0% pengali)' },
+      'Toxic':             { mult: 0.00, tier: 'Zonk',     desc: 'Muntah-muntah (penting untuk rantai mutasi)' },
+      'Explosive':         { mult: 0.00, tier: 'Zonk',     desc: 'NPC meledak! Nilai $0 (Bahaya)', danger: true },
+      'Laxative':          { mult: 0.00, tier: 'Zonk',     desc: 'Efek pencahar (Zonk)' },
+      'Paranoia':          { mult: 0.00, tier: 'Zonk',     desc: 'Merasa diawasi / paranoid (Zonk)' },
+      'Seizure-Inducing':  { mult: 0.00, tier: 'Zonk',     desc: 'Kejang-kejang (Zonk)' },
+      'Schizophrenic':     { mult: 0.00, tier: 'Zonk',     desc: 'Halusinasi acak (Zonk)' },
+      'Disorienting':      { mult: 0.00, tier: 'Zonk',     desc: 'Kontrol membingungkan (Zonk)' },
+      'Smelly':            { mult: 0.00, tier: 'Zonk',     desc: 'Bau menyengat (Zonk)' },
+      'Lethal':            { mult: 0.00, tier: 'Zonk',     desc: 'Efek fatal (Zonk)' }
+    };
+
+    const INGREDIENTS = [
+      { slug: 'cuke', name: 'Cuke', cost: 2, baseEffect: 'Energizing', icon: '🥤', reactions: { 'Toxic': 'Euphoric', 'Slippery': 'Munchies', 'Sneaky': 'Paranoia', 'Foggy': 'Cyclopean', 'Gingeritis': 'Thought-Provoking', 'Munchies': 'Athletic', 'Euphoric': 'Laxative' } },
+      { slug: 'banana', name: 'Banana', cost: 2, baseEffect: 'Gingeritis', icon: '🍌', reactions: { 'Energizing': 'Thought-Provoking', 'Calming': 'Sneaky', 'Toxic': 'Smelly', 'Long Faced': 'Refreshing', 'Cyclopean': 'Thought-Provoking', 'Disorienting': 'Focused', 'Focused': 'Seizure-Inducing', 'Paranoia': 'Jennerising', 'Smelly': 'Anti-Gravity' } },
+      { slug: 'paracetamol', name: 'Paracetamol', cost: 3, baseEffect: 'Sneaky', icon: '💊', reactions: { 'Energizing': 'Paranoia', 'Calming': 'Slippery', 'Toxic': 'Tropic Thunder', 'Spicy': 'Bright-Eyed', 'Glowing': 'Toxic', 'Foggy': 'Calming', 'Munchies': 'Anti-Gravity', 'Paranoia': 'Balding', 'Electrifying': 'Athletic', 'Focused': 'Gingeritis' } },
+      { slug: 'donut', name: 'Donut', cost: 3, baseEffect: 'Calorie-Dense', icon: '🍩', reactions: { 'Calorie-Dense': 'Explosive', 'Balding': 'Sneaky', 'Anti-Gravity': 'Slippery', 'Jennerising': 'Gingeritis', 'Focused': 'Euphoric', 'Shrinking': 'Energizing' } },
+      { slug: 'viagor', name: 'Viagor', cost: 4, baseEffect: 'Tropic Thunder', icon: '🔷', reactions: { 'Athletic': 'Sneaky', 'Euphoric': 'Bright-Eyed', 'Laxative': 'Calming', 'Disorienting': 'Toxic' } },
+      { slug: 'mouth-wash', name: 'Mouth Wash', cost: 4, baseEffect: 'Balding', icon: '🧴', reactions: { 'Calming': 'Anti-Gravity', 'Calorie-Dense': 'Sneaky', 'Explosive': 'Sedating', 'Focused': 'Jennerising' } },
+      { slug: 'flu-medicine', name: 'Flu Medicine', cost: 5, baseEffect: 'Sedating', icon: '🧪', reactions: { 'Calming': 'Bright-Eyed', 'Athletic': 'Munchies', 'Thought-Provoking': 'Gingeritis', 'Cyclopean': 'Foggy', 'Munchies': 'Slippery', 'Laxative': 'Euphoric', 'Euphoric': 'Toxic', 'Focused': 'Calming', 'Electrifying': 'Refreshing', 'Shrinking': 'Paranoia' } },
+      { slug: 'gasoline', name: 'Gasoline', cost: 5, baseEffect: 'Toxic', icon: '⛽', reactions: { 'Gingeritis': 'Smelly', 'Jennerising': 'Sneaky', 'Sneaky': 'Tropic Thunder', 'Munchies': 'Sedating', 'Energizing': 'Euphoric', 'Euphoric': 'Spicy', 'Laxative': 'Foggy', 'Disorienting': 'Glowing', 'Paranoia': 'Calming', 'Electrifying': 'Disorienting', 'Shrinking': 'Focused' } },
+      { slug: 'energy-drink', name: 'Energy Drink', cost: 6, baseEffect: 'Athletic', icon: '⚡', reactions: { 'Sedating': 'Munchies', 'Euphoric': 'Energizing', 'Spicy': 'Euphoric', 'Tropic Thunder': 'Sneaky', 'Glowing': 'Disorienting', 'Foggy': 'Laxative', 'Disorienting': 'Electrifying', 'Schizophrenic': 'Balding', 'Focused': 'Shrinking' } },
+      { slug: 'motor-oil', name: 'Motor Oil', cost: 6, baseEffect: 'Slippery', icon: '🛢️', reactions: { 'Energizing': 'Munchies', 'Foggy': 'Toxic', 'Euphoric': 'Sedating', 'Paranoia': 'Anti-Gravity', 'Munchies': 'Schizophrenic' } },
+      { slug: 'mega-bean', name: 'Mega Bean', cost: 7, baseEffect: 'Foggy', icon: '🫘', reactions: { 'Energizing': 'Cyclopean', 'Calming': 'Glowing', 'Sneaky': 'Calming', 'Jennerising': 'Paranoia', 'Athletic': 'Laxative', 'Slippery': 'Toxic', 'Thought-Provoking': 'Energizing', 'Seizure-Inducing': 'Focused', 'Focused': 'Disorienting', 'Shrinking': 'Electrifying' } },
+      { slug: 'chili', name: 'Chili', cost: 7, baseEffect: 'Spicy', icon: '🌶️', reactions: { 'Athletic': 'Euphoric', 'Anti-Gravity': 'Tropic Thunder', 'Sneaky': 'Bright-Eyed', 'Munchies': 'Toxic', 'Laxative': 'Long Faced', 'Shrinking': 'Refreshing' } },
+      { slug: 'battery', name: 'Battery', cost: 8, baseEffect: 'Bright-Eyed', icon: '🔋', reactions: { 'Munchies': 'Tropic Thunder', 'Euphoric': 'Zombifying', 'Electrifying': 'Euphoric', 'Laxative': 'Calming', 'Cyclopean': 'Glowing', 'Shrinking': 'Munchies' } },
+      { slug: 'iodine', name: 'Iodine', cost: 8, baseEffect: 'Jennerising', icon: '💧', reactions: { 'Calming': 'Balding', 'Toxic': 'Sneaky', 'Foggy': 'Paranoia', 'Calorie-Dense': 'Gingeritis', 'Euphoric': 'Seizure-Inducing', 'Refreshing': 'Thought-Provoking' } },
+      { slug: 'addy', name: 'Addy', cost: 9, baseEffect: 'Thought-Provoking', icon: '🧠', reactions: { 'Sedating': 'Gingeritis', 'Long Faced': 'Electrifying', 'Glowing': 'Refreshing', 'Foggy': 'Energizing', 'Explosive': 'Euphoric' } },
+      { slug: 'horse-semen', name: 'Horse Semen', cost: 9, baseEffect: 'Long Faced', icon: '🧬', reactions: { 'Anti-Gravity': 'Calming', 'Gingeritis': 'Refreshing', 'Thought-Provoking': 'Electrifying' } }
+    ];
+    const INGREDIENT_MAP = Object.fromEntries(INGREDIENTS.map(i => [i.name, i]));
+
+    const CURATED_RECIPES = [
+      { id: 'c1',  name: 'OG Kush Early Hemat (3 Bahan)', baseId: 'og-kush', ingredients: ['Banana', 'Cuke', 'Banana'], tier: 'Early', note: 'Modal bahan cuma $6, cocok buat hari-hari pertama di Motel.' },
+      { id: 'c2',  name: 'Green Crack Cepat & Praktis (2 Bahan)', baseId: 'green-crack', ingredients: ['Viagor', 'Mega Bean'], tier: 'Early', note: 'Langsung dapat Cyclopean (+56%) & Tropic Thunder (+46%).' },
+      { id: 'c3',  name: 'Green Crack Cuan Stabil (4 Bahan)', baseId: 'green-crack', ingredients: ['Cuke', 'Viagor', 'Banana', 'Mega Bean'], tier: 'Mid', note: 'Kombinasi 4 bahan mantap dengan modal ringan.' },
+      { id: 'c4',  name: 'OG Kush Cuan Menengah (6 Bahan)', baseId: 'og-kush', ingredients: ['Donut', 'Mouth Wash', 'Cuke', 'Banana', 'Viagor', 'Flu Medicine'], tier: 'Mid', note: 'Racikan 6 bahan populer untuk menaikkan margin OG Kush.' },
+      { id: 'c5',  name: 'OG Kush Max Profit (8 Bahan)', baseId: 'og-kush', ingredients: ['Horse Semen', 'Paracetamol', 'Gasoline', 'Cuke', 'Mega Bean', 'Paracetamol', 'Mega Bean', 'Battery'], tier: 'Late', note: 'Racikan 8 bahan penuh untuk OG Kush otomatis.' },
+      { id: 'c6',  name: 'Granddaddy Purple "Ninja Parkour"', baseId: 'granddaddy-purple', ingredients: ['Energy Drink', 'Paracetamol'], tier: 'Personal', isUtility: true, note: 'Pakai sendiri! Lari cepat (Athletic) + Loncat tinggi (Anti-Gravity) + Sneaky.' },
+      { id: 'c7',  name: 'Meth Super Hemat Awal (2 Bahan)', baseId: 'meth', ingredients: ['Banana', 'Cuke'], tier: 'Early', note: 'Modal bahan cuma $4, langsung dapat Thought-Provoking (+44%).' },
+      { id: 'c8',  name: 'Meth Paling Cuan 2 Bahan', baseId: 'meth', ingredients: ['Cuke', 'Mega Bean'], tier: 'Mid', note: 'Wajib Cuke dulu baru Mega Bean! Hasil: Cyclopean (+56%) & Foggy.' },
+      { id: 'c9',  name: 'Meth Horse Semen (2 Bahan)', baseId: 'meth', ingredients: ['Viagor', 'Horse Semen'], tier: 'Mid', note: 'Profit bersih 2 bahan tertinggi jika Horse Semen sudah terbuka.' },
+      { id: 'c10', name: 'Meth Hemat Waktu (3 Bahan)', baseId: 'meth', ingredients: ['Paracetamol', 'Cuke', 'Banana'], tier: 'Mid', note: 'Modal bahan cuma $7 tapi profit bersihnya mantap.' },
+      { id: 'c11', name: 'Meth Menengah (4 Bahan)', baseId: 'meth', ingredients: ['Gasoline', 'Cuke', 'Battery', 'Mega Bean'], tier: 'Mid', note: 'Dapat Zombifying (+58%) & Cyclopean (+56%) hanya 4 bahan.' },
+      { id: 'c12', name: 'Meth Max Profit (8 Bahan — $340)', baseId: 'meth', ingredients: ['Banana', 'Cuke', 'Paracetamol', 'Gasoline', 'Cuke', 'Battery', 'Horse Semen', 'Mega Bean'], tier: 'Late', note: '8 efek bernilai tinggi untuk jalur Mixing Station otomatis.' },
+      { id: 'c13', name: 'Shrooms Cepat & Cuan (2 Bahan)', baseId: 'shrooms', ingredients: ['Battery', 'Horse Semen'], tier: 'Mid', note: 'Langsung ubah Euphoric jadi Zombifying (+58%) + Long Faced (+52%).' },
+      { id: 'c14', name: 'Shrooms High Profit (4 Bahan)', baseId: 'shrooms', ingredients: ['Battery', 'Cuke', 'Mega Bean', 'Horse Semen'], tier: 'Mid', note: 'Kombinasi 4 bahan Shrooms dengan Zombifying + Cyclopean.' },
+      { id: 'c15', name: 'Shrooms Mini-Mode (Shrinking +60%!)', baseId: 'shrooms', ingredients: ['Iodine', 'Mega Bean', 'Energy Drink', 'Horse Semen'], tier: 'Personal', isUtility: true, note: 'Memicu efek termahal Shrinking (+60%) yang bikin badan jadi mini!' },
+      { id: 'c16', name: 'Shrooms Max Profit (6 Bahan)', baseId: 'shrooms', ingredients: ['Motor Oil', 'Cuke', 'Paracetamol', 'Gasoline', 'Cuke', 'Battery'], tier: 'Late', note: 'Racikan 6 bahan Shrooms dengan profit bersih tinggi.' },
+      { id: 'c17', name: 'Cocaine Cepat (4 Bahan)', baseId: 'cocaine', ingredients: ['Iodine', 'Horse Semen', 'Battery', 'Viagor'], tier: 'Late', note: 'Cocaine praktis 4 bahan sebelum setup jalur 8 bahan.' },
+      { id: 'c18', name: 'Cocaine God Mix (8 Bahan — $735!)', baseId: 'cocaine', ingredients: ['Motor Oil', 'Cuke', 'Paracetamol', 'Gasoline', 'Cuke', 'Battery', 'Horse Semen', 'Mega Bean'], tier: 'Endgame', note: 'Resep endgame legendaris! Harga saran $735 sebelum markup HP & Curfew.' }
+    ];
+
+    const WIKI_EQUIPMENT = [
+      { slug: 'grow-tent', name: 'Grow Tent', icon: '⛺', price: '$100', shop: 'Dan\'s Hardware', stats: { Kecepatan: '100%', Kapasitas: '1 Tanaman' }, desc: 'Alat tanam pemula. Tidak bisa digabung Air Pot/Full-Spectrum; segera ganti & jual di Pawn Shop.' },
+      { slug: 'plastic-pot', name: 'Plastic Pot', icon: '🪴', price: '$20', shop: 'Dan\'s Hardware', stats: { Kecepatan: '100%', Butuh: 'Suspension Rack + Light' }, desc: 'Pot dasar murah untuk mulai beralih dari Grow Tent.' },
+      { slug: 'moisture-pot', name: 'Moisture-Preserving Pot', icon: '💧', price: '$50', shop: 'Dan\'s Hardware', stats: { Air: '+40% Lebih Awet', Cocok: 'Early–Mid Manual' }, desc: 'Mengurangi frekuensi menyiram secara drastis sebelum menyewa Botanist.' },
+      { slug: 'air-pot', name: 'Air Pot', icon: '💨', price: '$120', shop: 'Oscar\'s Warehouse', stats: { Kecepatan: '+15% Cepat', Cocok: 'Botanist Otomatis' }, desc: 'Pot terbaik di game! Pasangkan dengan Full-Spectrum Grow Light & Botanist.' },
+      { slug: 'halogen-light', name: 'Halogen Grow Light', icon: '💡', price: '$40', shop: 'Dan\'s Hardware', stats: { Kecepatan: '100%' }, desc: 'Lampu dasar paling murah. Segera upgrade ke LED atau Full-Spectrum.' },
+      { slug: 'led-light', name: 'LED Grow Light', icon: '🔦', price: '$80', shop: 'Dan\'s Hardware', stats: { Kecepatan: '+15% Cepat' }, desc: 'Upgrade hemat yang langsung mempercepat panen di Sweatshop.' },
+      { slug: 'full-spectrum-light', name: 'Full-Spectrum Grow Light', icon: '☀️', price: '$200', shop: 'Oscar\'s Warehouse', stats: { Kecepatan: '+30% Tercepat' }, desc: 'Lampu tercepat di Schedule I. Kombo wajib untuk Coca Plant & pabrik Barn/Warehouse.' },
+      { slug: 'soil', name: 'Soil (Standard)', icon: '🟤', price: '$10', shop: 'Dan\'s Hardware', stats: { Ketahanan: '1x Panen' }, desc: 'Tanah sekali pakai.' },
+      { slug: 'long-life-soil', name: 'Long-Life Soil', icon: '🟫', price: '$30', shop: 'Dan\'s Hardware', stats: { Ketahanan: '2x Panen' }, desc: 'Bisa dipakai untuk 2 siklus panen tanpa isi ulang tanah.' },
+      { slug: 'extra-long-life-soil', name: 'Extra Long-Life Soil', icon: '⬛', price: '$60', shop: 'Oscar\'s Warehouse', stats: { Ketahanan: '3x Panen' }, desc: 'Tanah terbaik agar Botanist lebih fokus menanam & memanen.' },
+      { slug: 'pgr', name: 'PGR', icon: '🧴', price: '$30', shop: 'Oscar\'s Warehouse', stats: { Hasil: '12–16 buds', Kualitas: '-1 Tingkat' }, desc: 'Meningkatkan jumlah panen drastis, tetapi menurunkan kualitas jika tidak dinetralkan Fertilizer.' },
+      { slug: 'speed-grow', name: 'Speed Grow', icon: '⚡', price: '$30', shop: 'Oscar\'s Warehouse', stats: { Kecepatan: '+50% Instan', Kualitas: '-1 Tingkat' }, desc: 'Mempercepat pertumbuhan instan. Cocok dikombinasikan dengan Drying Rack.' },
+      { slug: 'fertilizer', name: 'Fertilizer', icon: '🌿', price: '$30', shop: 'Oscar\'s Warehouse', stats: { Kualitas: '+1 Tingkat' }, desc: 'Menaikkan kualitas panen (Standard → Premium) untuk pelanggan Uptown.' },
+      { slug: 'drying-rack', name: 'Drying Rack', icon: '🧺', price: '$250', shop: 'Oscar\'s Warehouse', stats: { Kapasitas: '20 unit/batch', Kualitas: 'Heavenly ★' }, desc: 'Menjemur hasil panen hingga kualitas tertinggi (Heavenly ★).' },
+      { slug: 'chemistry-station', name: 'Chemistry Station', icon: '⚗️', price: '$1.000', shop: 'Oscar\'s Warehouse', stats: { Fungsi: 'Masak Liquid Meth', Operator: 'Chemist' }, desc: 'Mesin utama untuk memasak Pseudo + Acid + Phosphorus menjadi Liquid Meth.' },
+      { slug: 'lab-oven', name: 'Lab Oven', icon: '🔥', price: '$1.000', shop: 'Oscar\'s Warehouse', stats: { Fungsi: 'Panggang Meth & Cocaine', Operator: 'Chemist' }, desc: 'Memanggang Liquid Meth menjadi Crystal Meth dan Cocaine Base menjadi Cocaine.' },
+      { slug: 'cauldron', name: 'Cauldron', icon: '🫕', price: '$3.000', shop: 'Oscar\'s Warehouse', stats: { Fungsi: 'Olah Daun Coca + Gasoline', Operator: 'Chemist' }, desc: 'Mesin Endgame untuk mengubah 20 Daun Coca + 1 Gasoline menjadi 10 Cocaine Base.' },
+      { slug: 'mixing-station', name: 'Mixing Station Mk1 & Mk2', icon: '🧪', price: '$500 / $2.000', shop: 'Dan\'s / Oscar\'s', stats: { Mk2: 'Kapasitas 20 & Cepat' }, desc: 'Mk2 adalah upgrade wajib saat mulai jalur 4–8 bahan otomatis menggunakan Chemist.' },
+      { slug: 'packaging-station', name: 'Packaging Station Mk1 & Mk2', icon: '📦', price: '$100 / $750', shop: 'Dan\'s / Oscar\'s', stats: { Fungsi: 'Bungkus Baggie & Jar' }, desc: 'Upgrade ke Mk2 di Sweatshop menghemat banyak waktu membungkus.' },
+      { slug: 'brick-press', name: 'Brick Press', icon: '🧱', price: '$800', shop: 'Oscar\'s Warehouse', stats: { Kapasitas: '20 unit / Brick', BiayaKemasan: '$0' }, desc: 'Alat paling hemat di Late Game! Cetak 20 unit jadi 1 Brick tanpa plastik untuk Dealer.' }
+    ];
+
+    const WIKI_PACK_VEHICLES = [
+      { slug: 'baggie', name: 'Baggie (Plastik)', icon: '🛍️', price: '$1 / pcs', shop: 'Dan\'s Hardware', stats: { Isi: '1 unit', BiayaPerUnit: '$1.00' }, desc: 'Kemasan dasar eceran Early Game.' },
+      { slug: 'jar', name: 'Jar (Toples)', icon: '🫙', price: '$3 / pcs', shop: 'Dan\'s Hardware', stats: { Isi: '5 unit', BiayaPerUnit: '$0.60 (Hemat 40%)' }, desc: '5x lebih ringkas dari plastik dan 40% lebih murah.' },
+      { slug: 'brick', name: 'Brick (Bata)', icon: '🧱', price: '$0 (Brick Press)', shop: 'Brick Press', stats: { Isi: '20 unit', BiayaPerUnit: '$0.00' }, desc: 'Khusus suplai Dealer. Dealer otomatis memecahnya jadi satuan!' },
+      { slug: 'cheap-skateboard', name: 'Cheap Skateboard', icon: '🛹', price: '$75', shop: 'Shred Shack', stats: { Kecepatan: 'Sedang' }, desc: 'Transportasi awal murah di Northtown.' },
+      { slug: 'golden-skateboard', name: 'Golden Skateboard', icon: '✨', price: '$1.500', shop: 'Shred Shack', stats: { Kecepatan: 'Sangat Cepat', Keunggulan: 'Lincah & Anti Macet' }, desc: 'Item mobilitas terbaik di game! Wajib beli secepatnya.' },
+      { slug: 'shitbox', name: 'Shitbox', icon: '🚗', price: '$5.000', shop: 'Hyland Auto', stats: { Bagasi: '5 slot' }, desc: 'Mobil termurah, tapi lebih baik menabung langsung untuk Veeper.' },
+      { slug: 'veeper', name: 'Veeper (Van)', icon: '🚐', price: '$9.000', shop: 'Hyland Auto', stats: { Bagasi: '16 slot (Terbesar!)' }, desc: 'Mobil logistik terbaik! Bagasi 16 slot wajib untuk belanja bahan di Gas-Mart.' },
+      { slug: 'cheetah', name: 'Cheetah', icon: '🏎️', price: '$40.000', shop: 'Hyland Auto', stats: { Bagasi: '4 slot', Kecepatan: 'Tercepat' }, desc: 'Supercar Endgame untuk melesat di jalan utama Hyland Point.' }
+    ];
+
+    const WIKI_BIZ_STAFF = [
+      { slug: 'motel-room', name: 'Motel Room', icon: '🛏️', price: '$75', shop: 'Northtown', stats: { Karyawan: '0' }, desc: 'Markas pertama dekat Benji Coleman.' },
+      { slug: 'sweatshop', name: 'Sweatshop', icon: '🏠', price: '$800', shop: 'Northtown', stats: { Karyawan: '1' }, desc: 'Di atas restoran China. Cocok untuk 4–6 pot Green Crack.' },
+      { slug: 'bungalow', name: 'Bungalow', icon: '🏡', price: '$6.000', shop: 'Westville', stats: { Karyawan: '5' }, desc: 'Properti Mid-Game terbaik dengan loading bay untuk pabrik Meth pertama.' },
+      { slug: 'barn', name: 'Barn', icon: '🏚️', price: '$25.000', shop: 'Suburbia', stats: { Karyawan: '10' }, desc: 'Gudang 2 lantai luas untuk 8 Mixing Station + Brick Press.' },
+      { slug: 'docks-warehouse', name: 'Docks Warehouse', icon: '🏭', price: '$50.000', shop: 'Docks', stats: { Karyawan: '10' }, desc: 'Properti terbesar dengan 2 loading bay untuk jalur Cocaine God Mix.' },
+      { slug: 'botanist', name: 'Botanist', icon: '🌱', price: 'Rekrut $1.000', shop: 'Manny (Warehouse)', stats: { Gaji: '$200 / hari', Kapasitas: '8 Pot / Rack' }, desc: 'Menanam, menyiram, memupuk, memanen, & menjemur otomatis.' },
+      { slug: 'chemist', name: 'Chemist', icon: '🧪', price: 'Rekrut $1.500', shop: 'Manny (Warehouse)', stats: { Gaji: '$300 / hari', Kapasitas: '4 Stasiun Mesin' }, desc: 'Mengoperasikan Chemistry Station, Lab Oven, Cauldron, & Mixing Station.' },
+      { slug: 'handler', name: 'Handler', icon: '📦', price: 'Rekrut $1.000', shop: 'Manny (Warehouse)', stats: { Gaji: '$200 / hari', Kapasitas: '5 Rute + Packing' }, desc: 'Memindahkan barang antar rak/mesin & mengoperasikan Packaging/Brick Press.' },
+      { slug: 'cleaner', name: 'Cleaner', icon: '🧹', price: 'Rekrut $1.000', shop: 'Manny (Warehouse)', stats: { Gaji: '$100 / hari', Kapasitas: '3 Tong Sampah' }, desc: 'Membersihkan sampah agar pabrik rapi & FPS tetap mulus.' },
+      { slug: 'laundromat', name: 'Laundromat', icon: '🧺', price: '$4.000', shop: 'Ray\'s Real Estate', stats: { KapasitasCuci: '$2.000 / hari' }, desc: 'Bisnis cuci uang pertama.' },
+      { slug: 'post-office', name: 'Post Office', icon: '✉️', price: '$10.000', shop: 'Ray\'s Real Estate', stats: { KapasitasCuci: '$4.000 / hari' }, desc: 'Bisnis cuci uang kedua.' },
+      { slug: 'car-wash', name: 'Car Wash', icon: '🚗', price: '$20.000', shop: 'Ray\'s Real Estate', stats: { KapasitasCuci: '$6.000 / hari' }, desc: 'Bisnis cuci uang ketiga.' },
+      { slug: 'taco-ticklers', name: 'Taco Ticklers', icon: '🌮', price: '$50.000', shop: 'Ray\'s Real Estate', stats: { KapasitasCuci: '$8.000 / hari' }, desc: 'Bisnis cuci uang terbesar (Total 4 bisnis = $20.000/hari).' }
+    ];
+
+    const MAP_LOCATIONS = [
+      { id: 'loc-rv', name: 'RV (Start Awal)', cat: 'Properti', district: 'Northtown', x: 315, y: 175, price: 'Gratis (Prolog)', icon: '🚐', desc: 'Tempat awal cerita bersama Uncle Nelson sebelum pindah ke Motel.', tip: 'Ambil semua barang berguna sebelum RV meledak di prolog.' },
+      { id: 'loc-motel', name: 'Motel Room', cat: 'Properti', district: 'Northtown', x: 385, y: 110, price: '$75', icon: '🛏️', desc: 'Markas pertama yang aman di Northtown, tepat di sebelah Benji Coleman.', tip: 'Cukup untuk 2–3 pot awal sebelum pindah ke Sweatshop.' },
+      { id: 'loc-sweat', name: 'Sweatshop', cat: 'Properti', district: 'Northtown', x: 455, y: 165, price: '$800', icon: '🏠', desc: 'Ruangan di atas restoran China. Bisa menampung 1 karyawan & Packaging Mk2.', tip: 'Dekat Dan\'s Hardware dan Gas-Mart Central.' },
+      { id: 'loc-bung', name: 'Bungalow', cat: 'Properti', district: 'Westville', x: 115, y: 105, price: '$6.000', icon: '🏡', desc: 'Rumah kapasitas 5 karyawan + loading bay. Ideal untuk pabrik Meth pertama.', tip: 'Pasang 1 Chemist + 1 Handler + 2 Botanist + 1 Cleaner.' },
+      { id: 'loc-barn', name: 'Barn', cat: 'Properti', district: 'Suburbia', x: 715, y: 95, price: '$25.000', icon: '🏚️', desc: 'Gudang 2 lantai luas berkapasitas 10 karyawan.', tip: 'Mulai bangun jalur 8 Mixing Station + Brick Press di sini.' },
+      { id: 'loc-dockw', name: 'Docks Warehouse', cat: 'Properti', district: 'Docks', x: 95, y: 395, price: '$50.000', icon: '🏭', desc: 'Properti pabrik terbesar dengan 10 karyawan & 2 loading bay.', tip: 'Dedikasikan penuh untuk jalur otomatis Cocaine God Mix ($735+).' },
+      { id: 'loc-dan', name: 'Dan\'s Hardware', cat: 'Toko & Supplier', district: 'Northtown', x: 485, y: 115, price: '6 AM – 6 PM', icon: '🛠️', desc: 'Menjual Pot, Lampu Halogen/LED, Soil, Baggie, Jar, & Packaging Station.', tip: 'Beli Packaging Station Mk2 & Jar sebanyak mungkin.' },
+      { id: 'loc-gas1', name: 'Gas-Mart Central', cat: 'Toko & Supplier', district: 'Northtown', x: 335, y: 90, price: '24 Jam', icon: '⛽', desc: 'Menjual 16 bahan campuran Gas-Mart 24 jam.', tip: 'Bisa pesan Delivery langsung ke Loading Bay Bungalow/Barn/Warehouse!' },
+      { id: 'loc-gas2', name: 'Gas-Mart West', cat: 'Toko & Supplier', district: 'Westville', x: 185, y: 155, price: '24 Jam', icon: '⛽', desc: 'Cabang Gas-Mart di Westville, dekat Bungalow dan Molly.', tip: 'Gunakan van Veeper (16 slot) untuk belanja masif.' },
+      { id: 'loc-oscar', name: 'Oscar\'s Warehouse', cat: 'Toko & Supplier', district: 'Docks', x: 185, y: 345, price: '6 PM – 6 AM', icon: '🕶️', desc: 'Pasar gelap! Tempat beli Air Pot, Full-Spectrum Light, Brick Press, Lab Oven, Cauldron, & rekrut karyawan (Manny).', tip: 'Buka hanya malam hari (6 PM – 6 AM). Bawa uang tunai!' },
+      { id: 'loc-ray', name: 'Ray\'s Real Estate', cat: 'Toko & Supplier', district: 'Downtown', x: 445, y: 315, price: 'Buka Siang', icon: '🏢', desc: 'Tempat beli Bungalow, Barn, Docks Warehouse, dan 4 Bisnis Cuci Uang.', tip: 'Semua pembelian wajib menggunakan saldo Bank.' },
+      { id: 'loc-pawn', name: 'Mick\'s Pawn Shop', cat: 'Toko & Supplier', district: 'Downtown', x: 350, y: 325, price: 'Buka Siang', icon: '♻️', desc: 'Tempat menjual barang bekas (Grow Tent, Halogen, dll) jadi tunai.', tip: 'Selalu tawar sedikit lebih tinggi saat Mick menawar.' },
+      { id: 'loc-skate', name: 'Shred Shack', cat: 'Toko & Supplier', district: 'Downtown', x: 475, y: 385, price: 'Buka Siang', icon: '🛹', desc: 'Menjual berbagai skateboard termasuk Golden Skateboard ($1.500).', tip: 'Prioritaskan beli Golden Skateboard di awal game!' },
+      { id: 'loc-auto', name: 'Hyland Auto', cat: 'Toko & Supplier', district: 'Downtown', x: 315, y: 410, price: 'Buka Siang', icon: '🚐', desc: 'Dealer mobil (Shitbox, Veeper Van 16 slot, Bruiser, Cheetah).', tip: 'Langsung tabung buat Veeper ($9.000)!' },
+      { id: 'loc-laun', name: 'Laundromat', cat: 'Cuci Uang', district: 'Northtown', x: 425, y: 80, price: '$4.000 ($2k/hari)', icon: '🧺', desc: 'Bisnis cuci uang pertama paling terjangkau.', tip: 'Beli secepatnya agar tidak mentok limit setor ATM.' },
+      { id: 'loc-post', name: 'Post Office', cat: 'Cuci Uang', district: 'Downtown', x: 375, y: 280, price: '$10.000 ($4k/hari)', icon: '✉️', desc: 'Bisnis cuci uang kedua kapasitas $4.000/hari.', tip: 'Cek komputer di ruang belakang tiap hari.' },
+      { id: 'loc-wash', name: 'Car Wash', cat: 'Cuci Uang', district: 'Westville', x: 215, y: 205, price: '$20.000 ($6k/hari)', icon: '🚗', desc: 'Bisnis cuci uang ketiga kapasitas $6.000/hari.', tip: 'Sangat dekat dari Bungalow.' },
+      { id: 'loc-taco', name: 'Taco Ticklers', cat: 'Cuci Uang', district: 'Downtown', x: 490, y: 270, price: '$50.000 ($8k/hari)', icon: '🌮', desc: 'Bisnis cuci uang terbesar! Total 4 bisnis = $20.000/hari.', tip: 'Wajib punya di Endgame.' },
+      { id: 'loc-d-benji', name: 'Dealer: Benji Coleman', cat: 'Zona Dealer', district: 'Northtown', x: 360, y: 135, price: 'Buka $500', icon: '🤝', desc: 'Dealer pertama di Motel Kamar 2.', tip: 'Simpan Jessi & Geraldine buat sendiri.' },
+      { id: 'loc-d-molly', name: 'Dealer: Molly Presley', cat: 'Zona Dealer', district: 'Westville', x: 155, y: 190, price: 'Buka $1.000', icon: '🤝', desc: 'Dealer kedua dekat Gas-Mart Westville.', tip: 'Simpan George Greene & Kim Delaney buat sendiri.' },
+      { id: 'loc-d-brad', name: 'Dealer: Brad Crosby', cat: 'Zona Dealer', district: 'Downtown', x: 410, y: 395, price: 'Buka $2.000', icon: '🤝', desc: 'Dealer ketiga di tenda bawah jembatan Downtown.', tip: 'Suplai pakai Jar atau Brick.' },
+      { id: 'loc-d-jane', name: 'Dealer: Jane Lucero', cat: 'Zona Dealer', district: 'Docks', x: 150, y: 415, price: 'Buka $3.000', icon: '🤝', desc: 'Dealer keempat di RV pelabuhan Docks.', tip: 'Wajib kasih Cranky Frank ke Jane!' },
+      { id: 'loc-d-wei', name: 'Dealer: Wei Long', cat: 'Zona Dealer', district: 'Suburbia', x: 625, y: 145, price: 'Buka $4.000', icon: '🤝', desc: 'Dealer kelima di perumahan Suburbia.', tip: 'Dekat dengan Barn.' },
+      { id: 'loc-d-leo', name: 'Dealer: Leo Rivers', cat: 'Zona Dealer', district: 'Uptown', x: 655, y: 345, price: 'Buka $5.000', icon: '🤝', desc: 'Dealer terakhir di kawasan elit Uptown.', tip: 'Layani 2–3 VIP Uptown sendiri saat Late Night!' }
+    ];
+
+    const DEALERS_DATA = [
+      { id: 'benji', name: 'Benji Coleman', district: 'Northtown', unlockCost: '$500', base: 'Motel Kamar 2', customers: ['Austin Steiner', 'Beth Penn', 'Chloe Bowers', 'Donna Martin', 'Kathy Henderson', 'Kyle Cooley', 'Ludwig Meyer', 'Peggy Myers'], vips: [{ name: 'Jessi Waters', note: 'Loyal & sering beli banyak' }, { name: 'Geraldine Poon', note: 'Budget tinggi & cepat ketagihan' }] },
+      { id: 'molly', name: 'Molly Presley', district: 'Westville', unlockCost: '$1.000', base: 'Apartemen dekat Gas-Mart Westville', customers: ['Charles Rowland', 'Dean Webster', 'Doris Lubbin', 'Jerry Montero', 'Joyce Ball', 'Keith Wagner', 'Meg Cooley', 'Trent Sherman'], vips: [{ name: 'George Greene', note: 'Budget terbesar di Westville' }, { name: 'Kim Delaney', note: 'Sering pesan nilai tinggi' }] },
+      { id: 'brad', name: 'Brad Crosby', district: 'Downtown', unlockCost: '$2.000', base: 'Tenda bawah jembatan Downtown', customers: ['Elizabeth Homley', 'Eugene Buckley', 'Greg Figgle', 'Jeff Gilmore', 'Jennifer Rivera', 'Kevin Oakley', 'Lucy Pennington', 'Philip Wentworth'], vips: [{ name: 'Louis Fourier', note: 'VIP budget tinggi di Downtown' }, { name: 'Randy Caulfield', note: 'Cuan banget saat Late Night' }] },
+      { id: 'jane', name: 'Jane Lucero', district: 'Docks', unlockCost: '$3.000', base: 'RV area pelabuhan Docks', customers: ['Anna Chesterfield', 'Billy Kramer', 'Cranky Frank', 'Genghis Barn', 'Javier Perez', 'Lisa Gardener', 'Mac Cooper', 'Marco Barone'], vips: [{ name: 'Melissa Wood', note: 'VIP Docks; Cranky Frank wajib kasih Jane!' }] },
+      { id: 'wei', name: 'Wei Long', district: 'Suburbia', unlockCost: '$4.000', base: 'Rumah area Suburbia', customers: ['Alison Knight', 'Carl Bundy', 'Dennis Kennedy', 'Hank Stevenson', 'Harold Colt', 'Jackie Stevenson', 'Jeremy Wilkinson', 'Karen Kennedy'], vips: [{ name: 'Chris Sullivan', note: 'VIP Suburbia' }] },
+      { id: 'leo', name: 'Leo Rivers', district: 'Uptown', unlockCost: '$5.000', base: 'Dekat gereja / taman Uptown', customers: ['Fiona Hancock', 'Herbert Bleuball', 'Jen Heard', 'Lily Turner', 'Michael Boog', 'Pearl Moore', 'Tobias Wentworth', 'Walter Cussler'], vips: [{ name: 'Tobias Wentworth', note: 'Sultan Uptown! Handle sendiri pas Late Night!' }, { name: 'Michael Boog', note: 'Budget harian sangat besar' }, { name: 'Pearl Moore', note: 'Sangat cuan dilayani sendiri' }] }
+    ];
+
+    const ROADMAP_PHASES = [
+      { id: 'p1', title: 'Fase 1: Hari 1–3 (RV & Motel)', badge: 'Start', tasks: [
+        { id: 't1', text: 'Kumpulkan sampah awal & tukarkan di mesin Cash-for-Trash untuk modal cepat.' },
+        { id: 't2', text: 'Beli Moisture-Preserving Pot / Air Pot secepatnya (tinggalkan Grow Tent).' },
+        { id: 't3', text: 'Fokus tanam Green Crack saja agar inventori & slot dealer rapi.' },
+        { id: 't4', text: 'Buka Dealer pertama: Benji Coleman ($500) di Motel Kamar 2.' },
+        { id: 't5', text: 'Beli Golden Skateboard ($1.500) di Shred Shack untuk mobilitas ngebut.' }
+      ]},
+      { id: 'p2', title: 'Fase 2: Early Game (Sweatshop & Northtown)', badge: 'Early', tasks: [
+        { id: 't6', text: 'Sewa Sweatshop di atas restoran China ($800).' },
+        { id: 't7', text: 'Pasang Packaging Station Mk2 agar proses bungkus berkali-kali lebih cepat.' },
+        { id: 't8', text: 'Mulai racik Green Crack 2 bahan: Viagor → Mega Bean.' },
+        { id: 't9', text: 'Assign 8 pelanggan Northtown ke Benji (simpan Jessi & Geraldine buat sendiri).' },
+        { id: 't10', text: 'Jual alat lama (Grow Tent / Halogen) di Mick\'s Pawn Shop.' }
+      ]},
+      { id: 'p3', title: 'Fase 3: Mid Game (Bungalow, Meth & Cuci Uang)', badge: 'Mid', tasks: [
+        { id: 't11', text: 'Beli bisnis cuci uang pertama: Laundromat ($4.000).' },
+        { id: 't12', text: 'Beli properti Bungalow ($6.000) berkapasitas 5 karyawan.' },
+        { id: 't13', text: 'Buka supplier Shirley Watts & mulai produksi Meth.' },
+        { id: 't14', text: 'Racik Meth 2–3 bahan (Cuke → Mega Bean atau Paracetamol → Cuke → Banana).' },
+        { id: 't15', text: 'Buka Molly Presley (Westville) & Brad Crosby (Downtown), rekrut Chemist + Handler.' }
+      ]},
+      { id: 'p4', title: 'Fase 4: Late Game (Barn, Otomatisasi & Brick)', badge: 'Late', tasks: [
+        { id: 't16', text: 'Beli properti Barn ($25.000) dengan kapasitas 10 karyawan.' },
+        { id: 't17', text: 'Beli Post Office ($10.000) & Car Wash ($20.000) untuk cuci uang $12k/hari.' },
+        { id: 't18', text: 'Beli Brick Press ($800) agar semua Dealer disuplai Brick ($0 biaya kemasan!).' },
+        { id: 't19', text: 'Buka Jane Lucero (Docks) & Wei Long (Suburbia) dan bagi kontak pelanggannya.' },
+        { id: 't20', text: 'Upgrade resep Meth ke jalur 4–8 bahan otomatis menggunakan Chemist.' }
+      ]},
+      { id: 'p5', title: 'Fase 5: Endgame (Docks Warehouse & Cocaine)', badge: 'Endgame', tasks: [
+        { id: 't21', text: 'Beli Docks Warehouse ($50.000) sebagai pabrik utama terbesar.' },
+        { id: 't22', text: 'Beli Taco Ticklers ($50.000) untuk total cuci uang $20.000/hari.' },
+        { id: 't23', text: 'Buka Salvador Moreno (biji Coca) & Leo Rivers (Dealer Uptown).' },
+        { id: 't24', text: 'Bangun jalur 8 Mixing Station otomatis untuk Cocaine God Mix (~$735+).' },
+        { id: 't25', text: 'Layani VIP Uptown di jam Late Night (4:00 AM) dengan harga 1.5x + Curfew Bonus!' }
+      ]}
+    ];
+
+    // =========================================================================
+    // 2. AUTOMATIC IMAGE FALLBACK SYSTEM & GOOGLE DRIVE CONVERTER
+    // =========================================================================
+
+    const KEYS = {
+      recipes: 's1_wiki_recipes_v5',
+      dealers: 's1_wiki_dealers_v5',
+      roadmap: 's1_wiki_roadmap_v5',
+      assets:  's1_asset_config'
+    };
+
+    function safeLoad(k, fb) { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch (e) { return fb; } }
+    function safeSave(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+    const DEFAULT_ASSET_CONFIG = {
+      mode: 'auto', // 'auto' | 'gdrive' | 'local' | 'icon'
+      localPath: 'assets/items',
+      localMapPath: 'assets/map/hyland-map.png',
+      ext: 'png',
+      customLinks: {}
+    };
+
+    let assetConfig = Object.assign({}, DEFAULT_ASSET_CONFIG, safeLoad(KEYS.assets, {}));
+    if (!assetConfig.customLinks) assetConfig.customLinks = {};
+
+    function convertDriveUrl(raw) {
+      const s = (raw || '').trim();
+      if (!s) return '';
+      // Match /file/d/FILE_ID/ or ?id=FILE_ID or &id=FILE_ID
+      const m1 = s.match(/\/file\/d\/([a-zA-Z0-9_-]{20,})/);
+      if (m1) return `https://lh3.googleusercontent.com/d/${m1[1]}`;
+      const m2 = s.match(/[?&]id=([a-zA-Z0-9_-]{20,})/);
+      if (m2) return `https://lh3.googleusercontent.com/d/${m2[1]}`;
+      // Raw Google Drive File ID (25+ chars, no slash/protocol)
+      if (/^[a-zA-Z0-9_-]{25,}$/.test(s)) return `https://lh3.googleusercontent.com/d/${s}`;
+      return s;
+    }
+
+    function resolveAssetUrl(slug) {
+      if (assetConfig.mode === 'icon') return '';
+      const custom = convertDriveUrl(assetConfig.customLinks[slug] || '');
+      const localUrl = slug === 'hyland-map'
+        ? (assetConfig.localMapPath || `assets/map/hyland-map.${assetConfig.ext}`)
+        : `${(assetConfig.localPath || 'assets/items').replace(/\/+$/, '')}/${slug}.${assetConfig.ext || 'png'}`;
+
+      if (assetConfig.mode === 'gdrive') return custom;
+      if (assetConfig.mode === 'local') return localUrl;
+      // 'auto': prefer custom GDrive/URL, else local folder
+      return custom || localUrl;
+    }
+
+    function renderAssetImg(slug, fallbackEmoji, boxClass = 'w-8 h-8', imgClass = 'w-full h-full object-contain') {
+      const url = resolveAssetUrl(slug);
+      if (!url) {
+        return `<span class="inline-flex items-center justify-center ${boxClass} shrink-0 select-none">${fallbackEmoji}</span>`;
+      }
+      return `<span class="relative inline-flex items-center justify-center ${boxClass} shrink-0 overflow-hidden select-none">
+        <span class="asset-fb-icon">${fallbackEmoji}</span>
+        <img src="${url.replace(/"/g, '&quot;')}" alt="${slug}" loading="lazy"
+          class="absolute inset-0 ${imgClass} bg-wikiBg/90"
+          onerror="this.style.display='none'" />
+      </span>`;
+    }
+
+    function getAllAssetSlugs() {
+      return [
+        { slug: 'hyland-map', name: 'Peta Kota Hyland Point', cat: 'Map', icon: '🗺️' },
+        ...BASE_PRODUCTS.map(p => ({ slug: p.slug, name: p.name, cat: 'Produk Dasar', icon: CATEGORY_STYLES[p.category].icon })),
+        ...INGREDIENTS.map(i => ({ slug: i.slug, name: i.name, cat: 'Bahan Campuran', icon: i.icon })),
+        ...WIKI_EQUIPMENT.map(e => ({ slug: e.slug, name: e.name, cat: 'Peralatan', icon: e.icon })),
+        ...WIKI_PACK_VEHICLES.map(v => ({ slug: v.slug, name: v.name, cat: 'Alat & Kendaraan', icon: v.icon })),
+        ...WIKI_BIZ_STAFF.map(b => ({ slug: b.slug, name: b.name, cat: 'Properti & Bisnis', icon: b.icon }))
+      ];
+    }
+
+    // =========================================================================
+    // 3. APP STATE & MUTATION ENGINE
+    // =========================================================================
+
+    const state = {
+      activeTab: 'lab',
+      wikiSubTab: 'products',
+      guideSubTab: 'grow',
+      mapFilter: 'Semua',
+      mapDisplayMode: 'svg',
+      selectedMapLocId: 'loc-motel',
+      selectedBaseId: 'og-kush',
+      mixSequence: [],
+      labCalcMode: 'unit', // 'unit' | 'batch'
+      customProdCosts: {}, // baseId -> number
+      packagingCost: 0,    // 0 | 1 | 0.6
+      markupMult: 140,     // 100..170
+      curfewOn: false,
+      recipeFilter: 'Semua',
+      growSim: { pot: 'air', light: 'full', soil: 'extralong' },
+      savedRecipes: safeLoad(KEYS.recipes, []),
+      dealerState: safeLoad(KEYS.dealers, { unlocked: {}, assigned: {} }),
+      roadmapDone: safeLoad(KEYS.roadmap, {})
+    };
+
+    function getBaseProduct(id) { return BASE_PRODUCTS.find(p => p.id === id) || BASE_PRODUCTS[0]; }
+    function getProdCostPerUnit(base) {
+      return state.customProdCosts[base.id] !== undefined ? state.customProdCosts[base.id] : base.defaultProdCost;
+    }
+
+    function fmtMoney(val, showSign = false) {
+      const rounded = Math.round(val * 100) / 100;
+      const str = Number.isInteger(rounded) ? Math.abs(rounded).toString() : Math.abs(rounded).toFixed(2).replace(/\.00$/, '');
+      if (rounded < 0) return `-$${str}`;
+      return showSign ? `+$${str}` : `$${str}`;
+    }
+
+    function simulateMix(baseProduct, ingredientNames) {
+      let effects = baseProduct.initialEffect ? [baseProduct.initialEffect] : [];
+      let totalIngCost = 0;
+      for (let stepIdx = 0; stepIdx < ingredientNames.length; stepIdx++) {
+        const ing = INGREDIENT_MAP[ingredientNames[stepIdx]];
+        if (!ing) continue;
+        totalIngCost += ing.cost;
+        const snapshot = [...effects];
+        const nextEffects = [...effects];
+        for (let i = 0; i < snapshot.length; i++) {
+          const target = ing.reactions[snapshot[i]];
+          if (target && !nextEffects.includes(target)) nextEffects[i] = target;
+        }
+        if (nextEffects.length < 8 && !nextEffects.includes(ing.baseEffect)) nextEffects.push(ing.baseEffect);
+        effects = nextEffects;
+      }
+      const totalMultiplier = effects.reduce((sum, e) => sum + (EFFECTS[e]?.mult || 0), 0);
+      const suggestedPrice = Math.round(baseProduct.basePrice * (1 + totalMultiplier));
+      return { effects, totalIngCost, totalMultiplier, suggestedPrice };
+    }
+
+    function previewMutations(currentEffects, ing) {
+      const temp = [...currentEffects];
+      const muts = [];
+      for (let i = 0; i < currentEffects.length; i++) {
+        const target = ing.reactions[currentEffects[i]];
+        if (target && !temp.includes(target)) {
+          temp[i] = target;
+          muts.push({ from: currentEffects[i], to: target });
+        }
+      }
+      return muts;
+    }
+
+    // =========================================================================
+    // 4. SCROLL RESET, NAVIGATION & TOAST
+    // =========================================================================
+
+    function resetScroll() {
+      const mc = document.getElementById('main-content');
+      if (mc) mc.scrollTop = 0;
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    }
+
+    function toggleMobileSidebar(open) {
+      document.getElementById('sidebar').classList.toggle('-translate-x-full', !open);
+      document.getElementById('mobile-backdrop').classList.toggle('hidden', !open);
+    }
+
+    let toastTimer = null;
+    function showToast(msg, icon = '✅') {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-icon').textContent = icon;
+      t.classList.remove('translate-y-20', 'opacity-0');
+      t.classList.add('translate-y-0', 'opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        t.classList.add('translate-y-20', 'opacity-0');
+        t.classList.remove('translate-y-0', 'opacity-100');
+      }, 2400);
+    }
+
+    function copyText(text, msg = 'Disalin ke clipboard!') {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); showToast(msg, '📋'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      toggleMobileSidebar(false);
+      closeGlobalSearch();
+
+      ['lab', 'recipes', 'map', 'wiki', 'dealers', 'guides', 'roadmap'].forEach(t => {
+        const view = document.getElementById(`view-${t}`);
+        const nav = document.getElementById(`nav-${t}`);
+        if (t === tab) {
+          view.classList.remove('hidden');
+          nav.className = 'w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-bold transition text-left bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+        } else {
+          view.classList.add('hidden');
+          nav.className = 'w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-left text-slate-400 hover:text-slate-100 hover:bg-wikiHover border border-transparent';
+        }
+      });
+
+      if (tab === 'lab') renderLab();
+      if (tab === 'recipes') renderRecipesPage();
+      if (tab === 'map') renderMap();
+      if (tab === 'wiki') renderWikiPage();
+      if (tab === 'dealers') renderDealers();
+      if (tab === 'guides') renderGuidesPage();
+      if (tab === 'roadmap') renderRoadmap();
+
+      resetScroll();
+    }
+
+    // =========================================================================
+    // 5. TAB 1: LAB RACIK & STEP-BY-STEP PROFIT BREAKDOWN
+    // =========================================================================
+
+    function selectBaseProduct(id) { state.selectedBaseId = id; renderLab(); }
+    function addIngredient(name) { state.mixSequence.push(name); renderLab(); }
+    function removeStep(i) { state.mixSequence.splice(i, 1); renderLab(); }
+    function undoStep() { if (state.mixSequence.length) { state.mixSequence.pop(); renderLab(); } }
+    function resetMix() { state.mixSequence = []; renderLab(); showToast('Racikan direset', '🗑️'); }
+    function setLabCalcMode(mode) { state.labCalcMode = mode; renderLabSummary(); }
+    function setPackagingCost(cost) { state.packagingCost = cost; renderLabSummary(); }
+    function setProdCostPreset(val) {
+      const base = getBaseProduct(state.selectedBaseId);
+      state.customProdCosts[base.id] = val;
+      document.getElementById('input-prod-cost').value = val;
+      renderLabSummary();
+    }
+    function onCustomProdCostInput(val) {
+      const base = getBaseProduct(state.selectedBaseId);
+      const num = parseFloat(val);
+      state.customProdCosts[base.id] = isNaN(num) || num < 0 ? 0 : num;
+      renderLabSummary();
+    }
+    function updateMarkup(val) { state.markupMult = parseInt(val, 10) || 100; renderLabSummary(); }
+    function toggleCurfew(checked) { state.curfewOn = checked; renderLabSummary(); }
+
+    function toggleSaveBox(show) {
+      const box = document.getElementById('save-recipe-box');
+      const input = document.getElementById('save-recipe-name');
+      if (show) {
+        if (!state.mixSequence.length) { showToast('Tambahkan minimal 1 bahan dulu!', '⚠️'); return; }
+        box.classList.remove('hidden');
+        input.value = `${getBaseProduct(state.selectedBaseId).name} Custom (${state.mixSequence.length} Bahan)`;
+        input.focus(); input.select();
+      } else box.classList.add('hidden');
+    }
+
+    function confirmSaveRecipe() {
+      const name = document.getElementById('save-recipe-name').value.trim();
+      if (!name) { showToast('Nama resep wajib diisi!', '⚠️'); return; }
+      state.savedRecipes.unshift({ id: 'u-' + Date.now(), name, baseId: state.selectedBaseId, ingredients: [...state.mixSequence], tier: 'Custom', note: 'Resep custom tersimpan.', isUser: true });
+      safeSave(KEYS.recipes, state.savedRecipes);
+      toggleSaveBox(false);
+      showToast(`"${name}" tersimpan!`, '💾');
+    }
+
+    function copyCurrentRecipe() {
+      const base = getBaseProduct(state.selectedBaseId);
+      const sim = simulateMix(base, state.mixSequence);
+      const prodCost = getProdCostPerUnit(base);
+      const totalModal = prodCost + sim.totalIngCost + state.packagingCost;
+      const profitStd = sim.suggestedPrice - totalModal;
+      const hpPrice = Math.round(sim.suggestedPrice * (state.markupMult / 100));
+      const curfewAdd = state.curfewOn ? Math.round(hpPrice * 0.2) : 0;
+      const finalRev = hpPrice + curfewAdd;
+      const finalProfit = finalRev - totalModal;
+      const txt = `🧪 Schedule I — ${base.name}\nUrutan: ${state.mixSequence.join(' → ') || '(Polos)'}\nHarga Saran: $${sim.suggestedPrice} | Total Modal/Unit: ${fmtMoney(totalModal)} (Produksi ${fmtMoney(prodCost)} + Bahan $${sim.totalIngCost} + Kemasan ${fmtMoney(state.packagingCost)})\nProfit Standar: ${fmtMoney(profitStd, true)}\nSimulasi HP (${(state.markupMult/100).toFixed(2)}x${state.curfewOn ? ' + Curfew 20%' : ''}): Terima $${finalRev} → Profit Bersih ${fmtMoney(finalProfit, true)}\nEfek: ${sim.effects.join(', ') || '-'}`;
+      copyText(txt, 'Rincian resep & profit disalin!');
+    }
+
+    function renderLab() {
+      document.getElementById('base-product-grid').innerHTML = BASE_PRODUCTS.map(p => {
+        const st = CATEGORY_STYLES[p.category];
+        const active = p.id === state.selectedBaseId;
+        const pct = p.initialEffect ? Math.round((EFFECTS[p.initialEffect]?.mult || 0) * 100) : 0;
+        return `<button onclick="selectBaseProduct('${p.id}')" class="text-left p-2.5 rounded-xl border transition ${active ? st.active : 'bg-wikiBg border-wikiBorder hover:border-slate-500'}">
+          <div class="flex items-center justify-between mb-1.5">
+            ${renderAssetImg(p.slug, st.icon, 'w-7 h-7 rounded-lg text-base')}
+            <span class="text-xs font-mono font-bold text-slate-300">$${p.basePrice}</span>
+          </div>
+          <div class="text-xs font-bold text-slate-100 truncate">${p.name}</div>
+          <div class="text-[10px] mt-0.5 truncate ${p.initialEffect ? st.text : 'text-slate-500'}">${p.initialEffect ? `${p.initialEffect} +${pct}%` : 'Polos'}</div>
+        </button>`;
+      }).join('');
+      document.getElementById('btn-undo').disabled = !state.mixSequence.length;
+      document.getElementById('btn-reset').disabled = !state.mixSequence.length;
+      renderLabIngredients();
+      renderLabSummary();
+    }
+
+    function renderLabIngredients() {
+      const sim = simulateMix(getBaseProduct(state.selectedBaseId), state.mixSequence);
+      const q = (document.getElementById('lab-ing-search')?.value || '').toLowerCase().trim();
+      const list = INGREDIENTS.filter(i => !q || [i.name, i.baseEffect, ...Object.values(i.reactions)].join(' ').toLowerCase().includes(q));
+      document.getElementById('ingredients-grid').innerHTML = list.map(ing => {
+        const muts = previewMutations(sim.effects, ing);
+        const hasMut = muts.length > 0;
+        const pct = Math.round((EFFECTS[ing.baseEffect]?.mult || 0) * 100);
+        return `<button onclick="addIngredient('${ing.name}')" class="text-left p-2.5 rounded-xl border transition active:scale-95 flex flex-col justify-between ${hasMut ? 'bg-emerald-500/10 border-emerald-500/50 mutation-glow' : 'bg-wikiBg border-wikiBorder hover:border-slate-500'}">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              ${renderAssetImg(ing.slug, ing.icon, 'w-7 h-7 rounded-lg text-base')}
+              <span class="text-xs font-mono font-bold text-amber-400">$${ing.cost}</span>
+            </div>
+            <div class="text-xs font-bold text-slate-100 leading-tight">${ing.name}</div>
+            <div class="text-[10px] mt-0.5 ${pct === 0 ? 'text-rose-400' : 'text-slate-400'}">${ing.baseEffect} +${pct}%</div>
+          </div>
+          ${hasMut ? `<div class="mt-2 pt-1.5 border-t border-emerald-500/25"><span class="inline-block text-[10px] font-bold text-emerald-300 bg-emerald-500/15 px-1.5 py-0.5 rounded leading-tight">⚡ ${muts[0].from} → ${muts[0].to}</span></div>` : ''}
+        </button>`;
+      }).join('');
+    }
+
+    function renderLabSummary() {
+      const base = getBaseProduct(state.selectedBaseId);
+      const sim = simulateMix(base, state.mixSequence);
+      const st = CATEGORY_STYLES[base.category];
+      const qty = state.labCalcMode === 'batch' ? base.batchSize : 1;
+
+      // Header
+      document.getElementById('summary-product-img').innerHTML = renderAssetImg(base.slug, st.icon, 'w-10 h-10 text-2xl');
+      const badge = document.getElementById('summary-cat-badge');
+      badge.className = `text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${st.badge}`;
+      badge.textContent = `${st.icon} ${base.category}`;
+      document.getElementById('summary-product-name').textContent = base.name;
+      document.getElementById('summary-multiplier').textContent = `+${Math.round(sim.totalMultiplier * 100)}%`;
+
+      // Mode buttons
+      const bUnit = document.getElementById('btn-mode-unit');
+      const bBatch = document.getElementById('btn-mode-batch');
+      bBatch.textContent = `🌱 Per 1 Batch (×${base.batchSize})`;
+      bUnit.className = `py-2 px-2.5 rounded-lg text-xs font-bold transition ${state.labCalcMode === 'unit' ? 'bg-emerald-500 text-wikiBg' : 'text-slate-400 hover:text-slate-100'}`;
+      bBatch.className = `py-2 px-2.5 rounded-lg text-xs font-bold transition ${state.labCalcMode === 'batch' ? 'bg-emerald-500 text-wikiBg' : 'text-slate-400 hover:text-slate-100'}`;
+
+      // Base Market Value & Editable Prod Cost
+      document.getElementById('summary-base-market').textContent = `$${base.basePrice} / unit`;
+      const prodCostUnit = getProdCostPerUnit(base);
+      const prodInput = document.getElementById('input-prod-cost');
+      if (document.activeElement !== prodInput) prodInput.value = prodCostUnit;
+      document.getElementById('prod-cost-formula-hint').textContent = base.batchFormula;
+
+      // Presets
+      const presets = [{ label: `Default ($${base.defaultProdCost})`, val: base.defaultProdCost }];
+      if (base.pgrCost) presets.push({ label: `PGR 12 bud ($${base.pgrCost})`, val: base.pgrCost });
+      presets.push({ label: `$0`, val: 0 });
+      document.getElementById('prod-cost-presets').innerHTML = presets.map(pr => `
+        <button onclick="setProdCostPreset(${pr.val})" class="px-2 py-0.5 rounded-md text-[10px] font-semibold border transition ${
+          Math.abs(prodCostUnit - pr.val) < 0.01 ? 'bg-amber-500/20 border-amber-400 text-amber-300' : 'bg-wikiCard border-wikiBorder text-slate-400 hover:text-slate-200'
+        }">${pr.label}</button>`).join('');
+
+      // Packaging Pills
+      const packOpts = [
+        { label: 'Tanpa ($0)', val: 0 },
+        { label: 'Plastik ($1)', val: 1 },
+        { label: 'Toples ($0.60)', val: 0.6 },
+        { label: 'Brick ($0)', val: 0.0001 } // distinct key for Brick = $0
+      ];
+      document.getElementById('packaging-pills').innerHTML = packOpts.map(pk => {
+        const realCost = pk.val === 0.0001 ? 0 : pk.val;
+        const active = (pk.val === 0.0001 && state._packKey === 'brick') || (pk.val !== 0.0001 && state._packKey !== 'brick' && state.packagingCost === realCost);
+        return `<button onclick="state._packKey='${pk.val === 0.0001 ? 'brick' : 'std'}'; setPackagingCost(${realCost})" class="py-1.5 px-2 rounded-lg text-[11px] font-semibold border transition ${
+          active ? 'bg-cyan-500/20 border-cyan-400 text-cyan-300 font-bold' : 'bg-wikiCard border-wikiBorder text-slate-400 hover:text-slate-200'
+        }">${pk.label}</button>`;
+      }).join('');
+
+      // ---- CALCULATIONS (A & B) ----
+      const baseRev = base.basePrice * qty;
+      const suggestedRev = sim.suggestedPrice * qty;
+      const effectAdd = suggestedRev - baseRev;
+
+      const costProd = prodCostUnit * qty;
+      const costIng = sim.totalIngCost * qty;
+      const costPack = state.packagingCost * qty;
+      const totalModal = costProd + costIng + costPack;
+      const profitStd = suggestedRev - totalModal;
+      const marginPct = totalModal > 0 ? Math.round((profitStd / totalModal) * 100) : 0;
+
+      // Render Receipt A
+      document.getElementById('receipt-a-mode-tag').textContent = qty === 1 ? 'Per 1 Unit' : `1 Batch (×${qty} Unit)`;
+      document.getElementById('rec-a-base').textContent = fmtMoney(baseRev);
+      document.getElementById('rec-a-mult-pct').textContent = `+${Math.round(sim.totalMultiplier * 100)}%`;
+      document.getElementById('rec-a-effect-add').textContent = fmtMoney(effectAdd, true);
+      document.getElementById('rec-a-suggested').textContent = fmtMoney(suggestedRev);
+      document.getElementById('rec-a-cost-prod').textContent = `-${fmtMoney(costProd)}`;
+      document.getElementById('rec-a-ing-count').textContent = state.mixSequence.length;
+      document.getElementById('rec-a-cost-ing').textContent = `-${fmtMoney(costIng)}`;
+      document.getElementById('rec-a-cost-pack').textContent = `-${fmtMoney(costPack)}`;
+      document.getElementById('rec-a-total-cost').textContent = `-${fmtMoney(totalModal)}`;
+
+      const pAEl = document.getElementById('rec-a-profit');
+      pAEl.textContent = fmtMoney(profitStd, true);
+      pAEl.className = `font-mono text-base font-extrabold ${profitStd >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+      document.getElementById('rec-a-profit-formula').textContent = `(${fmtMoney(suggestedRev)} - ${fmtMoney(totalModal)} = ${fmtMoney(profitStd, true)}${totalModal > 0 ? ` | Margin ${marginPct >= 0 ? '+' : ''}${marginPct}%` : ''})`;
+
+      // Render Receipt B (Markup HP + Curfew)
+      const mult = state.markupMult / 100;
+      const hpUnitPrice = Math.round(sim.suggestedPrice * mult);
+      const hpRev = hpUnitPrice * qty;
+      const markupAdd = hpRev - suggestedRev;
+      const curfewAddIfOn = Math.round(hpUnitPrice * 0.2) * qty;
+      const curfewAdd = state.curfewOn ? curfewAddIfOn : 0;
+      const totalFinalRev = hpRev + curfewAdd;
+      const finalProfit = totalFinalRev - totalModal;
+      const profitNoCurfew = hpRev - totalModal;
+      const profitWithCurfew = (hpRev + curfewAddIfOn) - totalModal;
+
+      const accBadge = document.getElementById('markup-accept-badge');
+      if (state.markupMult <= 140) { accBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400'; accBadge.textContent = `${mult.toFixed(2)}x Aman`; }
+      else if (state.markupMult <= 160) { accBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300'; accBadge.textContent = `${mult.toFixed(2)}x Agak Ketat`; }
+      else { accBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300'; accBadge.textContent = `${mult.toFixed(2)}x Khusus Addict Tinggi`; }
+
+      document.getElementById('markup-label').textContent = `${mult.toFixed(2)}x (+${state.markupMult - 100}%)`;
+      document.getElementById('rec-b-suggested').textContent = fmtMoney(suggestedRev);
+      document.getElementById('rec-b-markup-pct').textContent = `${mult.toFixed(2)}x / +${state.markupMult - 100}%`;
+      document.getElementById('rec-b-markup-add').textContent = fmtMoney(markupAdd, true);
+      document.getElementById('rec-b-hp-price').textContent = fmtMoney(hpRev);
+      document.getElementById('rec-b-curfew-base').textContent = fmtMoney(hpRev);
+
+      const cAddEl = document.getElementById('rec-b-curfew-add');
+      if (state.curfewOn) {
+        cAddEl.textContent = fmtMoney(curfewAdd, true);
+        cAddEl.className = 'font-mono font-bold text-purple-300';
+      } else {
+        cAddEl.textContent = '$0 (Nonaktif)';
+        cAddEl.className = 'font-mono text-slate-500';
+      }
+
+      document.getElementById('rec-b-total-rev').textContent = fmtMoney(totalFinalRev);
+      document.getElementById('rec-b-total-cost').textContent = `-${fmtMoney(totalModal)}`;
+      const pBEl = document.getElementById('rec-b-final-profit');
+      pBEl.textContent = fmtMoney(finalProfit, true);
+      pBEl.className = `font-mono text-lg font-extrabold ${finalProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+      document.getElementById('rec-b-final-formula').textContent = `(Terima ${fmtMoney(totalFinalRev)} - Modal ${fmtMoney(totalModal)} = ${fmtMoney(finalProfit, true)})`;
+
+      document.getElementById('rec-b-cmp-no').textContent = fmtMoney(profitNoCurfew, true);
+      document.getElementById('rec-b-cmp-yes').textContent = `${fmtMoney(profitWithCurfew, true)} (+$${curfewAddIfOn} malam)`;
+
+      // Sequence & Effects
+      document.getElementById('step-count').textContent = state.mixSequence.length;
+      document.getElementById('sequence-chips').innerHTML = state.mixSequence.length
+        ? state.mixSequence.map((n, i) => `<span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-wikiHover border border-wikiBorder text-xs text-slate-100"><span class="font-mono text-[10px] text-emerald-400 font-bold">${i + 1}.</span>${n}<button onclick="removeStep(${i})" class="text-slate-400 hover:text-rose-400 ml-0.5 font-bold">✕</button></span>`).join('')
+        : `<span class="text-xs text-slate-500">Klik bahan di kiri untuk mulai meracik.</span>`;
+
+      const warnEl = document.getElementById('warning-banner');
+      const zonks = sim.effects.filter(e => EFFECTS[e]?.mult === 0);
+      if (zonks.length) { warnEl.classList.remove('hidden'); document.getElementById('warning-text').innerHTML = `Ada efek Zonk (+0%): <b>${zonks.join(', ')}</b>.`; }
+      else warnEl.classList.add('hidden');
+
+      document.getElementById('slots-counter').textContent = `${sim.effects.length} / 8 Efek`;
+      document.getElementById('slots-progress').style.width = `${(sim.effects.length / 8) * 100}%`;
+      document.getElementById('active-effects-list').innerHTML = sim.effects.length
+        ? sim.effects.map(e => {
+            const pct = Math.round((EFFECTS[e]?.mult || 0) * 100);
+            return `<div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border ${pct === 0 ? 'bg-rose-500/10 border-rose-500/35 text-rose-300' : pct >= 46 ? 'bg-amber-500/10 border-amber-500/40 text-amber-300' : 'bg-wikiBg border-wikiBorder text-slate-100'}"><span class="text-xs font-bold truncate">${e}</span><span class="font-mono text-xs font-bold">+${pct}%</span></div>`;
+          }).join('')
+        : `<div class="col-span-full p-3 rounded-xl bg-wikiBg border border-wikiBorder text-xs text-slate-500 text-center">Belum ada efek aktif.</div>`;
+    }
+
+    // =========================================================================
+    // 6. TAB 2: BUKU RESEP
+    // =========================================================================
+
+    function setRecipeFilter(f) { state.recipeFilter = f; renderRecipesPage(); }
+    function loadRecipeIntoLab(baseId, ingredients) {
+      state.selectedBaseId = baseId;
+      state.mixSequence = [...ingredients];
+      switchTab('lab');
+      showToast('Resep dimuat ke Lab Racik!', '🧪');
+    }
+    function deleteSavedRecipe(id) {
+      state.savedRecipes = state.savedRecipes.filter(r => r.id !== id);
+      safeSave(KEYS.recipes, state.savedRecipes);
+      renderRecipesPage();
+      showToast('Resep dihapus.', '🗑️');
+    }
+
+    function renderRecipesPage() {
+      const q = (document.getElementById('recipe-search')?.value || '').toLowerCase().trim();
+      const filters = ['Semua', 'Weed', 'Meth', 'Shrooms', 'Cocaine', 'Personal', '⭐ Resep Saya'];
+      document.getElementById('recipe-category-filters').innerHTML = filters.map(f => `
+        <button onclick="setRecipeFilter('${f}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition border ${
+          state.recipeFilter === f ? 'bg-emerald-500 text-wikiBg border-emerald-500 font-bold' : 'bg-wikiCard text-slate-300 border-wikiBorder hover:border-slate-500'
+        }">${f === '⭐ Resep Saya' ? `${f} (${state.savedRecipes.length})` : f}</button>`).join('');
+
+      const all = [...state.savedRecipes, ...CURATED_RECIPES].filter(r => {
+        const base = getBaseProduct(r.baseId);
+        if (state.recipeFilter === '⭐ Resep Saya' && !r.isUser) return false;
+        if (state.recipeFilter === 'Personal' && !r.isUtility) return false;
+        if (['Weed', 'Meth', 'Shrooms', 'Cocaine'].includes(state.recipeFilter) && base.category !== state.recipeFilter) return false;
+        if (q) {
+          const sim = simulateMix(base, r.ingredients);
+          if (![r.name, base.name, r.note || '', ...r.ingredients, ...sim.effects].join(' ').toLowerCase().includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('recipes-grid').innerHTML = all.length ? all.map(r => {
+        const base = getBaseProduct(r.baseId);
+        const sim = simulateMix(base, r.ingredients);
+        const totalModal = base.defaultProdCost + sim.totalIngCost;
+        const profit = sim.suggestedPrice - totalModal;
+        const st = CATEGORY_STYLES[base.category];
+        const ingJSON = JSON.stringify(r.ingredients).replace(/"/g, '&quot;');
+        return `
+          <div class="bg-wikiCard border border-wikiBorder hover:border-slate-500 rounded-2xl p-4 sm:p-5 flex flex-col justify-between transition">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-2.5">
+                <div>
+                  <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${st.badge}">${st.icon} ${base.name}</span>
+                  <h3 class="text-sm sm:text-base font-extrabold text-slate-100 mt-2">${r.name}</h3>
+                </div>
+                <div class="text-right shrink-0">
+                  <div class="text-lg font-mono font-extrabold text-emerald-400">$${sim.suggestedPrice}</div>
+                  <div class="text-[11px] font-mono text-slate-400">Modal ~${fmtMoney(totalModal)}</div>
+                </div>
+              </div>
+              ${r.note ? `<p class="text-xs text-slate-400 mb-3">${r.note}</p>` : ''}
+              <div class="bg-wikiBg border border-wikiBorder rounded-xl p-2.5 mb-3 flex flex-wrap items-center gap-1 text-xs">
+                ${r.ingredients.map((ing, i) => `<span class="px-2 py-0.5 rounded bg-wikiHover text-slate-200 font-medium">${ing}</span>${i < r.ingredients.length - 1 ? '<span class="text-slate-500">→</span>' : ''}`).join('')}
+              </div>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t border-wikiBorder">
+              <div class="text-xs"><span class="text-slate-400">Est. Profit:</span> <b class="font-mono text-emerald-400">${fmtMoney(profit, true)}</b></div>
+              <div class="flex items-center gap-2">
+                ${r.isUser ? `<button onclick="deleteSavedRecipe('${r.id}')" class="px-2.5 py-1.5 rounded-xl bg-rose-500/10 text-rose-400 text-xs font-semibold">Hapus</button>` : ''}
+                <button onclick="loadRecipeIntoLab('${r.baseId}', ${ingJSON})" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-wikiBg text-xs font-bold transition">🧪 Buka di Lab</button>
+              </div>
+            </div>
+          </div>`;
+      }).join('') : `<div class="col-span-full bg-wikiCard border border-wikiBorder rounded-2xl p-10 text-center text-sm text-slate-400">Tidak ada resep ditemukan.</div>`;
+    }
+
+    // =========================================================================
+    // 7. TAB 3: PETA HYLAND POINT (SVG + CUSTOM MAP IMAGE)
+    // =========================================================================
+
+    function setMapFilter(cat) { state.mapFilter = cat; renderMap(); }
+    function selectMapLocation(id) { state.selectedMapLocId = id; renderMap(); }
+    function setMapDisplayMode(mode) { state.mapDisplayMode = mode; renderMap(); }
+
+    function renderMap() {
+      const bSvg = document.getElementById('btn-map-svg');
+      const bImg = document.getElementById('btn-map-img');
+      bSvg.className = `px-3 py-1 rounded-lg text-xs font-bold transition ${state.mapDisplayMode === 'svg' ? 'bg-emerald-500 text-wikiBg' : 'text-slate-400 hover:text-slate-100'}`;
+      bImg.className = `px-3 py-1 rounded-lg text-xs font-bold transition ${state.mapDisplayMode === 'img' ? 'bg-emerald-500 text-wikiBg' : 'text-slate-400 hover:text-slate-100'}`;
+
+      const mapImgEl = document.getElementById('custom-map-img');
+      const mapNote = document.getElementById('custom-map-fallback-note');
+      const svgBg = document.getElementById('svg-vector-bg');
+      const mapUrl = resolveAssetUrl('hyland-map');
+
+      if (state.mapDisplayMode === 'img' && mapUrl) {
+        mapImgEl.onload = () => { mapImgEl.classList.remove('hidden'); svgBg.style.opacity = '0'; mapNote.classList.add('hidden'); };
+        mapImgEl.onerror = () => { mapImgEl.classList.add('hidden'); svgBg.style.opacity = '1'; mapNote.classList.remove('hidden'); };
+        mapImgEl.src = mapUrl;
+      } else {
+        mapImgEl.classList.add('hidden');
+        svgBg.style.opacity = '1';
+        mapNote.classList.toggle('hidden', state.mapDisplayMode !== 'img');
+      }
+
+      const cats = ['Semua', 'Properti', 'Toko & Supplier', 'Cuci Uang', 'Zona Dealer'];
+      document.getElementById('map-filter-pills').innerHTML = cats.map(c => `
+        <button onclick="setMapFilter('${c}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition border ${
+          state.mapFilter === c ? 'bg-emerald-500 text-wikiBg border-emerald-500 font-bold' : 'bg-wikiBg text-slate-300 border-wikiBorder hover:border-slate-500'
+        }">${c}</button>`).join('');
+
+      const colorMap = { 'Properti': '#10b981', 'Toko & Supplier': '#06b6d4', 'Cuci Uang': '#f59e0b', 'Zona Dealer': '#a855f7' };
+      const visible = MAP_LOCATIONS.filter(m => state.mapFilter === 'Semua' || m.cat === state.mapFilter);
+
+      document.getElementById('map-pins-layer').innerHTML = visible.map(m => {
+        const active = m.id === state.selectedMapLocId;
+        const col = colorMap[m.cat] || '#10b981';
+        return `<g class="map-pin ${active ? 'map-pin-active' : ''}" onclick="selectMapLocation('${m.id}')">
+          <circle cx="${m.x}" cy="${m.y}" r="${active ? 14 : 11}" fill="#090d16" stroke="${col}" stroke-width="${active ? 3 : 2}" />
+          <text x="${m.x}" y="${m.y + 4}" text-anchor="middle" font-size="11">${m.icon}</text>
+          <title>${m.name} (${m.district})</title>
+        </g>`;
+      }).join('');
+
+      const loc = MAP_LOCATIONS.find(m => m.id === state.selectedMapLocId) || visible[0] || MAP_LOCATIONS[0];
+      document.getElementById('map-infobox').innerHTML = `
+        <div class="flex items-start gap-2.5 pb-3 border-b border-wikiBorder">
+          <span class="text-2xl">${loc.icon}</span>
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">${loc.cat} • ${loc.district}</span>
+            <h3 class="text-base font-extrabold text-slate-100 leading-tight">${loc.name}</h3>
+          </div>
+        </div>
+        <div class="bg-wikiBg border border-wikiBorder rounded-xl p-3 text-xs flex justify-between items-center">
+          <span class="text-slate-400">Harga / Jam Buka</span>
+          <span class="font-mono font-bold text-amber-400">${loc.price}</span>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${loc.desc}</p>
+        <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-xs text-slate-200 leading-relaxed">
+          <div class="font-bold text-emerald-400 mb-1">💡 Tips Strategis:</div>${loc.tip}
+        </div>
+        ${loc.cat === 'Zona Dealer' ? `<button onclick="switchTab('dealers')" class="w-full py-2 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/35 text-purple-300 text-xs font-bold transition">🤝 Lihat Pembagian Dealer →</button>` : ''}
+      `;
+    }
+
+    // =========================================================================
+    // 8. TAB 4: ENSIKLOPEDIA WIKI & 34 EFFECTS REVERSE LOOKUP
+    // =========================================================================
+
+    function switchWikiSubTab(sub) { state.wikiSubTab = sub; renderWikiPage(); resetScroll(); }
+
+    function renderWikiPage() {
+      const tabs = [
+        { id: 'products', label: '🌿 Produk Dasar (7)' },
+        { id: 'ingredients', label: '🧪 16 Bahan' },
+        { id: 'equipment', label: '💡 Peralatan & Mesin' },
+        { id: 'vehicles', label: '🚐 Alat & Kendaraan' },
+        { id: 'business', label: '🏢 Properti & Bisnis' },
+        { id: 'effects', label: '✨ Kamus 34 Efek' }
+      ];
+      document.getElementById('wiki-subtabs').innerHTML = tabs.map(t => `
+        <button onclick="switchWikiSubTab('${t.id}')" class="whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold transition border ${
+          state.wikiSubTab === t.id ? 'bg-emerald-500 text-wikiBg border-emerald-500' : 'bg-wikiBg text-slate-300 border-wikiBorder hover:border-slate-500'
+        }">${t.label}</button>`).join('');
+      renderWikiContent();
+    }
+
+    function renderWikiContent() {
+      const q = (document.getElementById('wiki-local-search')?.value || '').toLowerCase().trim();
+      const grid = document.getElementById('wiki-items-grid');
+
+      if (state.wikiSubTab === 'products') {
+        const list = BASE_PRODUCTS.filter(p => !q || (p.name + p.category + (p.initialEffect || '') + p.desc).toLowerCase().includes(q));
+        grid.innerHTML = list.map(p => {
+          const st = CATEGORY_STYLES[p.category];
+          return `<button onclick="openProductModal(BASE_PRODUCTS.find(x=>x.id==='${p.id}'))" class="text-left bg-wikiCard hover:bg-wikiHover border border-wikiBorder hover:border-emerald-500/40 rounded-2xl p-4 sm:p-5 transition flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                ${renderAssetImg(p.slug, st.icon, 'w-10 h-10 rounded-xl bg-wikiBg border border-wikiBorder text-xl')}
+                <span class="font-mono text-sm font-extrabold text-amber-400">$${p.basePrice}</span>
+              </div>
+              <h3 class="text-base font-extrabold text-slate-100">${p.name}</h3>
+              <p class="text-xs text-slate-400 mt-1 line-clamp-2">${p.desc}</p>
+            </div>
+            <div class="flex items-center justify-between text-[11px] pt-2.5 border-t border-wikiBorder">
+              <span class="text-emerald-400 font-semibold">${p.initialEffect || 'Polos'}</span>
+              <span class="text-slate-400">Infobox →</span>
+            </div>
+          </button>`;
+        }).join('');
+      } else if (state.wikiSubTab === 'ingredients') {
+        const list = INGREDIENTS.filter(i => !q || (i.name + i.baseEffect + Object.values(i.reactions).join(' ')).toLowerCase().includes(q));
+        grid.innerHTML = list.map(ing => {
+          const pct = Math.round((EFFECTS[ing.baseEffect]?.mult || 0) * 100);
+          return `<button onclick="openIngredientModal(INGREDIENT_MAP['${ing.name}'])" class="text-left bg-wikiCard hover:bg-wikiHover border border-wikiBorder hover:border-emerald-500/40 rounded-2xl p-4 sm:p-5 transition flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                ${renderAssetImg(ing.slug, ing.icon, 'w-10 h-10 rounded-xl bg-wikiBg border border-wikiBorder text-xl')}
+                <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-400">$${ing.cost}</span>
+              </div>
+              <h3 class="text-base font-extrabold text-slate-100">${ing.name}</h3>
+              <div class="text-xs text-slate-400 mt-1">Efek: <b class="text-slate-200">${ing.baseEffect}</b> <span class="font-mono text-emerald-400">(+${pct}%)</span></div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] pt-2.5 border-t border-wikiBorder">
+              <span class="text-cyan-400 font-semibold">${Object.keys(ing.reactions).length} Reaksi</span>
+              <span class="text-slate-400">Detail →</span>
+            </div>
+          </button>`;
+        }).join('');
+      } else if (state.wikiSubTab === 'effects') {
+        const names = Object.keys(EFFECTS).sort((a, b) => EFFECTS[b].mult - EFFECTS[a].mult)
+          .filter(n => !q || (n + EFFECTS[n].desc + EFFECTS[n].tier).toLowerCase().includes(q));
+        grid.innerHTML = names.map(name => {
+          const info = EFFECTS[name];
+          const pct = Math.round(info.mult * 100);
+          const direct = [...INGREDIENTS.filter(i => i.baseEffect === name).map(i => `${i.icon} ${i.name}`), ...BASE_PRODUCTS.filter(p => p.initialEffect === name).map(p => p.name)];
+          const paths = [];
+          INGREDIENTS.forEach(ing => Object.entries(ing.reactions).forEach(([f, t]) => { if (t === name) paths.push({ f, ing: `${ing.icon} ${ing.name}` }); }));
+          return `<div class="bg-wikiCard border ${info.tier === 'Sultan' ? 'border-amber-500/40' : info.tier === 'Zonk' ? 'border-rose-500/35' : 'border-wikiBorder'} rounded-2xl p-4 sm:p-5">
+            <div class="flex items-start justify-between gap-2 mb-1">
+              <div><span class="text-[10px] font-bold uppercase text-slate-400">${info.tier}</span><h3 class="text-base font-extrabold ${info.tier === 'Sultan' ? 'text-amber-300' : info.tier === 'Zonk' ? 'text-rose-300' : 'text-slate-100'}">${name}</h3></div>
+              <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded-lg ${info.tier === 'Sultan' ? 'bg-amber-500/20 text-amber-300' : info.tier === 'Zonk' ? 'bg-rose-500/20 text-rose-400' : 'bg-wikiHover text-emerald-400'}">+${pct}%</span>
+            </div>
+            <p class="text-xs text-slate-400 mb-3">${info.desc}</p>
+            ${direct.length ? `<div class="mb-2 p-2 rounded-lg bg-wikiBg border border-wikiBorder text-xs"><span class="text-slate-500">Bawaan:</span> <b class="text-slate-200">${direct.join(', ')}</b></div>` : ''}
+            <div class="space-y-1">${paths.length ? paths.map(p => `<div class="text-xs bg-wikiBg px-2.5 py-1.5 rounded-lg border border-wikiBorder flex items-center justify-between gap-1"><span class="text-slate-300 truncate">${p.f}</span><span class="text-slate-500">+</span><span class="text-amber-300 font-semibold shrink-0">${p.ing}</span></div>`).join('') : '<div class="text-xs text-slate-500 italic">Hanya dari bahan/produk dasar.</div>'}</div>
+          </div>`;
+        }).join('');
+      } else {
+        const map = { equipment: [WIKI_EQUIPMENT, 'Peralatan & Mesin', 'WIKI_EQUIPMENT'], vehicles: [WIKI_PACK_VEHICLES, 'Alat & Kendaraan', 'WIKI_PACK_VEHICLES'], business: [WIKI_BIZ_STAFF, 'Properti & Bisnis', 'WIKI_BIZ_STAFF'] };
+        const [arr, catLabel, arrName] = map[state.wikiSubTab];
+        const list = arr.filter(x => !q || (x.name + x.shop + x.desc + x.price).toLowerCase().includes(q));
+        grid.innerHTML = list.map(item => `
+          <button onclick="openGenericItemModal(${arrName}.find(x=>x.slug==='${item.slug}'), '${catLabel}')" class="text-left bg-wikiCard hover:bg-wikiHover border border-wikiBorder hover:border-emerald-500/40 rounded-2xl p-4 sm:p-5 transition flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                ${renderAssetImg(item.slug, item.icon, 'w-10 h-10 rounded-xl bg-wikiBg border border-wikiBorder text-xl')}
+                <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-400">${item.price}</span>
+              </div>
+              <h3 class="text-base font-extrabold text-slate-100">${item.name}</h3>
+              <p class="text-xs text-slate-400 mt-1 line-clamp-2">${item.desc}</p>
+            </div>
+            <div class="flex items-center justify-between text-[11px] pt-2.5 border-t border-wikiBorder">
+              <span class="text-cyan-400 font-semibold">${item.shop}</span>
+              <span class="text-slate-400">Infobox →</span>
+            </div>
+          </button>`).join('');
+      }
+    }
+
+    // =========================================================================
+    // 9. TAB 5: DEALERS & NPC
+    // =========================================================================
+
+    function toggleDealerUnlocked(id) { state.dealerState.unlocked[id] = !state.dealerState.unlocked[id]; safeSave(KEYS.dealers, state.dealerState); renderDealers(); }
+    function toggleCustomerAssigned(k) { state.dealerState.assigned[k] = !state.dealerState.assigned[k]; safeSave(KEYS.dealers, state.dealerState); renderDealers(); }
+
+    function renderNpcSearch() {
+      const q = (document.getElementById('npc-search')?.value || '').toLowerCase().trim();
+      const box = document.getElementById('npc-search-results');
+      if (!q) { box.classList.add('hidden'); return; }
+      const matches = [];
+      DEALERS_DATA.forEach(d => {
+        d.customers.forEach(c => { if (c.toLowerCase().includes(q)) matches.push({ name: c, district: d.district, dealer: d.name, type: 'Dealer', note: `Assign ke ${d.name}` }); });
+        d.vips.forEach(v => { if (v.name.toLowerCase().includes(q)) matches.push({ name: v.name, district: d.district, dealer: d.name, type: 'VIP', note: v.note }); });
+      });
+      box.classList.remove('hidden');
+      box.innerHTML = matches.length ? matches.map(m => `
+        <div class="bg-wikiBg border ${m.type === 'VIP' ? 'border-amber-500/45' : 'border-wikiBorder'} rounded-xl p-3">
+          <div class="flex items-center justify-between gap-2"><span class="font-bold text-slate-100 text-sm">${m.name}</span><span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${m.type === 'VIP' ? 'bg-amber-500/15 text-amber-300' : 'bg-emerald-500/15 text-emerald-400'}">${m.type === 'VIP' ? '⭐ VIP' : `🤝 ${m.dealer}`}</span></div>
+          <div class="text-xs text-slate-400 mt-1">Wilayah: <b class="text-slate-200">${m.district}</b> — ${m.note}</div>
+        </div>`).join('') : `<div class="col-span-full text-xs text-slate-400">NPC "${q}" tidak ditemukan.</div>`;
+    }
+
+    function renderDealers() {
+      document.getElementById('dealers-grid').innerHTML = DEALERS_DATA.map(d => {
+        const unlocked = !!state.dealerState.unlocked[d.id];
+        const count = d.customers.filter(c => state.dealerState.assigned[`${d.id}:${c}`]).length;
+        return `<div class="bg-wikiCard border ${unlocked ? 'border-emerald-500/40' : 'border-wikiBorder'} rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-start justify-between gap-3 pb-3 border-b border-wikiBorder">
+            <div>
+              <div class="flex items-center gap-2"><span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-wikiHover text-emerald-400 border border-wikiBorder">${d.district}</span><span class="font-mono text-xs text-amber-400 font-bold">${d.unlockCost}</span></div>
+              <h3 class="text-base font-extrabold text-slate-100 mt-1.5">${d.name}</h3>
+              <p class="text-xs text-slate-400">📍 ${d.base}</p>
+            </div>
+            <label class="flex items-center gap-2 cursor-pointer bg-wikiBg border border-wikiBorder px-3 py-1.5 rounded-xl shrink-0">
+              <input type="checkbox" ${unlocked ? 'checked' : ''} onchange="toggleDealerUnlocked('${d.id}')" class="accent-emerald-500 w-4 h-4" />
+              <span class="text-xs font-bold ${unlocked ? 'text-emerald-400' : 'text-slate-400'}">${unlocked ? 'Terbuka' : 'Belum'}</span>
+            </label>
+          </div>
+          <div>
+            <div class="flex justify-between text-xs mb-2"><span class="font-bold text-slate-300">8 Pelanggan Terdekat</span><span class="font-mono font-bold ${count === 8 ? 'text-emerald-400' : 'text-slate-400'}">${count}/8</span></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${d.customers.map(c => {
+                const k = `${d.id}:${c}`, chk = !!state.dealerState.assigned[k];
+                return `<label class="flex items-center gap-2 px-3 py-2 rounded-xl border cursor-pointer transition ${chk ? 'bg-emerald-500/10 border-emerald-500/35 text-emerald-200' : 'bg-wikiBg border-wikiBorder text-slate-200 hover:border-slate-500'}"><input type="checkbox" ${chk ? 'checked' : ''} onchange="toggleCustomerAssigned('${k}')" class="accent-emerald-500 w-3.5 h-3.5 shrink-0" /><span class="text-xs font-medium truncate ${chk ? 'line-through opacity-80' : ''}">${c}</span></label>`;
+              }).join('')}
+            </div>
+          </div>
+          <div class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3">
+            <div class="text-xs font-extrabold text-amber-300 mb-1">⭐ Pelanggan VIP (Simpan Buat Sendiri)</div>
+            ${d.vips.map(v => `<div class="text-xs text-slate-200"><b>${v.name}</b> — <span class="text-slate-400">${v.note}</span></div>`).join('')}
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 10. TAB 6: PANDUAN & KALKULATOR (4 SUB-TABS)
+    // =========================================================================
+
+    function switchGuideSubTab(sub) { state.guideSubTab = sub; renderGuidesPage(); resetScroll(); }
+
+    function renderGuidesPage() {
+      const tabs = [
+        { id: 'grow', label: '🌱 Tanam Cepat & Kualitas' },
+        { id: 'pack', label: '📦 Kemasan (Plastik/Toples/Brick)' },
+        { id: 'staff', label: '👷 Karyawan & Properti' },
+        { id: 'launder', label: '🏦 Cuci Uang & Kas' }
+      ];
+      document.getElementById('guide-subtabs').innerHTML = tabs.map(t => `
+        <button onclick="switchGuideSubTab('${t.id}')" class="whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold transition border ${
+          state.guideSubTab === t.id ? 'bg-emerald-500 text-wikiBg border-emerald-500' : 'bg-wikiBg text-slate-300 border-wikiBorder hover:border-slate-500'
+        }">${t.label}</button>`).join('');
+
+      ['grow', 'pack', 'staff', 'launder'].forEach(p => {
+        document.getElementById(`guide-panel-${p}`).classList.toggle('hidden', state.guideSubTab !== p);
+      });
+
+      if (state.guideSubTab === 'grow') updateGrowSim();
+      if (state.guideSubTab === 'pack') updatePackCalc(document.getElementById('pack-calc-slider').value);
+      if (state.guideSubTab === 'staff') {
+        document.getElementById('guide-staff-cards').innerHTML = WIKI_BIZ_STAFF.filter(x => !['laundromat','post-office','car-wash','taco-ticklers'].includes(x.slug)).map(item => `
+          <div class="bg-wikiCard border border-wikiBorder rounded-2xl p-4 flex items-start gap-3">
+            ${renderAssetImg(item.slug, item.icon, 'w-10 h-10 rounded-xl bg-wikiBg border border-wikiBorder text-xl')}
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-2"><h4 class="text-sm font-extrabold text-slate-100">${item.name}</h4><span class="font-mono text-xs font-bold text-amber-400">${item.price}</span></div>
+              <p class="text-xs text-slate-400 mt-1">${item.desc}</p>
+            </div>
+          </div>`).join('');
+      }
+    }
+
+    function setGrowSim(k, v) { state.growSim[k] = v; updateGrowSim(); }
+    function updateGrowSim() {
+      const pots = { plastic: { c: 20, s: 0 }, moisture: { c: 50, s: 0 }, air: { c: 120, s: 15 } };
+      const lights = { halogen: { c: 40, s: 0 }, led: { c: 80, s: 15 }, full: { c: 200, s: 30 } };
+      const soils = { normal: { c: 10, u: '1x Panen' }, long: { c: 30, u: '2x Panen' }, extralong: { c: 60, u: '3x Panen' } };
+      ['plastic', 'moisture', 'air'].forEach(k => { const el = document.getElementById(`sim-pot-${k}`); if (el) el.className = `text-left p-3 rounded-xl border transition ${state.growSim.pot === k ? 'bg-emerald-500/15 border-emerald-500' : 'bg-wikiBg border-wikiBorder hover:border-slate-500'}`; });
+      ['halogen', 'led', 'full'].forEach(k => { const el = document.getElementById(`sim-light-${k}`); if (el) el.className = `text-left p-3 rounded-xl border transition ${state.growSim.light === k ? 'bg-emerald-500/15 border-emerald-500' : 'bg-wikiBg border-wikiBorder hover:border-slate-500'}`; });
+      ['normal', 'long', 'extralong'].forEach(k => { const el = document.getElementById(`sim-soil-${k}`); if (el) el.className = `text-left p-3 rounded-xl border transition ${state.growSim.soil === k ? 'bg-emerald-500/15 border-emerald-500' : 'bg-wikiBg border-wikiBorder hover:border-slate-500'}`; });
+
+      const pgr = document.getElementById('sim-add-pgr')?.checked;
+      const speed = document.getElementById('sim-add-speed')?.checked;
+      const fert = document.getElementById('sim-add-fert')?.checked;
+      const rack = document.getElementById('sim-add-rack')?.checked;
+
+      const spd = 100 + pots[state.growSim.pot].s + lights[state.growSim.light].s + (speed ? 50 : 0);
+      const cost = pots[state.growSim.pot].c + lights[state.growSim.light].c + soils[state.growSim.soil].c + (pgr ? 30 : 0) + (speed ? 30 : 0) + (fert ? 30 : 0) + (rack ? 250 : 0);
+      let q = 2; if (pgr) q--; if (speed) q--; if (fert) q++; if (rack) q = 4; q = Math.max(0, Math.min(4, q));
+      const tiers = [
+        { n: 'Trash', c: 'bg-rose-500/15 text-rose-300' }, { n: 'Poor', c: 'bg-orange-500/15 text-orange-300' },
+        { n: 'Standard', c: 'bg-cyan-500/15 text-cyan-300' }, { n: 'Premium', c: 'bg-purple-500/15 text-purple-300' },
+        { n: 'Heavenly ★', c: 'bg-amber-500/20 text-amber-300' }
+      ];
+      document.getElementById('gout-speed').textContent = `${spd}%`;
+      document.getElementById('gout-cost').textContent = `$${cost}`;
+      document.getElementById('gout-yield').textContent = pgr ? 'Melimpah (12–16 buds)' : 'Standar (8 buds)';
+      document.getElementById('gout-soil').textContent = soils[state.growSim.soil].u;
+      const qEl = document.getElementById('gout-quality'); qEl.textContent = tiers[q].n; qEl.className = `font-bold px-2.5 py-0.5 rounded-full ${tiers[q].c}`;
+      document.getElementById('gout-advice').textContent = q <= 1 ? 'Kualitas turun ke Trash/Poor! Tambahkan Fertilizer atau jemur di Drying Rack.' : state.growSim.pot === 'air' ? 'Air Pot + Full-Spectrum adalah kombo tercepat! Wajib didampingi Botanist.' : 'Setup solid untuk Early–Mid game. Upgrade ke Air Pot + Full-Spectrum saat sudah punya Botanist.';
+    }
+
+    function updatePackCalc(val) {
+      const u = parseInt(val, 10) || 200;
+      document.getElementById('pack-calc-val').textContent = `${u} unit`;
+      const bagC = u, bagS = Math.ceil(u / 20), jarN = Math.ceil(u / 5), jarC = jarN * 3, jarS = Math.ceil(jarN / 20), brkN = Math.ceil(u / 20), brkS = Math.ceil(brkN / 20);
+      document.getElementById('pack-calc-results').innerHTML = `
+        <div class="bg-wikiBg border border-wikiBorder rounded-xl p-4 space-y-1.5 text-xs"><div class="font-bold text-slate-100 text-sm mb-2">🛍️ Baggie (Plastik)</div><div class="flex justify-between"><span class="text-slate-400">Biaya:</span><span class="font-mono font-bold text-amber-400">$${bagC}</span></div><div class="flex justify-between"><span class="text-slate-400">Paket:</span><span class="font-mono text-slate-200">${u} bungkus</span></div><div class="flex justify-between"><span class="text-slate-400">Slot Tas:</span><span class="font-mono text-rose-400 font-bold">${bagS} slot</span></div></div>
+        <div class="bg-wikiBg border border-cyan-500/35 rounded-xl p-4 space-y-1.5 text-xs"><div class="font-bold text-cyan-300 text-sm mb-2">🫙 Jar (Toples 5x)</div><div class="flex justify-between"><span class="text-slate-400">Biaya:</span><span class="font-mono font-bold text-cyan-300">$${jarC} (Hemat $${bagC - jarC})</span></div><div class="flex justify-between"><span class="text-slate-400">Paket:</span><span class="font-mono text-slate-200">${jarN} toples</span></div><div class="flex justify-between"><span class="text-slate-400">Slot Tas:</span><span class="font-mono text-cyan-300 font-bold">${jarS} slot</span></div></div>
+        <div class="bg-wikiBg border border-emerald-500/40 rounded-xl p-4 space-y-1.5 text-xs"><div class="font-bold text-emerald-400 text-sm mb-2">🧱 Brick (20x • Dealer)</div><div class="flex justify-between"><span class="text-slate-400">Biaya:</span><span class="font-mono font-bold text-emerald-400">$0 (Hemat $${bagC}!)</span></div><div class="flex justify-between"><span class="text-slate-400">Paket:</span><span class="font-mono text-slate-200">${brkN} bata</span></div><div class="flex justify-between"><span class="text-slate-400">Slot Tas:</span><span class="font-mono text-emerald-400 font-bold">${brkS} slot</span></div></div>`;
+    }
+
+    // =========================================================================
+    // 11. TAB 7: ROADMAP
+    // =========================================================================
+
+    function toggleRoadmapTask(id) {
+      state.roadmapDone[id] = !state.roadmapDone[id];
+      safeSave(KEYS.roadmap, state.roadmapDone);
+      updateRoadmapProgress();
+      renderRoadmap();
+    }
+
+    function showResetRoadmapConfirm(show) {
+      document.getElementById('reset-roadmap-wrap').innerHTML = show
+        ? `<div class="flex items-center gap-1.5"><button onclick="confirmResetRoadmap()" class="px-3 py-2 rounded-xl bg-rose-500 text-wikiBg text-xs font-bold">Yakin?</button><button onclick="showResetRoadmapConfirm(false)" class="px-2.5 py-2 rounded-xl bg-wikiHover text-slate-300 text-xs">Batal</button></div>`
+        : `<button onclick="showResetRoadmapConfirm(true)" class="px-3 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-xs font-semibold text-rose-400 transition">🔄 Reset</button>`;
+    }
+
+    function confirmResetRoadmap() {
+      state.roadmapDone = {};
+      safeSave(KEYS.roadmap, state.roadmapDone);
+      showResetRoadmapConfirm(false);
+      updateRoadmapProgress();
+      renderRoadmap();
+      showToast('Progres New Run direset!', '🔄');
+    }
+
+    function updateRoadmapProgress() {
+      const all = ROADMAP_PHASES.flatMap(p => p.tasks);
+      const done = all.filter(t => state.roadmapDone[t.id]).length;
+      const pct = Math.round((done / all.length) * 100);
+      document.getElementById('header-progress-pct').textContent = `${pct}%`;
+      document.getElementById('header-progress-bar').style.width = `${pct}%`;
+      const tt = document.getElementById('roadmap-total-text');
+      const tb = document.getElementById('roadmap-total-bar');
+      if (tt) tt.textContent = `${done} / ${all.length} (${pct}%)`;
+      if (tb) tb.style.width = `${pct}%`;
+    }
+
+    function renderRoadmap() {
+      updateRoadmapProgress();
+      document.getElementById('roadmap-phases').innerHTML = ROADMAP_PHASES.map(p => {
+        const done = p.tasks.filter(t => state.roadmapDone[t.id]).length;
+        const pct = Math.round((done / p.tasks.length) * 100);
+        return `<div class="bg-wikiCard border border-wikiBorder rounded-2xl p-4 sm:p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2"><span class="text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-wikiHover text-emerald-400 border border-wikiBorder">${p.badge}</span><h3 class="text-sm sm:text-base font-extrabold text-slate-100">${p.title}</h3></div>
+            <div class="flex items-center gap-2 shrink-0"><span class="font-mono text-xs font-bold ${pct === 100 ? 'text-emerald-400' : 'text-slate-400'}">${done}/${p.tasks.length}</span><div class="w-24 h-1.5 bg-wikiBg rounded-full overflow-hidden"><div class="h-full bg-emerald-500 transition-all" style="width:${pct}%"></div></div></div>
+          </div>
+          <div class="space-y-2">
+            ${p.tasks.map(t => {
+              const chk = !!state.roadmapDone[t.id];
+              return `<label class="flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition ${chk ? 'bg-emerald-500/10 border-emerald-500/35 text-slate-300' : 'bg-wikiBg border-wikiBorder text-slate-200 hover:border-slate-500'}"><input type="checkbox" ${chk ? 'checked' : ''} onchange="toggleRoadmapTask('${t.id}')" class="mt-0.5 accent-emerald-500 w-4 h-4 shrink-0" /><span class="text-xs sm:text-sm ${chk ? 'line-through opacity-75' : ''}">${t.text}</span></label>`;
+            }).join('')}
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 12. ASSET MANAGER MODAL (GDRIVE AUTO-CONVERT + LOCAL + IMPORT/EXPORT)
+    // =========================================================================
+
+    function openAssetModal() {
+      toggleMobileSidebar(false);
+      document.getElementById('asset-mode-select').value = assetConfig.mode;
+      document.getElementById('asset-local-path').value = assetConfig.localPath;
+      document.getElementById('asset-ext-select').value = assetConfig.ext;
+      document.getElementById('asset-modal').classList.remove('hidden');
+      renderAssetManagerList();
+    }
+
+    function closeAssetModal() {
+      document.getElementById('asset-modal').classList.add('hidden');
+      // Refresh active tab so updated images render immediately
+      switchTab(state.activeTab);
+    }
+
+    function updateAssetConfigField(field, val) {
+      assetConfig[field] = val;
+      safeSave(KEYS.assets, assetConfig);
+      renderAssetManagerList();
+    }
+
+    function onAssetLinkChange(slug, rawVal) {
+      const converted = convertDriveUrl(rawVal);
+      if (converted) assetConfig.customLinks[slug] = converted;
+      else delete assetConfig.customLinks[slug];
+      safeSave(KEYS.assets, assetConfig);
+      renderAssetManagerList();
+    }
+
+    function renderAssetManagerList() {
+      const q = (document.getElementById('asset-slug-search')?.value || '').toLowerCase().trim();
+      const cat = document.getElementById('asset-slug-cat')?.value || 'Semua';
+      const all = getAllAssetSlugs();
+      const customCount = Object.keys(assetConfig.customLinks).length;
+      document.getElementById('asset-active-count').textContent = `${customCount} link custom tersimpan`;
+
+      const filtered = all.filter(item => (cat === 'Semua' || item.cat === cat) && (!q || (item.name + item.slug + item.cat).toLowerCase().includes(q)));
+
+      document.getElementById('asset-slug-list').innerHTML = filtered.map(item => {
+        const filename = `${item.slug}.${assetConfig.ext || 'png'}`;
+        const curLink = assetConfig.customLinks[item.slug] || '';
+        const resolved = resolveAssetUrl(item.slug);
+        return `
+          <div class="bg-wikiBg border border-wikiBorder rounded-xl p-3 flex flex-col sm:flex-row sm:items-center gap-3">
+            <div class="flex items-center gap-3 min-w-0 sm:w-64 shrink-0">
+              <div class="w-10 h-10 rounded-xl bg-wikiCard border border-wikiBorder flex items-center justify-center shrink-0 overflow-hidden relative">
+                <span class="text-xl">${item.icon}</span>
+                ${resolved ? `<img src="${resolved.replace(/"/g, '&quot;')}" class="absolute inset-0 w-full h-full object-contain bg-wikiCard" onload="document.getElementById('st-${item.slug}').textContent='✅ Gambar Aktif'; document.getElementById('st-${item.slug}').className='text-[10px] font-bold text-emerald-400';" onerror="this.style.display='none'" />` : ''}
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-100 truncate">${item.name}</div>
+                <div class="flex items-center gap-1.5 mt-0.5">
+                  <code class="text-[10px] font-mono text-cyan-300">${filename}</code>
+                  <button onclick="copyText('${filename}', 'Nama file ${filename} disalin!')" class="text-[10px] px-1.5 py-0.5 rounded bg-wikiCard border border-wikiBorder text-slate-300 hover:text-white">Salin</button>
+                </div>
+                <div id="st-${item.slug}" class="text-[10px] font-semibold text-slate-500 mt-0.5">🎨 Fallback Ikon</div>
+              </div>
+            </div>
+            <div class="flex-1 flex items-center gap-2">
+              <input type="text" value="${curLink.replace(/"/g, '&quot;')}"
+                placeholder="Tempel link Google Drive / URL gambar..."
+                onchange="onAssetLinkChange('${item.slug}', this.value)"
+                class="w-full bg-wikiCard border border-wikiBorder rounded-lg px-3 py-1.5 text-xs font-mono text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+              ${curLink ? `<button onclick="onAssetLinkChange('${item.slug}', '')" class="px-2 py-1.5 rounded-lg bg-rose-500/10 text-rose-400 text-xs font-bold shrink-0">✕</button>` : ''}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function exportAssetJson() {
+      copyText(JSON.stringify(assetConfig, null, 2), 'JSON konfigurasi gambar disalin!');
+    }
+
+    function toggleImportJsonBox(force) {
+      const box = document.getElementById('asset-import-box');
+      if (force === false) box.classList.add('hidden');
+      else box.classList.toggle('hidden');
+    }
+
+    function confirmImportAssetJson() {
+      try {
+        const parsed = JSON.parse(document.getElementById('asset-import-textarea').value.trim());
+        assetConfig = Object.assign({}, DEFAULT_ASSET_CONFIG, parsed);
+        safeSave(KEYS.assets, assetConfig);
+        toggleImportJsonBox(false);
+        openAssetModal();
+        showToast('Konfigurasi gambar berhasil diimpor!', '📥');
+      } catch (e) {
+        showToast('Format JSON tidak valid!', '⚠️');
+      }
+    }
+
+    function resetAssetConfig() {
+      assetConfig = JSON.parse(JSON.stringify(DEFAULT_ASSET_CONFIG));
+      safeSave(KEYS.assets, assetConfig);
+      openAssetModal();
+      showToast('Pengaturan gambar direset!', '🔄');
+    }
+
+    // =========================================================================
+    // 13. GLOBAL SEARCH & WIKI INFOBOX MODAL & RANDOM ARTICLE
+    // =========================================================================
+
+    function buildGlobalIndex() {
+      const idx = [];
+      BASE_PRODUCTS.forEach(p => idx.push({ type: 'Produk Dasar', icon: CATEGORY_STYLES[p.category].icon, title: p.name, sub: `$${p.basePrice} • ${p.initialEffect || 'Polos'}`, action: () => openProductModal(p) }));
+      INGREDIENTS.forEach(i => idx.push({ type: 'Bahan', icon: i.icon, title: i.name, sub: `$${i.cost} • ${i.baseEffect}`, action: () => openIngredientModal(i) }));
+      WIKI_EQUIPMENT.forEach(e => idx.push({ type: 'Peralatan', icon: e.icon, title: e.name, sub: `${e.price} • ${e.shop}`, action: () => openGenericItemModal(e, 'Peralatan & Mesin') }));
+      WIKI_PACK_VEHICLES.forEach(e => idx.push({ type: 'Alat & Kendaraan', icon: e.icon, title: e.name, sub: `${e.price} • ${e.shop}`, action: () => openGenericItemModal(e, 'Alat & Kendaraan') }));
+      WIKI_BIZ_STAFF.forEach(e => idx.push({ type: 'Properti & Bisnis', icon: e.icon, title: e.name, sub: `${e.price} • ${e.shop}`, action: () => openGenericItemModal(e, 'Properti & Bisnis') }));
+      MAP_LOCATIONS.forEach(m => idx.push({ type: 'Lokasi Peta', icon: m.icon, title: m.name, sub: `${m.district} • ${m.price}`, action: () => { state.selectedMapLocId = m.id; switchTab('map'); } }));
+      CURATED_RECIPES.forEach(r => idx.push({ type: 'Resep', icon: '📖', title: r.name, sub: r.ingredients.join(' → '), action: () => loadRecipeIntoLab(r.baseId, r.ingredients) }));
+      Object.entries(EFFECTS).forEach(([k, v]) => idx.push({ type: 'Efek', icon: '✨', title: k, sub: `+${Math.round(v.mult * 100)}% • ${v.desc}`, action: () => { state.wikiSubTab = 'effects'; switchTab('wiki'); document.getElementById('wiki-local-search').value = k; renderWikiContent(); } }));
+      DEALERS_DATA.forEach(d => {
+        idx.push({ type: 'Dealer', icon: '🤝', title: d.name, sub: `${d.district} • ${d.base}`, action: () => switchTab('dealers') });
+        d.customers.forEach(c => idx.push({ type: 'NPC', icon: '👤', title: c, sub: `Assign ke ${d.name} (${d.district})`, action: () => { switchTab('dealers'); document.getElementById('npc-search').value = c; renderNpcSearch(); } }));
+      });
+      return idx;
+    }
+
+    let GLOBAL_INDEX = [];
+    function handleGlobalSearch(q) {
+      const dd = document.getElementById('global-search-dropdown');
+      const query = (q || '').toLowerCase().trim();
+      if (!query) { dd.classList.add('hidden'); return; }
+      const matches = GLOBAL_INDEX.filter(item => (item.title + ' ' + item.sub + ' ' + item.type).toLowerCase().includes(query)).slice(0, 12);
+      dd.classList.remove('hidden');
+      if (!matches.length) { dd.innerHTML = `<div class="p-4 text-xs text-slate-400 text-center">Tidak ada hasil untuk "${q}".</div>`; return; }
+      dd.innerHTML = matches.map((m, i) => `
+        <button onclick="triggerGlobalSearchResult(${i})" class="w-full px-3.5 py-2.5 hover:bg-wikiHover flex items-center justify-between gap-3 text-left transition">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="text-base shrink-0">${m.icon}</span>
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-bold text-slate-100 truncate">${m.title}</div>
+              <div class="text-[11px] text-slate-400 truncate">${m.sub}</div>
+            </div>
+          </div>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-wikiBg border border-wikiBorder text-emerald-400 shrink-0">${m.type}</span>
+        </button>`).join('');
+      window._lastGlobalMatches = matches;
+    }
+    function triggerGlobalSearchResult(i) { const m = window._lastGlobalMatches?.[i]; closeGlobalSearch(); if (m) m.action(); }
+    function closeGlobalSearch() { document.getElementById('global-search-dropdown')?.classList.add('hidden'); }
+
+    function openWikiModal({ slug, icon, category, title, bodyHtml, footerHtml }) {
+      document.getElementById('modal-icon-box').innerHTML = slug ? renderAssetImg(slug, icon, 'w-10 h-10 text-2xl') : `<span class="text-2xl">${icon}</span>`;
+      document.getElementById('modal-category').textContent = category;
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = bodyHtml;
+      document.getElementById('modal-footer').innerHTML = footerHtml || `<button onclick="openRandomArticle()" class="px-3.5 py-2 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/35 text-purple-300 text-xs font-bold transition">🎲 Acak Lagi</button><button onclick="closeWikiModal()" class="px-4 py-2 rounded-xl bg-wikiHover text-slate-200 text-xs font-semibold">Tutup</button>`;
+      document.getElementById('wiki-modal').classList.remove('hidden');
+    }
+    function closeWikiModal() { document.getElementById('wiki-modal').classList.add('hidden'); }
+
+    function openProductModal(p) {
+      const st = CATEGORY_STYLES[p.category];
+      openWikiModal({
+        slug: p.slug, icon: st.icon, category: `Produk Dasar • ${p.category}`, title: p.name,
+        bodyHtml: `<p class="text-slate-300 leading-relaxed">${p.desc}</p>
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <div class="bg-wikiBg border border-wikiBorder rounded-xl p-3"><div class="text-slate-400">Harga Jual Dasar</div><div class="font-mono font-bold text-amber-400 text-base mt-0.5">$${p.basePrice}</div></div>
+            <div class="bg-wikiBg border border-wikiBorder rounded-xl p-3"><div class="text-slate-400">Est. Modal / Unit</div><div class="font-mono font-bold text-emerald-400 text-base mt-0.5">$${p.defaultProdCost}</div></div>
+            <div class="bg-wikiBg border border-wikiBorder rounded-xl p-3 col-span-2"><div class="text-slate-400">Rincian Batch</div><div class="text-slate-200 mt-0.5">${p.batchFormula}</div></div>
+            <div class="bg-wikiBg border border-wikiBorder rounded-xl p-3 col-span-2"><div class="text-slate-400">Cara Produksi</div><div class="text-slate-200 mt-0.5">${p.how}</div></div>
+          </div>`,
+        footerHtml: `<button onclick="openRandomArticle()" class="px-3.5 py-2 rounded-xl bg-purple-500/15 text-purple-300 text-xs font-bold">🎲 Acak Lagi</button><button onclick="closeWikiModal(); state.selectedBaseId='${p.id}'; state.mixSequence=[]; switchTab('lab');" class="px-4 py-2 rounded-xl bg-emerald-500 text-wikiBg text-xs font-bold">🧪 Coba di Lab →</button>`
+      });
+    }
+
+    function openIngredientModal(ing) {
+      const pct = Math.round((EFFECTS[ing.baseEffect]?.mult || 0) * 100);
+      const reactionsHtml = Object.entries(ing.reactions).map(([f, t]) => {
+        const tp = Math.round((EFFECTS[t]?.mult || 0) * 100);
+        return `<div class="flex items-center justify-between text-xs bg-wikiBg px-3 py-2 rounded-lg border border-wikiBorder"><span class="text-slate-300">${f}</span><span class="text-slate-500">→</span><span class="font-bold ${tp === 0 ? 'text-rose-400' : tp >= 46 ? 'text-amber-300' : 'text-cyan-300'}">${t} (+${tp}%)</span></div>`;
+      }).join('');
+      openWikiModal({
+        slug: ing.slug, icon: ing.icon, category: 'Bahan Campuran Gas-Mart', title: ing.name,
+        bodyHtml: `<div class="grid grid-cols-2 gap-2.5 text-xs"><div class="bg-wikiBg border border-wikiBorder rounded-xl p-3"><div class="text-slate-400">Harga</div><div class="font-mono font-bold text-amber-400 text-base mt-0.5">$${ing.cost}</div></div><div class="bg-wikiBg border border-wikiBorder rounded-xl p-3"><div class="text-slate-400">Efek Dasar</div><div class="font-bold text-emerald-400 text-sm mt-0.5">${ing.baseEffect} (+${pct}%)</div></div></div><div><div class="text-xs font-bold uppercase text-slate-400 mb-2">Reaksi Mutasi (${Object.keys(ing.reactions).length})</div><div class="space-y-1.5">${reactionsHtml}</div></div>`,
+        footerHtml: `<button onclick="openRandomArticle()" class="px-3.5 py-2 rounded-xl bg-purple-500/15 text-purple-300 text-xs font-bold">🎲 Acak Lagi</button><button onclick="closeWikiModal(); state.mixSequence.push('${ing.name}'); switchTab('lab');" class="px-4 py-2 rounded-xl bg-emerald-500 text-wikiBg text-xs font-bold">🧪 Tambah ke Lab →</button>`
+      });
+    }
+
+    function openGenericItemModal(item, category) {
+      const statsHtml = Object.entries(item.stats || {}).map(([k, v]) => `<div class="flex items-center justify-between text-xs bg-wikiBg px-3 py-2 rounded-lg border border-wikiBorder"><span class="text-slate-400">${k}</span><span class="font-bold text-slate-100">${v}</span></div>`).join('');
+      openWikiModal({
+        slug: item.slug, icon: item.icon, category, title: item.name,
+        bodyHtml: `<p class="text-slate-300 leading-relaxed">${item.desc}</p><div class="grid grid-cols-2 gap-2.5 text-xs"><div class="bg-wikiBg border border-wikiBorder rounded-xl p-3"><div class="text-slate-400">Harga / Biaya</div><div class="font-mono font-bold text-amber-400 text-sm mt-0.5">${item.price}</div></div><div class="bg-wikiBg border border-wikiBorder rounded-xl p-3"><div class="text-slate-400">Lokasi / Toko</div><div class="font-bold text-cyan-400 text-sm mt-0.5">${item.shop}</div></div></div><div class="space-y-1.5">${statsHtml}</div>`
+      });
+    }
+
+    function openRandomArticle() {
+      const pool = [
+        ...BASE_PRODUCTS.map(p => () => openProductModal(p)),
+        ...INGREDIENTS.map(i => () => openIngredientModal(i)),
+        ...WIKI_EQUIPMENT.map(e => () => openGenericItemModal(e, 'Peralatan & Mesin')),
+        ...WIKI_PACK_VEHICLES.map(e => () => openGenericItemModal(e, 'Alat & Kendaraan')),
+        ...WIKI_BIZ_STAFF.map(e => () => openGenericItemModal(e, 'Properti & Bisnis'))
+      ];
+      pool[Math.floor(Math.random() * pool.length)]();
+    }
+
+    // =========================================================================
+    // 14. INIT & EVENTS
+    // =========================================================================
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { closeGlobalSearch(); closeWikiModal(); closeAssetModal(); }
+    });
+    document.addEventListener('click', e => {
+      if (!e.target.closest('#global-search-input') && !e.target.closest('#global-search-dropdown')) closeGlobalSearch();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      GLOBAL_INDEX = buildGlobalIndex();
+      updateRoadmapProgress();
+      const mc = document.getElementById('main-content');
+      const btnTop = document.getElementById('btn-back-top');
+      mc.addEventListener('scroll', () => {
+        btnTop.classList.toggle('hidden', mc.scrollTop < 320);
+      });
+      switchTab('lab');
+    });
+  </script>
+</body>
+</html>
