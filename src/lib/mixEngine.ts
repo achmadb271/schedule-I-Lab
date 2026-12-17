@@ -2,16 +2,30 @@ import { EFFECTS } from '../data/effects';
 import { INGREDIENT_MAP } from '../data/ingredients';
 import type { BaseProduct, Ingredient } from '../types';
 
+export interface MutationPreview {
+  from: string;
+  to: string;
+  fromMult: number;
+  toMult: number;
+}
+
+export interface TimelineStep {
+  stepIndex: number;
+  ingredientName: string;
+  cost: number;
+  mutations: MutationPreview[];
+  addedBaseEffect: string | null;
+  effectsAfter: string[];
+  suggestedPriceAfter: number;
+  priceDelta: number;
+}
+
 export interface MixSimulationResult {
   effects: string[];
   totalIngCost: number;
   totalMultiplier: number;
   suggestedPrice: number;
-}
-
-export interface MutationPreview {
-  from: string;
-  to: string;
+  timeline: TimelineStep[];
 }
 
 export function fmtMoney(val: number, showSign = false): string {
@@ -26,6 +40,14 @@ export function fmtMoney(val: number, showSign = false): string {
 export function simulateMix(baseProduct: BaseProduct, ingredientNames: string[]): MixSimulationResult {
   let effects: string[] = baseProduct.initialEffect ? [baseProduct.initialEffect] : [];
   let totalIngCost = 0;
+  const timeline: TimelineStep[] = [];
+
+  const calcPrice = (effs: string[]) => {
+    const mult = effs.reduce((s, e) => s + (EFFECTS[e]?.mult || 0), 0);
+    return Math.round(baseProduct.basePrice * (1 + mult));
+  };
+
+  let prevPrice = calcPrice(effects);
 
   for (let stepIdx = 0; stepIdx < ingredientNames.length; stepIdx++) {
     const ing = INGREDIENT_MAP[ingredientNames[stepIdx]];
@@ -33,34 +55,86 @@ export function simulateMix(baseProduct: BaseProduct, ingredientNames: string[])
     totalIngCost += ing.cost;
     const snapshot = [...effects];
     const nextEffects = [...effects];
+    const mutations: MutationPreview[] = [];
+
     for (let i = 0; i < snapshot.length; i++) {
       const target = ing.reactions[snapshot[i]];
       if (target && !nextEffects.includes(target)) {
         nextEffects[i] = target;
+        mutations.push({
+          from: snapshot[i],
+          to: target,
+          fromMult: EFFECTS[snapshot[i]]?.mult || 0,
+          toMult: EFFECTS[target]?.mult || 0,
+        });
       }
     }
+
+    let addedBaseEffect: string | null = null;
     if (nextEffects.length < 8 && !nextEffects.includes(ing.baseEffect)) {
       nextEffects.push(ing.baseEffect);
+      addedBaseEffect = ing.baseEffect;
     }
+
     effects = nextEffects;
+    const nextPrice = calcPrice(effects);
+    timeline.push({
+      stepIndex: stepIdx,
+      ingredientName: ing.name,
+      cost: ing.cost,
+      mutations,
+      addedBaseEffect,
+      effectsAfter: [...effects],
+      suggestedPriceAfter: nextPrice,
+      priceDelta: nextPrice - prevPrice,
+    });
+    prevPrice = nextPrice;
   }
 
   const totalMultiplier = effects.reduce((sum, e) => sum + (EFFECTS[e]?.mult || 0), 0);
   const suggestedPrice = Math.round(baseProduct.basePrice * (1 + totalMultiplier));
-  return { effects, totalIngCost, totalMultiplier, suggestedPrice };
+  return { effects, totalIngCost, totalMultiplier, suggestedPrice, timeline };
 }
 
-export function previewMutations(currentEffects: string[], ing: Ingredient): MutationPreview[] {
-  const temp = [...currentEffects];
-  const muts: MutationPreview[] = [];
+export interface IngredientImpactPreview {
+  mutations: MutationPreview[];
+  priceDelta: number;
+  netDelta: number;
+  createsZonkOrDanger: boolean;
+}
+
+export function previewIngredientImpact(
+  baseProduct: BaseProduct,
+  currentEffects: string[],
+  currentSuggestedPrice: number,
+  ing: Ingredient
+): IngredientImpactPreview {
+  const next = [...currentEffects];
+  const mutations: MutationPreview[] = [];
   for (let i = 0; i < currentEffects.length; i++) {
     const target = ing.reactions[currentEffects[i]];
-    if (target && !temp.includes(target)) {
-      temp[i] = target;
-      muts.push({ from: currentEffects[i], to: target });
+    if (target && !next.includes(target)) {
+      next[i] = target;
+      mutations.push({
+        from: currentEffects[i],
+        to: target,
+        fromMult: EFFECTS[currentEffects[i]]?.mult || 0,
+        toMult: EFFECTS[target]?.mult || 0,
+      });
     }
   }
-  return muts;
+  if (next.length < 8 && !next.includes(ing.baseEffect)) {
+    next.push(ing.baseEffect);
+  }
+  const nextMult = next.reduce((s, e) => s + (EFFECTS[e]?.mult || 0), 0);
+  const nextPrice = Math.round(baseProduct.basePrice * (1 + nextMult));
+  const priceDelta = nextPrice - currentSuggestedPrice;
+  const netDelta = priceDelta - ing.cost;
+  const createsZonkOrDanger = mutations.some(
+    (m) => (EFFECTS[m.to]?.mult || 0) === 0 || !!EFFECTS[m.to]?.danger
+  );
+
+  return { mutations, priceDelta, netDelta, createsZonkOrDanger };
 }
 
 export interface ProfitBreakdown {
@@ -152,7 +226,7 @@ export interface ShoppingItem {
   countPerUnit: number;
   totalQty: number;
   totalCost: number;
-  stacksNeeded: number; // 1 stack = 20 pcs in Schedule I
+  stacksNeeded: number;
 }
 
 export interface ShoppingPlan {
@@ -160,9 +234,9 @@ export interface ShoppingPlan {
   totalCost: number;
   totalItems: number;
   totalStacks: number;
-  veeperTrips: number; // 16 slots per Veeper van
-  playerBagTrips: number; // 8 hotbar slots
-  deliveryVans: number; // 16 slots per delivery
+  veeperTrips: number;
+  playerBagTrips: number;
+  deliveryVans: number;
 }
 
 export function calculateShoppingList(ingredientNames: string[], targetUnits: number): ShoppingPlan {

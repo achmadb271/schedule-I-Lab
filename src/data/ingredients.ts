@@ -7,6 +7,8 @@ export const INGREDIENTS: Ingredient[] = [
     cost: 2,
     baseEffect: 'Energizing',
     icon: '🥤',
+    unlockRankId: 'street-rat',
+    unlockRankLabel: 'Street Rat I',
     reactions: {
       'Toxic': 'Euphoric',
       'Slippery': 'Munchies',
@@ -23,6 +25,8 @@ export const INGREDIENTS: Ingredient[] = [
     cost: 2,
     baseEffect: 'Gingeritis',
     icon: '🍌',
+    unlockRankId: 'street-rat',
+    unlockRankLabel: 'Street Rat I',
     reactions: {
       'Energizing': 'Thought-Provoking',
       'Calming': 'Sneaky',
@@ -41,6 +45,8 @@ export const INGREDIENTS: Ingredient[] = [
     cost: 3,
     baseEffect: 'Sneaky',
     icon: '💊',
+    unlockRankId: 'street-rat',
+    unlockRankLabel: 'Street Rat I',
     reactions: {
       'Energizing': 'Paranoia',
       'Calming': 'Slippery',
@@ -60,6 +66,8 @@ export const INGREDIENTS: Ingredient[] = [
     cost: 3,
     baseEffect: 'Calorie-Dense',
     icon: '🍩',
+    unlockRankId: 'street-rat',
+    unlockRankLabel: 'Street Rat I',
     reactions: {
       'Calorie-Dense': 'Explosive',
       'Balding': 'Sneaky',
@@ -75,6 +83,8 @@ export const INGREDIENTS: Ingredient[] = [
     cost: 4,
     baseEffect: 'Tropic Thunder',
     icon: '🔷',
+    unlockRankId: 'street-rat',
+    unlockRankLabel: 'Street Rat IV',
     reactions: {
       'Athletic': 'Sneaky',
       'Euphoric': 'Bright-Eyed',
@@ -88,6 +98,8 @@ export const INGREDIENTS: Ingredient[] = [
     cost: 4,
     baseEffect: 'Balding',
     icon: '🧴',
+    unlockRankId: 'hoodlum',
+    unlockRankLabel: 'Hoodlum I',
     reactions: {
       'Calming': 'Anti-Gravity',
       'Calorie-Dense': 'Sneaky',
@@ -101,6 +113,8 @@ export const INGREDIENTS: Ingredient[] = [
     cost: 5,
     baseEffect: 'Sedating',
     icon: '🧪',
+    unlockRankId: 'hoodlum',
+    unlockRankLabel: 'Hoodlum II',
     reactions: {
       'Calming': 'Bright-Eyed',
       'Athletic': 'Munchies',
@@ -120,6 +134,8 @@ export const INGREDIENTS: Ingredient[] = [
     cost: 5,
     baseEffect: 'Toxic',
     icon: '⛽',
+    unlockRankId: 'hoodlum',
+    unlockRankLabel: 'Hoodlum III',
     reactions: {
       'Gingeritis': 'Smelly',
       'Jennerising': 'Sneaky',
@@ -140,6 +156,8 @@ export const INGREDIENTS: Ingredient[] = [
     cost: 6,
     baseEffect: 'Athletic',
     icon: '⚡',
+    unlockRankId: 'hoodlum',
+    unlockRankLabel: 'Hoodlum V',
     reactions: {
       'Sedating': 'Munchies',
       'Euphoric': 'Energizing',
@@ -158,6 +176,8 @@ export const INGREDIENTS: Ingredient[] = [
     cost: 6,
     baseEffect: 'Slippery',
     icon: '🛢️',
+    unlockRankId: 'peddler',
+    unlockRankLabel: 'Peddler II',
     reactions: {
       'Energizing': 'Munchies',
       'Foggy': 'Toxic',
@@ -172,6 +192,8 @@ export const INGREDIENTS: Ingredient[] = [
     cost: 7,
     baseEffect: 'Foggy',
     icon: '🫘',
+    unlockRankId: 'peddler',
+    unlockRankLabel: 'Peddler III',
     reactions: {
       'Energizing': 'Cyclopean',
       'Calming': 'Glowing',
@@ -191,6 +213,8 @@ export const INGREDIENTS: Ingredient[] = [
     cost: 7,
     baseEffect: 'Spicy',
     icon: '🌶️',
+    unlockRankId: 'peddler',
+    unlockRankLabel: 'Peddler IV',
     reactions: {
       'Athletic': 'Euphoric',
       'Anti-Gravity': 'Tropic Thunder',
@@ -206,6 +230,8 @@ export const INGREDIENTS: Ingredient[] = [
     cost: 8,
     baseEffect: 'Bright-Eyed',
     icon: '🔋',
+    unlockRankId: 'hustler',
+    unlockRankLabel: 'Hustler I',
     reactions: {
       'Munchies': 'Tropic Thunder',
       'Euphoric': 'Zombifying',
@@ -221,6 +247,8 @@ export const INGREDIENTS: Ingredient[] = [
     cost: 8,
     baseEffect: 'Jennerising',
     icon: '💧',
+    unlockRankId: 'hustler',
+    unlockRankLabel: 'Hustler III',
     reactions: {
       'Calming': 'Balding',
       'Toxic': 'Sneaky',
@@ -236,6 +264,8 @@ export const INGREDIENTS: Ingredient[] = [
     cost: 9,
     baseEffect: 'Thought-Provoking',
     icon: '🧠',
+    unlockRankId: 'bagman',
+    unlockRankLabel: 'Bagman I',
     reactions: {
       'Sedating': 'Gingeritis',
       'Long Faced': 'Electrifying',
@@ -250,6 +280,8 @@ export const INGREDIENTS: Ingredient[] = [
     cost: 9,
     baseEffect: 'Long Faced',
     icon: '🧬',
+    unlockRankId: 'enforcer',
+    unlockRankLabel: 'Enforcer I',
     reactions: {
       'Anti-Gravity': 'Calming',
       'Gingeritis': 'Refreshing',

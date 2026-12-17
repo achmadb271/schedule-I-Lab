@@ -4,18 +4,22 @@ export type EffectTier = 'Sultan' | 'Menengah' | 'Dasar' | 'Zonk';
 
 export type QualityTier = 'Trash' | 'Poor' | 'Standard' | 'Premium' | 'Heavenly';
 
-export type NavTabId =
-  | 'lab'
-  | 'recipes'
-  | 'map'
-  | 'wiki'
-  | 'dealers'
-  | 'operations'
-  | 'roadmap';
+// Clean 5-Pillar Navigation!
+export type NavTabId = 'home' | 'lab' | 'territory' | 'business' | 'wiki';
 
-export type LabSubTabId = 'mix' | 'solver' | 'shopping' | 'nego';
-export type WikiSubTabId = 'products' | 'ingredients' | 'equipment' | 'vehicles' | 'business' | 'effects';
-export type OperationsSubTabId = 'routine' | 'factory' | 'grow' | 'pack';
+export type LabSubTabId = 'mix' | 'solver' | 'compare' | 'shopping' | 'nego' | 'recipes';
+export type TerritorySubTabId = 'map' | 'dealers' | 'cartel';
+export type BusinessSubTabId = 'routine' | 'factory' | 'ranks' | 'roadmap';
+export type WikiSubTabId =
+  | 'products'
+  | 'ingredients'
+  | 'effects'
+  | 'equipment'
+  | 'properties'
+  | 'vehicles'
+  | 'guides';
+
+export type AccentThemeId = 'emerald' | 'cyan' | 'purple' | 'gold';
 
 export interface BaseProduct {
   id: string;
@@ -30,8 +34,11 @@ export interface BaseProduct {
   pgrCost?: number;
   pgrFormula?: string;
   addictiveness: string;
+  unlockRank: string;
+  supplierSlug?: string;
   how: string;
   desc: string;
+  relatedSlugs?: string[];
 }
 
 export interface EffectInfo {
@@ -47,6 +54,8 @@ export interface Ingredient {
   cost: number;
   baseEffect: string;
   icon: string;
+  unlockRankId: string;
+  unlockRankLabel: string;
   reactions: Record<string, string>;
 }
 
@@ -67,8 +76,54 @@ export interface WikiItem {
   icon: string;
   price: string;
   shop: string;
+  payment?: 'Cash' | 'Bank / Card' | 'Cash / Bank' | 'Gratis';
+  unlockRank?: string;
   stats: Record<string, string>;
   desc: string;
+  tips?: string;
+  relatedSlugs?: string[];
+}
+
+export interface ShopEntry {
+  slug: string;
+  name: string;
+  icon: string;
+  district: string;
+  hours: string;
+  payment: 'Cash' | 'Bank / Card' | 'Cash / Bank';
+  owner: string;
+  sells: string[];
+  tip: string;
+}
+
+export interface RankTier {
+  id: string;
+  order: number;
+  name: string;
+  tiers: string;
+  xpRange: string;
+  spendMultiplier: string;
+  unlocks: string[];
+  badgeColor: string;
+}
+
+export interface CartelDistrictInfo {
+  id: string;
+  name: string;
+  unlockThreshold: number;
+  maxInfluence: number;
+  keyUnlock: string;
+  dealerName: string;
+  tip: string;
+}
+
+export interface GameGuideArticle {
+  id: string;
+  title: string;
+  icon: string;
+  badge: string;
+  summary: string;
+  sections: { heading: string; bullets: string[] }[];
 }
 
 export type MapCategory = 'Properti' | 'Toko & Supplier' | 'Cuci Uang' | 'Zona Dealer' | 'Pin Kustom';
@@ -97,6 +152,7 @@ export interface NpcProfile {
   minQuality: QualityTier;
   dailyBudget: string;
   hangout: string;
+  referralNote?: string;
 }
 
 export interface DealerData {
@@ -142,9 +198,10 @@ export interface DailyRoutineState {
 }
 
 export interface FactoryPlan {
-  propertyId: 'sweatshop' | 'bungalow' | 'barn' | 'docks-warehouse';
+  propertyId: 'sweatshop' | 'stash-and-dash' | 'bungalow' | 'barn' | 'docks-warehouse' | 'hyland-manor';
   pots: number;
   dryingRacks: number;
+  mushroomBeds: number;
   chemStations: number;
   labOvens: number;
   cauldrons: number;
@@ -161,11 +218,14 @@ export interface SaveProfile {
   id: string;
   name: string;
   createdAt: number;
+  currentRankId: string;
+  pinnedRecipeIds: string[];
   savedRecipes: Recipe[];
   dealerState: {
     unlocked: Record<string, boolean>;
     assigned: Record<string, boolean>;
   };
+  cartelInfluence: Record<string, number>;
   roadmapDone: Record<string, boolean>;
   customMapPins: MapLocation[];
   dailyRoutine: DailyRoutineState;

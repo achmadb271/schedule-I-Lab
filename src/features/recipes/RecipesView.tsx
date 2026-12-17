@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BookOpen, FlaskConical, Search, ShoppingCart, Trash2 } from 'lucide-react';
+import { BookOpen, FlaskConical, Pin, Scale, Search, ShoppingCart, Trash2 } from 'lucide-react';
 import { CURATED_RECIPES } from '../../data/recipes';
 import { CATEGORY_STYLES, getBaseProduct } from '../../data/products';
 import { fmtMoney, simulateMix } from '../../lib/mixEngine';
@@ -11,8 +11,8 @@ export function RecipesView() {
   const recipeFilter = useAppStore((s) => s.recipeFilter);
   const setRecipeFilter = useAppStore((s) => s.setRecipeFilter);
   const loadRecipeIntoLab = useAppStore((s) => s.loadRecipeIntoLab);
-  const setLabSubTab = useAppStore((s) => s.setLabSubTab);
   const deleteSavedRecipe = useAppStore((s) => s.deleteSavedRecipe);
+  const togglePinRecipe = useAppStore((s) => s.togglePinRecipe);
   const profile = useActiveProfile();
 
   const [query, setQuery] = useState('');
@@ -34,24 +34,24 @@ export function RecipesView() {
   });
 
   return (
-    <section className="space-y-5 animate-fade">
-      <div className="bg-[#111827] border border-[#1f2d42] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <section className="space-y-4 animate-fade">
+      <div className="bandar-surface rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-extrabold text-slate-100 flex items-center gap-2">
-            <BookOpen className="w-5 h-5 text-emerald-400" /> Buku Resep Pilihan & Resep Saya
+          <h2 className="text-lg font-extrabold text-white flex items-center gap-2">
+            <BookOpen className="w-5 h-5 text-emerald-400" /> Buku Resep & Resep Saya
           </h2>
           <p className="text-xs sm:text-sm text-slate-400">
-            18 resep teruji + resep custom milikmu. Buka di Lab atau langsung buat Daftar Belanja Gas-Mart.
+            Tap ikon Pin (📌) agar resep andalanmu langsung tampil di Beranda Markas!
           </p>
         </div>
         <div className="relative w-full sm:w-72 shrink-0">
-          <Search className="w-4 h-4 text-slate-500 absolute left-3 top-2.5" />
+          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Cari resep, bahan, atau efek..."
-            className="w-full bg-[#090d16] border border-[#1f2d42] rounded-xl pl-9 pr-3 py-2 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition"
+            className="w-full bg-[#070a0f] border border-[#26354d] rounded-xl pl-10 pr-3 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400 transition"
           />
         </div>
       </div>
@@ -61,10 +61,10 @@ export function RecipesView() {
           <button
             key={f}
             onClick={() => setRecipeFilter(f)}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition border ${
+            className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition border ${
               recipeFilter === f
-                ? 'bg-emerald-500 text-[#090d16] border-emerald-500 font-bold'
-                : 'bg-[#111827] text-slate-300 border-[#1f2d42] hover:border-slate-500'
+                ? 'accent-pill-active'
+                : 'bg-[#0e1420] text-slate-300 border-[#1d293d] hover:border-slate-500'
             }`}
           >
             {f === '⭐ Resep Saya' ? `${f} (${profile.savedRecipes.length})` : f}
@@ -74,7 +74,7 @@ export function RecipesView() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
         {all.length === 0 ? (
-          <div className="col-span-full bg-[#111827] border border-[#1f2d42] rounded-2xl p-10 text-center text-sm text-slate-400">
+          <div className="col-span-full bandar-surface rounded-2xl p-10 text-center text-sm text-slate-400">
             Tidak ada resep ditemukan.
           </div>
         ) : (
@@ -84,34 +84,50 @@ export function RecipesView() {
             const totalModal = base.defaultProdCost + sim.totalIngCost;
             const profit = sim.suggestedPrice - totalModal;
             const st = CATEGORY_STYLES[base.category];
+            const isPinned = profile.pinnedRecipeIds.includes(r.id);
 
             return (
               <div
                 key={r.id}
-                className="bg-[#111827] border border-[#1f2d42] hover:border-slate-500 rounded-2xl p-4 sm:p-5 flex flex-col justify-between transition"
+                className="bandar-surface hover:border-slate-500 rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3.5 transition"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2 mb-2.5">
                     <div>
-                      <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${st.badge}`}>
+                      <span className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${st.badge}`}>
                         {st.icon} {base.name}
                       </span>
-                      <h3 className="text-sm sm:text-base font-extrabold text-slate-100 mt-2">{r.name}</h3>
+                      <h3 className="text-base font-extrabold text-white mt-2 leading-snug">
+                        {r.name}
+                      </h3>
                     </div>
-                    <div className="text-right shrink-0 tabular-nums">
-                      <div className="text-lg font-mono font-extrabold text-emerald-400">
-                        ${sim.suggestedPrice}
+                    <div className="flex items-start gap-2 shrink-0">
+                      <div className="text-right tabular-nums">
+                        <div className="text-lg font-mono font-extrabold text-emerald-400">
+                          ${sim.suggestedPrice}
+                        </div>
+                        <div className="text-xs font-mono text-slate-400">
+                          Modal {fmtMoney(totalModal)}
+                        </div>
                       </div>
-                      <div className="text-[11px] font-mono text-slate-400">
-                        Modal ~{fmtMoney(totalModal)}
-                      </div>
+                      <button
+                        onClick={() => togglePinRecipe(r.id)}
+                        className={`p-2 rounded-xl border transition ${
+                          isPinned
+                            ? 'bg-amber-500/20 border-amber-400 text-amber-300'
+                            : 'bg-[#070a0f] border-[#1d293d] text-slate-400 hover:text-amber-300'
+                        }`}
+                        title={isPinned ? 'Lepas dari Markas' : 'Pin ke Markas'}
+                      >
+                        <Pin className="w-4 h-4" />
+                      </button>
                     </div>
                   </div>
-                  {r.note && <p className="text-xs text-slate-400 mb-3">{r.note}</p>}
-                  <div className="bg-[#090d16] border border-[#1f2d42] rounded-xl p-2.5 mb-3 flex flex-wrap items-center gap-1 text-xs">
+                  {r.note && <p className="text-xs sm:text-sm text-slate-300 mb-3">{r.note}</p>}
+                  <div className="bg-[#070a0f] border border-[#1d293d] rounded-xl p-3 flex flex-wrap items-center gap-1.5 text-xs">
                     {r.ingredients.map((ing, i) => (
                       <span key={`${ing}-${i}`} className="inline-flex items-center gap-1">
-                        <span className="px-2 py-0.5 rounded bg-[#1a2436] text-slate-200 font-medium">
+                        <span className="px-2 py-0.5 rounded bg-[#131c2c] text-slate-100 font-semibold">
                           {ing}
                         </span>
                         {i < r.ingredients.length - 1 && <span className="text-slate-500">→</span>}
@@ -120,34 +136,38 @@ export function RecipesView() {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between gap-2 pt-3 border-t border-[#1f2d42]">
-                  <div className="text-xs tabular-nums">
-                    <span className="text-slate-400">Est. Profit:</span>{' '}
+                <div className="flex items-center justify-between gap-2 pt-3 border-t border-[#1d293d]">
+                  <div className="text-xs sm:text-sm tabular-nums">
+                    <span className="text-slate-400">Profit:</span>{' '}
                     <b className="font-mono text-emerald-400">{fmtMoney(profit, true)}</b>
                   </div>
                   <div className="flex items-center gap-1.5">
                     {r.isUser && (
                       <button
                         onClick={() => deleteSavedRecipe(r.id)}
-                        className="p-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 transition"
+                        className="p-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 transition"
                         title="Hapus resep"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="w-4 h-4" />
                       </button>
                     )}
                     <button
-                      onClick={() => {
-                        loadRecipeIntoLab(r.baseId, r.ingredients);
-                        setLabSubTab('shopping');
-                      }}
-                      className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/35 text-cyan-300 text-xs font-bold transition flex items-center gap-1"
-                      title="Buat Daftar Belanja Gas-Mart"
+                      onClick={() => loadRecipeIntoLab(r.baseId, r.ingredients, 'nego')}
+                      className="p-2 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/35 text-purple-200 transition"
+                      title="Buka di Kalkulator Nego"
                     >
-                      <ShoppingCart className="w-3.5 h-3.5" />
+                      <Scale className="w-4 h-4" />
                     </button>
                     <button
-                      onClick={() => loadRecipeIntoLab(r.baseId, r.ingredients)}
-                      className="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#090d16] text-xs font-extrabold transition flex items-center gap-1"
+                      onClick={() => loadRecipeIntoLab(r.baseId, r.ingredients, 'shopping')}
+                      className="p-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/35 text-cyan-200 transition"
+                      title="Daftar Belanja Gas-Mart"
+                    >
+                      <ShoppingCart className="w-4 h-4" />
+                    </button>
+                    <button
+                      onClick={() => loadRecipeIntoLab(r.baseId, r.ingredients, 'mix')}
+                      className="px-3.5 py-2 rounded-xl accent-pill-active text-xs font-extrabold transition flex items-center gap-1"
                     >
                       <FlaskConical className="w-3.5 h-3.5" /> Lab
                     </button>

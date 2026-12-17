@@ -3,10 +3,39 @@
 @theme {
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-  --color-wiki-bg: #090d16;
-  --color-wiki-card: #111827;
-  --color-wiki-hover: #1a2436;
-  --color-wiki-border: #1f2d42;
+}
+
+:root,
+[data-theme="emerald"] {
+  --accent: #10b981;
+  --accent-bright: #34d399;
+  --accent-soft: rgba(16, 185, 129, 0.14);
+  --accent-border: rgba(16, 185, 129, 0.38);
+  --accent-glow: rgba(16, 185, 129, 0.28);
+}
+
+[data-theme="cyan"] {
+  --accent: #06b6d4;
+  --accent-bright: #22d3ee;
+  --accent-soft: rgba(6, 182, 212, 0.14);
+  --accent-border: rgba(6, 182, 212, 0.42);
+  --accent-glow: rgba(6, 182, 212, 0.28);
+}
+
+[data-theme="purple"] {
+  --accent: #a855f7;
+  --accent-bright: #c084fc;
+  --accent-soft: rgba(168, 85, 247, 0.15);
+  --accent-border: rgba(168, 85, 247, 0.42);
+  --accent-glow: rgba(168, 85, 247, 0.28);
+}
+
+[data-theme="gold"] {
+  --accent: #f59e0b;
+  --accent-bright: #fbbf24;
+  --accent-soft: rgba(245, 158, 11, 0.15);
+  --accent-border: rgba(245, 158, 11, 0.42);
+  --accent-glow: rgba(245, 158, 11, 0.28);
 }
 
 @layer base {
@@ -17,13 +46,47 @@
     margin: 0;
     padding: 0;
     overflow: hidden;
-    background-color: #090d16;
-    color: #cbd5e1;
+    background-color: #070a0f;
+    color: #e2e8f0;
     font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-    font-size: 14px;
+    font-size: 15px;
     line-height: 1.55;
     -webkit-tap-highlight-color: transparent;
   }
+}
+
+/* Subtle underground asphalt / grid vibe */
+.bg-bandar-canvas {
+  background-color: #070a0f;
+  background-image:
+    radial-gradient(circle at 12% 0%, var(--accent-soft), transparent 42%),
+    radial-gradient(circle at 92% 10%, rgba(245, 158, 11, 0.06), transparent 36%),
+    linear-gradient(rgba(148, 163, 184, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.025) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+}
+
+.bandar-surface {
+  background-color: #0e1420;
+  border: 1px solid #1d293d;
+}
+
+.bandar-elevated {
+  background-color: #131c2c;
+  border: 1px solid #26354d;
+}
+
+.accent-pill-active {
+  background-color: var(--accent);
+  color: #070a0f;
+  border-color: var(--accent);
+  box-shadow: 0 4px 16px -4px var(--accent-glow);
+}
+
+.accent-soft-box {
+  background-color: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent-bright);
 }
 
 .tabular-nums {
@@ -39,11 +102,11 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #1f2d42;
+  background: #243249;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #334769;
+  background: #364b6e;
 }
 .no-scrollbar::-webkit-scrollbar {
   display: none;
@@ -53,36 +116,42 @@
   scrollbar-width: none;
 }
 
-/* Custom range slider */
+/* Range slider */
 input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
   background: #1a2436;
-  height: 7px;
+  height: 8px;
   border-radius: 9999px;
   outline: none;
 }
 input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
-  background: #10b981;
+  background: var(--accent);
   cursor: pointer;
-  border: 3px solid #090d16;
-  box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.65);
+  border: 3px solid #070a0f;
+  box-shadow: 0 0 0 1px var(--accent-border);
   transition: transform 0.15s ease;
 }
 input[type="range"]::-webkit-slider-thumb:hover {
   transform: scale(1.12);
 }
 
-/* Lab mutation card glow */
-.mutation-glow {
+/* Lab mutation glows: Profit (Green) vs Warning/Zonk (Rose) */
+.mutation-glow-good {
   box-shadow:
-    0 0 0 1px rgba(16, 185, 129, 0.55),
-    0 8px 22px -6px rgba(16, 185, 129, 0.28);
+    0 0 0 1px rgba(16, 185, 129, 0.6),
+    0 8px 22px -6px rgba(16, 185, 129, 0.32);
+}
+
+.mutation-glow-warn {
+  box-shadow:
+    0 0 0 1px rgba(244, 63, 94, 0.55),
+    0 8px 20px -6px rgba(244, 63, 94, 0.25);
 }
 
 /* Interactive Map pins */
@@ -94,11 +163,11 @@ input[type="range"]::-webkit-slider-thumb:hover {
 }
 .map-pin:hover {
   transform: scale(1.22);
-  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.45));
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.5));
 }
 .map-pin-active {
-  transform: scale(1.28);
-  filter: drop-shadow(0 0 8px rgba(16, 185, 129, 0.95));
+  transform: scale(1.3);
+  filter: drop-shadow(0 0 10px rgba(16, 185, 129, 0.95));
 }
 
 @keyframes fadeIn {
@@ -115,7 +184,6 @@ input[type="range"]::-webkit-slider-thumb:hover {
   animation: fadeIn 0.16s ease-out forwards;
 }
 
-/* Safe area padding for notched iOS/Android PWAs */
 .pb-safe {
   padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 }

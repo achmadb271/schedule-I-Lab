@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AlertTriangle, Copy, Moon, Save, X } from 'lucide-react';
+import { AlertTriangle, Copy, GitCommitHorizontal, Moon, Save, X, Zap } from 'lucide-react';
 import { EFFECTS } from '../../data/effects';
 import { CATEGORY_STYLES, getBaseProduct } from '../../data/products';
 import { calculateProfitBreakdown, fmtMoney, simulateMix } from '../../lib/mixEngine';
@@ -31,7 +31,8 @@ export function ProfitReceipt() {
   const base = getBaseProduct(selectedBaseId);
   const st = CATEGORY_STYLES[base.category];
   const sim = simulateMix(base, mixSequence);
-  const prodCostUnit = customProdCosts[base.id] !== undefined ? customProdCosts[base.id] : base.defaultProdCost;
+  const prodCostUnit =
+    customProdCosts[base.id] !== undefined ? customProdCosts[base.id] : base.defaultProdCost;
 
   const brk = calculateProfitBreakdown({
     base,
@@ -69,7 +70,7 @@ export function ProfitReceipt() {
       markupMult,
       curfewOn,
     });
-    const txt = `🧪 Schedule I — ${base.name}\nUrutan: ${mixSequence.join(' → ') || '(Polos)'}\nHarga Saran: $${sim.suggestedPrice} | Total Modal/Unit: ${fmtMoney(unitBrk.totalModal)} (Produksi ${fmtMoney(prodCostUnit)} + Bahan $${sim.totalIngCost} + Kemasan ${fmtMoney(packagingCost)})\nProfit Standar: ${fmtMoney(unitBrk.profitStd, true)}\nSimulasi HP (${unitBrk.mult.toFixed(2)}x${curfewOn ? ' + Curfew 20%' : ''}): Terima $${unitBrk.totalFinalRev} → Profit Bersih ${fmtMoney(unitBrk.finalProfit, true)}\nEfek: ${sim.effects.join(', ') || '-'}`;
+    const txt = `🧪 Schedule I — ${base.name}\nUrutan: ${mixSequence.join(' → ') || '(Polos)'}\nHarga Saran: $${sim.suggestedPrice} | Modal/Unit: ${fmtMoney(unitBrk.totalModal)}\nProfit Standar: ${fmtMoney(unitBrk.profitStd, true)}\nSimulasi HP (${unitBrk.mult.toFixed(2)}x${curfewOn ? ' + Curfew 20%' : ''}): Terima $${unitBrk.totalFinalRev} → Profit ${fmtMoney(unitBrk.finalProfit, true)}\nEfek: ${sim.effects.join(', ') || '-'}`;
     try {
       await navigator.clipboard.writeText(txt);
       showToast('Rincian resep & profit disalin!', 'success');
@@ -80,9 +81,9 @@ export function ProfitReceipt() {
 
   const acceptBadge =
     markupMult <= 140
-      ? { cls: 'bg-emerald-500/15 text-emerald-400', label: `${brk.mult.toFixed(2)}x Aman` }
+      ? { cls: 'bg-emerald-500/15 text-emerald-300', label: `${brk.mult.toFixed(2)}x Aman` }
       : markupMult <= 160
-        ? { cls: 'bg-amber-500/15 text-amber-300', label: `${brk.mult.toFixed(2)}x Agak Ketat` }
+        ? { cls: 'bg-amber-500/15 text-amber-300', label: `${brk.mult.toFixed(2)}x Ketat` }
         : { cls: 'bg-rose-500/15 text-rose-300', label: `${brk.mult.toFixed(2)}x Addict Tinggi` };
 
   const prodPresets = [
@@ -101,73 +102,134 @@ export function ProfitReceipt() {
   return (
     <div className="space-y-4">
       {/* Product Header */}
-      <div className="flex items-start justify-between gap-3 pb-3.5 border-b border-[#1f2d42]">
+      <div className="flex items-start justify-between gap-3 pb-3.5 border-b border-[#1d293d]">
         <div className="flex items-center gap-3 min-w-0">
           <AssetImage
             slug={base.slug}
             fallbackEmoji={st.icon}
-            boxClass="w-12 h-12 rounded-xl bg-[#090d16] border border-[#1f2d42] text-2xl"
+            boxClass="w-12 h-12 rounded-xl bg-[#070a0f] border border-[#26354d] text-2xl"
           />
           <div className="min-w-0">
-            <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${st.badge}`}>
+            <span className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${st.badge}`}>
               {st.icon} {base.category}
             </span>
-            <h3 className="text-lg sm:text-xl font-extrabold text-slate-100 mt-1 truncate">{base.name}</h3>
+            <h3 className="text-xl font-extrabold text-white mt-1 truncate">{base.name}</h3>
           </div>
         </div>
         <div className="text-right shrink-0">
-          <div className="text-[11px] text-slate-400">Total Pengali</div>
-          <div className="text-xl font-mono font-extrabold text-emerald-400 tabular-nums">
+          <div className="text-xs text-slate-400">Total Pengali</div>
+          <div className="text-2xl font-mono font-extrabold text-emerald-400 tabular-nums">
             +{Math.round(sim.totalMultiplier * 100)}%
           </div>
         </div>
       </div>
 
+      {/* Visual Mutation Timeline */}
+      {sim.timeline.length > 0 && (
+        <div className="bg-[#070a0f] border border-[#1d293d] rounded-2xl p-3.5 space-y-2.5">
+          <div className="flex items-center justify-between">
+            <h4 className="text-xs font-extrabold uppercase tracking-wider text-cyan-400 flex items-center gap-1.5">
+              <GitCommitHorizontal className="w-4 h-4" /> Timeline Mutasi ({sim.timeline.length} Langkah)
+            </h4>
+            <span className="text-xs text-slate-500">Tap ✕ hapus langkah</span>
+          </div>
+          <div className="space-y-2">
+            {sim.timeline.map((step) => (
+              <div
+                key={`${step.ingredientName}-${step.stepIndex}`}
+                className="p-2.5 rounded-xl bg-[#131c2c] border border-[#26354d] space-y-1.5"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="w-6 h-6 rounded-lg accent-soft-box border font-mono text-xs font-extrabold flex items-center justify-center shrink-0">
+                      {step.stepIndex + 1}
+                    </span>
+                    <span className="text-sm font-extrabold text-white truncate">
+                      {step.ingredientName}
+                    </span>
+                    <span className="text-xs font-mono text-amber-400">(-${step.cost})</span>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0 tabular-nums">
+                    <span
+                      className={`text-xs font-mono font-extrabold ${
+                        step.priceDelta >= 0 ? 'text-emerald-400' : 'text-rose-400'
+                      }`}
+                    >
+                      {fmtMoney(step.priceDelta, true)} → ${step.suggestedPriceAfter}
+                    </span>
+                    <button
+                      onClick={() => removeMixStep(step.stepIndex)}
+                      className="p-1 rounded-lg bg-[#070a0f] text-slate-400 hover:text-rose-400"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+
+                {(step.mutations.length > 0 || step.addedBaseEffect) && (
+                  <div className="pl-8 flex flex-wrap gap-1.5 text-xs">
+                    {step.mutations.map((m, mi) => {
+                      const isBad = m.toMult < m.fromMult || m.toMult === 0;
+                      return (
+                        <span
+                          key={`${m.from}-${mi}`}
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-bold ${
+                            isBad
+                              ? 'bg-rose-500/15 text-rose-300 border border-rose-500/35'
+                              : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/35'
+                          }`}
+                        >
+                          <Zap className="w-3 h-3" /> {m.from} → {m.to} (+{Math.round(m.toMult * 100)}%)
+                        </span>
+                      );
+                    })}
+                    {step.addedBaseEffect && (
+                      <span className="px-2 py-0.5 rounded-md bg-[#070a0f] border border-[#1d293d] text-slate-300">
+                        + {step.addedBaseEffect}
+                      </span>
+                    )}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Mode Hitung Toggle */}
-      <div className="grid grid-cols-2 gap-1.5 bg-[#090d16] p-1 rounded-xl border border-[#1f2d42]">
+      <div className="grid grid-cols-2 gap-1.5 bg-[#070a0f] p-1.5 rounded-xl border border-[#1d293d]">
         <button
           onClick={() => setLabCalcMode('unit')}
-          className={`py-2 px-2.5 rounded-lg text-xs font-bold transition ${
-            labCalcMode === 'unit' ? 'bg-emerald-500 text-[#090d16]' : 'text-slate-400 hover:text-slate-100'
+          className={`py-2.5 px-3 rounded-lg text-xs sm:text-sm font-extrabold transition ${
+            labCalcMode === 'unit' ? 'accent-pill-active' : 'text-slate-400 hover:text-white'
           }`}
         >
           📦 Per 1 Unit
         </button>
         <button
           onClick={() => setLabCalcMode('batch')}
-          className={`py-2 px-2.5 rounded-lg text-xs font-bold transition ${
-            labCalcMode === 'batch' ? 'bg-emerald-500 text-[#090d16]' : 'text-slate-400 hover:text-slate-100'
+          className={`py-2.5 px-3 rounded-lg text-xs sm:text-sm font-extrabold transition ${
+            labCalcMode === 'batch' ? 'accent-pill-active' : 'text-slate-400 hover:text-white'
           }`}
         >
-          🌱 Per 1 Batch (×{base.batchSize})
+          🌱 1 Batch (×{base.batchSize})
         </button>
       </div>
 
-      {/* Base Market Value */}
-      <div className="bg-[#090d16]/80 border border-[#1f2d42] rounded-xl p-3 space-y-1">
-        <div className="flex items-center justify-between text-xs">
-          <span className="font-bold text-slate-200">Harga Jual Dasar (Base Market)</span>
-          <span className="font-mono font-extrabold text-slate-100 tabular-nums">${base.basePrice} / unit</span>
-        </div>
-        <p className="text-[11px] text-slate-400 leading-snug">
-          Patokan nilai jual dasar game per 1 unit (<b>bukan</b> harga beli biji), dikalikan total pengali efek.
-        </p>
-      </div>
-
       {/* Editable Modal Produksi + Kemasan */}
-      <div className="bg-[#090d16] border border-[#1f2d42] rounded-xl p-3.5 space-y-3">
+      <div className="bg-[#070a0f] border border-[#1d293d] rounded-2xl p-4 space-y-3.5">
         <div>
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-            <label className="text-xs font-bold text-amber-300">Modal Produksi Awal / 1 Unit ($)</label>
-            <div className="flex flex-wrap items-center gap-1">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <label className="text-xs font-extrabold text-amber-300">Modal Produksi Awal / Unit ($)</label>
+            <div className="flex flex-wrap items-center gap-1.5">
               {prodPresets.map((pr) => (
                 <button
                   key={pr.label}
                   onClick={() => setCustomProdCost(base.id, pr.val)}
-                  className={`px-2 py-0.5 rounded-md text-[10px] font-semibold border transition ${
+                  className={`px-2.5 py-1 rounded-lg text-xs font-bold border transition ${
                     Math.abs(prodCostUnit - pr.val) < 0.01
                       ? 'bg-amber-500/20 border-amber-400 text-amber-300'
-                      : 'bg-[#111827] border-[#1f2d42] text-slate-400 hover:text-slate-200'
+                      : 'bg-[#131c2c] border-[#26354d] text-slate-300'
                   }`}
                 >
                   {pr.label}
@@ -175,9 +237,9 @@ export function ProfitReceipt() {
               ))}
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
             <div className="relative flex-1">
-              <span className="absolute left-3 top-2 text-xs font-mono font-bold text-amber-400">$</span>
+              <span className="absolute left-3 top-2.5 text-sm font-mono font-bold text-amber-400">$</span>
               <input
                 type="number"
                 min={0}
@@ -187,15 +249,15 @@ export function ProfitReceipt() {
                   const n = parseFloat(e.target.value);
                   setCustomProdCost(base.id, isNaN(n) ? 0 : n);
                 }}
-                className="w-full bg-[#111827] border border-[#1f2d42] rounded-lg pl-7 pr-3 py-1.5 font-mono text-sm font-bold text-slate-100 focus:outline-none focus:border-amber-400 tabular-nums"
+                className="w-full bg-[#131c2c] border border-[#26354d] rounded-xl pl-8 pr-3 py-2 font-mono text-sm font-extrabold text-white focus:outline-none focus:border-amber-400 tabular-nums"
               />
             </div>
-            <span className="text-[11px] text-slate-400 leading-tight max-w-[54%]">{base.batchFormula}</span>
+            <span className="text-xs text-slate-400 leading-tight max-w-[52%]">{base.batchFormula}</span>
           </div>
         </div>
 
-        <div className="pt-2.5 border-t border-[#1f2d42]">
-          <div className="text-xs font-bold text-slate-300 mb-1.5">Modal Kemasan / Unit (Opsional)</div>
+        <div className="pt-3 border-t border-[#1d293d]">
+          <div className="text-xs font-bold text-slate-300 mb-2">Modal Kemasan / Unit</div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
             {packOpts.map((pk) => {
               const active = packKey === pk.key;
@@ -203,10 +265,10 @@ export function ProfitReceipt() {
                 <button
                   key={pk.key}
                   onClick={() => setPackaging(pk.key, pk.cost)}
-                  className={`py-1.5 px-2 rounded-lg text-[11px] font-semibold border transition ${
+                  className={`py-2 px-2 rounded-xl text-xs font-bold border transition ${
                     active
-                      ? 'bg-cyan-500/20 border-cyan-400 text-cyan-300 font-bold'
-                      : 'bg-[#111827] border-[#1f2d42] text-slate-400 hover:text-slate-200'
+                      ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200'
+                      : 'bg-[#131c2c] border-[#26354d] text-slate-300'
                   }`}
                 >
                   {pk.label}
@@ -218,83 +280,54 @@ export function ProfitReceipt() {
       </div>
 
       {/* Receipt A */}
-      <div className="bg-[#090d16] border border-[#1f2d42] rounded-xl p-3.5 space-y-2 text-xs tabular-nums">
-        <div className="flex items-center justify-between pb-1.5 border-b border-[#1f2d42]">
-          <span className="font-extrabold text-slate-200 uppercase tracking-wide text-[11px]">
+      <div className="bg-[#070a0f] border border-[#1d293d] rounded-2xl p-4 space-y-2 text-sm tabular-nums">
+        <div className="flex items-center justify-between pb-2 border-b border-[#1d293d]">
+          <span className="font-extrabold text-slate-200 uppercase tracking-wide text-xs">
             A. Harga Saran & Profit Standar
           </span>
-          <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-[#111827] text-slate-400">
-            {brk.qty === 1 ? 'Per 1 Unit' : `1 Batch (×${brk.qty})`}
+          <span className="font-mono text-xs px-2 py-0.5 rounded bg-[#131c2c] text-slate-300">
+            {brk.qty === 1 ? '1 Unit' : `×${brk.qty} Unit`}
           </span>
         </div>
         <div className="flex justify-between">
-          <span className="text-slate-400">1. Harga Jual Dasar</span>
+          <span className="text-slate-400">Harga Jual Dasar</span>
           <span className="font-mono text-slate-200">{fmtMoney(brk.baseRev)}</span>
         </div>
         <div className="flex justify-between">
-          <span className="text-slate-400">
-            2. Tambahan Efek (+{Math.round(sim.totalMultiplier * 100)}%)
-          </span>
+          <span className="text-slate-400">Efek (+{Math.round(sim.totalMultiplier * 100)}%)</span>
           <span className="font-mono text-emerald-400">{fmtMoney(brk.effectAdd, true)}</span>
         </div>
-        <div className="flex justify-between font-bold text-slate-100 pt-1 border-t border-[#1f2d42]/60">
-          <span>→ Harga Saran (Suggested Price)</span>
-          <span className="font-mono text-sm text-white">{fmtMoney(brk.suggestedRev)}</span>
+        <div className="flex justify-between font-extrabold text-white pt-1.5 border-t border-[#1d293d]">
+          <span>Harga Saran</span>
+          <span className="font-mono text-base">{fmtMoney(brk.suggestedRev)}</span>
         </div>
-
-        <div className="pt-2 mt-1 border-t border-[#1f2d42] space-y-1">
-          <div className="text-[11px] font-bold text-slate-400">3. Rincian Modal:</div>
-          <div className="flex justify-between pl-2">
-            <span className="text-slate-400">• Modal Awal Produksi</span>
-            <span className="font-mono text-amber-400">-{fmtMoney(brk.costProd)}</span>
-          </div>
-          <div className="flex justify-between pl-2">
-            <span className="text-slate-400">• Modal Bahan Campuran ({mixSequence.length} bahan)</span>
-            <span className="font-mono text-amber-400">-{fmtMoney(brk.costIng)}</span>
-          </div>
-          <div className="flex justify-between pl-2">
-            <span className="text-slate-400">• Modal Kemasan</span>
-            <span className="font-mono text-amber-400">-{fmtMoney(brk.costPack)}</span>
-          </div>
-          <div className="flex justify-between font-bold text-amber-300 pt-1 border-t border-[#1f2d42]/60">
-            <span>Total Modal</span>
-            <span className="font-mono">-{fmtMoney(brk.totalModal)}</span>
-          </div>
+        <div className="flex justify-between text-amber-300 pt-1">
+          <span>Total Modal (Prod + Bahan + Kemasan)</span>
+          <span className="font-mono font-bold">-{fmtMoney(brk.totalModal)}</span>
         </div>
-
-        <div className="mt-2 p-2.5 rounded-xl bg-[#111827] border border-emerald-500/35">
-          <div className="flex items-center justify-between">
-            <span className="font-extrabold text-slate-100">4. Profit Bersih (Harga Saran)</span>
-            <span
-              className={`font-mono text-base font-extrabold ${
-                brk.profitStd >= 0 ? 'text-emerald-400' : 'text-rose-400'
-              }`}
-            >
-              {fmtMoney(brk.profitStd, true)}
-            </span>
-          </div>
-          <div className="font-mono text-[11px] text-slate-400 mt-0.5 text-right">
-            ({fmtMoney(brk.suggestedRev)} - {fmtMoney(brk.totalModal)} = {fmtMoney(brk.profitStd, true)}
-            {brk.totalModal > 0 ? ` | Margin ${brk.marginPct >= 0 ? '+' : ''}${brk.marginPct}%` : ''})
-          </div>
+        <div className="p-3 rounded-xl bg-[#131c2c] border border-emerald-500/40 flex items-center justify-between">
+          <span className="font-extrabold text-white">Profit Standar</span>
+          <span className={`font-mono text-lg font-extrabold ${brk.profitStd >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+            {fmtMoney(brk.profitStd, true)}
+          </span>
         </div>
       </div>
 
-      {/* Receipt B */}
-      <div className="bg-[#090d16] border border-purple-500/35 rounded-xl p-3.5 space-y-3 text-xs tabular-nums">
+      {/* Receipt B: HP Markup + Curfew */}
+      <div className="bg-[#070a0f] border border-purple-500/40 rounded-2xl p-4 space-y-3 text-sm tabular-nums">
         <div className="flex items-center justify-between gap-2">
-          <span className="font-extrabold text-purple-300 uppercase tracking-wide text-[11px]">
-            B. Simulasi Jual HP & Curfew
+          <span className="font-extrabold text-purple-300 uppercase tracking-wide text-xs">
+            B. Jual HP & Curfew Bonus
           </span>
-          <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${acceptBadge.cls}`}>
+          <span className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${acceptBadge.cls}`}>
             {acceptBadge.label}
           </span>
         </div>
 
-        <div className="space-y-1.5">
+        <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-slate-300 font-semibold">📱 Markup Harga HP</span>
-            <span className="font-mono font-bold text-emerald-400 bg-emerald-500/15 px-2 py-0.5 rounded">
+            <span className="text-slate-200 font-bold">📱 Markup HP</span>
+            <span className="font-mono font-extrabold text-emerald-400 bg-emerald-500/15 px-2.5 py-0.5 rounded-lg">
               {brk.mult.toFixed(2)}x (+{markupMult - 100}%)
             </span>
           </div>
@@ -309,122 +342,67 @@ export function ProfitReceipt() {
           />
         </div>
 
-        <label className="flex items-start gap-2.5 p-2.5 rounded-lg bg-[#111827] border border-[#1f2d42] cursor-pointer hover:border-purple-500/50 transition">
+        <label className="flex items-start gap-3 p-3 rounded-xl bg-[#131c2c] border border-[#26354d] cursor-pointer">
           <input
             type="checkbox"
             checked={curfewOn}
             onChange={(e) => setCurfewOn(e.target.checked)}
-            className="mt-0.5 accent-purple-500 w-4 h-4 shrink-0"
+            className="mt-1 accent-purple-500 w-4 h-4 shrink-0"
           />
           <div>
-            <div className="font-bold text-purple-300 flex items-center gap-1">
-              <Moon className="w-3.5 h-3.5" /> Aktifkan Curfew Bonus (+20%)
+            <div className="font-bold text-purple-300 flex items-center gap-1.5">
+              <Moon className="w-4 h-4" /> Aktifkan Curfew Bonus (+20%)
             </div>
-            <div className="text-[11px] text-slate-400">
-              Transaksi Late Night (9 PM – 5 AM), +20% dari Harga Pasang di HP.
+            <div className="text-xs text-slate-400 mt-0.5">
+              Transaksi Late Night (9 PM – 5 AM / 4:00 AM freeze).
             </div>
           </div>
         </label>
 
-        <div className="space-y-1.5 pt-1 border-t border-[#1f2d42]">
+        <div className="space-y-1.5 pt-1 border-t border-[#1d293d]">
           <div className="flex justify-between">
-            <span className="text-slate-400">1. Harga Saran</span>
-            <span className="font-mono text-slate-200">{fmtMoney(brk.suggestedRev)}</span>
+            <span className="text-slate-400">Harga Pasang di HP</span>
+            <span className="font-mono font-bold text-white">{fmtMoney(brk.hpRev)}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-slate-400">
-              2. Markup HP ({brk.mult.toFixed(2)}x / +{markupMult - 100}%)
-            </span>
-            <span className="font-mono text-cyan-400">{fmtMoney(brk.markupAdd, true)}</span>
-          </div>
-          <div className="flex justify-between font-bold text-slate-100">
-            <span>→ Harga Pasang di HP</span>
-            <span className="font-mono">{fmtMoney(brk.hpRev)}</span>
-          </div>
-          <div className="flex justify-between">
-            <span className="text-slate-400">3. Curfew Bonus (+20% dari {fmtMoney(brk.hpRev)})</span>
+            <span className="text-slate-400">Curfew Bonus (+20%)</span>
             <span className={`font-mono ${curfewOn ? 'font-bold text-purple-300' : 'text-slate-500'}`}>
-              {curfewOn ? fmtMoney(brk.curfewAdd, true) : '$0 (Nonaktif)'}
+              {curfewOn ? fmtMoney(brk.curfewAdd, true) : '$0'}
             </span>
           </div>
-          <div className="flex justify-between font-bold text-slate-100 pt-1 border-t border-[#1f2d42]/60">
-            <span>4. Total Uang Diterima</span>
-            <span className="font-mono text-sm text-white">{fmtMoney(brk.totalFinalRev)}</span>
-          </div>
-          <div className="flex justify-between">
-            <span className="text-slate-400">5. Dikurangi Total Modal</span>
-            <span className="font-mono text-amber-400">-{fmtMoney(brk.totalModal)}</span>
+          <div className="flex justify-between font-bold text-white">
+            <span>Total Diterima</span>
+            <span className="font-mono">{fmtMoney(brk.totalFinalRev)}</span>
           </div>
         </div>
 
-        <div className="p-2.5 rounded-xl bg-[#111827] border border-emerald-500/45">
-          <div className="flex items-center justify-between">
-            <span className="font-extrabold text-slate-100">6. Profit Bersih Final</span>
-            <span
-              className={`font-mono text-lg font-extrabold ${
-                brk.finalProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'
-              }`}
-            >
-              {fmtMoney(brk.finalProfit, true)}
-            </span>
-          </div>
-          <div className="font-mono text-[11px] text-slate-400 mt-0.5 text-right">
-            (Terima {fmtMoney(brk.totalFinalRev)} - Modal {fmtMoney(brk.totalModal)} ={' '}
-            {fmtMoney(brk.finalProfit, true)})
-          </div>
+        <div className="p-3 rounded-xl bg-[#131c2c] border border-emerald-500/50 flex items-center justify-between">
+          <span className="font-extrabold text-white">Profit Bersih Final</span>
+          <span className={`font-mono text-xl font-extrabold ${brk.finalProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+            {fmtMoney(brk.finalProfit, true)}
+          </span>
         </div>
 
-        <div className="grid grid-cols-2 gap-2 pt-1 text-[11px]">
-          <div className="bg-[#111827] border border-[#1f2d42] rounded-lg p-2">
-            <div className="text-slate-400">Profit Tanpa Curfew</div>
-            <div className="font-mono font-bold text-slate-200 mt-0.5">
+        <div className="grid grid-cols-2 gap-2 text-xs">
+          <div className="bg-[#131c2c] border border-[#26354d] rounded-xl p-2.5">
+            <div className="text-slate-400">Siang (Tanpa Curfew)</div>
+            <div className="font-mono font-extrabold text-slate-100 mt-0.5 text-sm">
               {fmtMoney(brk.profitNoCurfew, true)}
             </div>
           </div>
-          <div className="bg-purple-500/10 border border-purple-500/30 rounded-lg p-2">
-            <div className="text-purple-300">Profit Dengan Curfew</div>
-            <div className="font-mono font-bold text-purple-200 mt-0.5">
-              {fmtMoney(brk.profitWithCurfew, true)} (+${brk.curfewAddIfOn} malam)
+          <div className="bg-purple-500/15 border border-purple-500/35 rounded-xl p-2.5">
+            <div className="text-purple-200">Malam (+Curfew)</div>
+            <div className="font-mono font-extrabold text-purple-200 mt-0.5 text-sm">
+              {fmtMoney(brk.profitWithCurfew, true)}
             </div>
           </div>
-        </div>
-      </div>
-
-      {/* Sequence Chips */}
-      <div>
-        <div className="flex items-center justify-between mb-1.5">
-          <h4 className="text-xs font-bold uppercase tracking-wider text-slate-300">
-            Urutan Bahan ({mixSequence.length})
-          </h4>
-          <span className="text-[11px] text-slate-500">Tap ✕ untuk hapus</span>
-        </div>
-        <div className="flex flex-wrap items-center gap-1.5 min-h-[42px] p-2.5 rounded-xl bg-[#090d16] border border-[#1f2d42]">
-          {mixSequence.length === 0 ? (
-            <span className="text-xs text-slate-500">Klik bahan Gas-Mart untuk mulai meracik.</span>
-          ) : (
-            mixSequence.map((name, i) => (
-              <span
-                key={`${name}-${i}`}
-                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#1a2436] border border-[#1f2d42] text-xs text-slate-100"
-              >
-                <span className="font-mono text-[10px] text-emerald-400 font-bold">{i + 1}.</span>
-                {name}
-                <button
-                  onClick={() => removeMixStep(i)}
-                  className="text-slate-400 hover:text-rose-400 ml-0.5"
-                >
-                  <X className="w-3 h-3" />
-                </button>
-              </span>
-            ))
-          )}
         </div>
       </div>
 
       {/* Zonk Warning */}
       {zonks.length > 0 && (
-        <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/35 text-xs text-rose-200 flex items-start gap-2">
-          <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+        <div className="p-3.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs sm:text-sm text-rose-200 flex items-start gap-2.5">
+          <AlertTriangle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
           <div>
             Ada efek Zonk (+0%): <b>{zonks.join(', ')}</b>.
           </div>
@@ -433,21 +411,15 @@ export function ProfitReceipt() {
 
       {/* Active Effects */}
       <div>
-        <div className="flex items-center justify-between mb-1.5">
-          <h4 className="text-xs font-bold uppercase tracking-wider text-slate-300">Efek Aktif</h4>
-          <span className="text-xs font-mono font-semibold text-slate-400 tabular-nums">
-            {sim.effects.length} / 8 Efek
+        <div className="flex items-center justify-between mb-2">
+          <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-300">Efek Aktif</h4>
+          <span className="text-xs font-mono font-bold text-slate-300 tabular-nums">
+            {sim.effects.length} / 8 Slot
           </span>
         </div>
-        <div className="w-full h-2 bg-[#090d16] rounded-full overflow-hidden border border-[#1f2d42] mb-2.5">
-          <div
-            className="h-full bg-emerald-500 transition-all duration-300 rounded-full"
-            style={{ width: `${(sim.effects.length / 8) * 100}%` }}
-          />
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-2">
           {sim.effects.length === 0 ? (
-            <div className="col-span-full p-3 rounded-xl bg-[#090d16] border border-[#1f2d42] text-xs text-slate-500 text-center">
+            <div className="col-span-full p-3 rounded-xl bg-[#070a0f] border border-[#1d293d] text-xs text-slate-500 text-center">
               Belum ada efek aktif.
             </div>
           ) : (
@@ -458,14 +430,14 @@ export function ProfitReceipt() {
                   key={e}
                   className={`flex items-center justify-between gap-2 px-3 py-2 rounded-xl border ${
                     pct === 0
-                      ? 'bg-rose-500/10 border-rose-500/35 text-rose-300'
+                      ? 'bg-rose-500/10 border-rose-500/40 text-rose-300'
                       : pct >= 46
-                        ? 'bg-amber-500/10 border-amber-500/40 text-amber-300'
-                        : 'bg-[#090d16] border-[#1f2d42] text-slate-100'
+                        ? 'bg-amber-500/15 border-amber-500/45 text-amber-200'
+                        : 'bg-[#070a0f] border-[#1d293d] text-slate-100'
                   }`}
                 >
-                  <span className="text-xs font-bold truncate">{e}</span>
-                  <span className="font-mono text-xs font-bold tabular-nums">+{pct}%</span>
+                  <span className="text-xs sm:text-sm font-bold truncate">{e}</span>
+                  <span className="font-mono text-xs font-extrabold tabular-nums">+{pct}%</span>
                 </div>
               );
             })
@@ -473,11 +445,11 @@ export function ProfitReceipt() {
         </div>
       </div>
 
-      {/* Save & Copy Actions */}
-      <div className="space-y-2.5 pt-2 border-t border-[#1f2d42]">
+      {/* Save & Copy */}
+      <div className="space-y-2.5 pt-2 border-t border-[#1d293d]">
         {saveOpen && (
-          <div className="bg-[#090d16] border border-emerald-500/40 rounded-xl p-3 space-y-2">
-            <label className="text-xs font-semibold text-emerald-400 block">Nama Resep Custom:</label>
+          <div className="bg-[#070a0f] border border-emerald-500/45 rounded-xl p-3 space-y-2">
+            <label className="text-xs font-bold text-emerald-400 block">Nama Resep Custom:</label>
             <div className="flex gap-2">
               <input
                 type="text"
@@ -486,17 +458,17 @@ export function ProfitReceipt() {
                 onKeyDown={(e) => e.key === 'Enter' && handleConfirmSave()}
                 placeholder="Contoh: Meth Sultan 3 Bahan"
                 autoFocus
-                className="flex-1 bg-[#111827] border border-[#1f2d42] rounded-lg px-3 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-emerald-500"
+                className="flex-1 bg-[#131c2c] border border-[#26354d] rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-400"
               />
               <button
                 onClick={handleConfirmSave}
-                className="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-[#090d16] font-bold text-xs"
+                className="px-4 py-2 rounded-xl accent-pill-active font-extrabold text-xs"
               >
                 Simpan
               </button>
               <button
                 onClick={() => setSaveOpen(false)}
-                className="px-2.5 py-1.5 rounded-lg bg-[#1a2436] text-slate-300 text-xs"
+                className="px-3 py-2 rounded-xl bg-[#131c2c] text-slate-300 text-xs"
               >
                 Batal
               </button>
@@ -506,13 +478,13 @@ export function ProfitReceipt() {
         <div className="grid grid-cols-2 gap-2.5">
           <button
             onClick={handleOpenSave}
-            className="py-2.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#090d16] font-extrabold text-xs sm:text-sm transition flex items-center justify-center gap-1.5"
+            className="py-3 px-3 rounded-xl accent-pill-active font-extrabold text-sm transition flex items-center justify-center gap-1.5"
           >
             <Save className="w-4 h-4" /> Simpan Resep
           </button>
           <button
             onClick={handleCopy}
-            className="py-2.5 px-3 rounded-xl bg-[#1a2436] hover:bg-slate-700 border border-[#1f2d42] text-slate-100 font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-1.5"
+            className="py-3 px-3 rounded-xl bg-[#131c2c] hover:bg-[#1a263b] border border-[#26354d] text-slate-100 font-bold text-sm transition flex items-center justify-center gap-1.5"
           >
             <Copy className="w-4 h-4" /> Salin Rincian
           </button>

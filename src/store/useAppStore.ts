@@ -2,16 +2,18 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { DEFAULT_ASSET_CONFIG } from '../lib/assetDb';
 import type {
+  AccentThemeId,
   AssetConfig,
+  BusinessSubTabId,
   DailyRoutineState,
   FactoryPlan,
   LabSubTabId,
   MapCategory,
   MapLocation,
   NavTabId,
-  OperationsSubTabId,
   Recipe,
   SaveProfile,
+  TerritorySubTabId,
   WikiSubTabId,
 } from '../types';
 
@@ -44,6 +46,7 @@ export function createDefaultFactoryPlan(): FactoryPlan {
     propertyId: 'bungalow',
     pots: 8,
     dryingRacks: 2,
+    mushroomBeds: 0,
     chemStations: 2,
     labOvens: 2,
     cauldrons: 0,
@@ -57,13 +60,26 @@ export function createDefaultFactoryPlan(): FactoryPlan {
   };
 }
 
+export function createDefaultCartelInfluence(): Record<string, number> {
+  return {
+    westville: 1000,
+    downtown: 1000,
+    docks: 1000,
+    suburbia: 1000,
+    uptown: 1000,
+  };
+}
+
 export function createDefaultProfile(name = 'Save Utama (Solo)'): SaveProfile {
   return {
     id: `prof-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     name,
     createdAt: Date.now(),
+    currentRankId: 'kingpin',
+    pinnedRecipeIds: ['c2', 'c8', 'c18'],
     savedRecipes: [],
     dealerState: { unlocked: {}, assigned: {} },
+    cartelInfluence: createDefaultCartelInfluence(),
     roadmapDone: {},
     customMapPins: [],
     dailyRoutine: createDefaultDailyRoutine(),
@@ -72,16 +88,19 @@ export function createDefaultProfile(name = 'Save Utama (Solo)'): SaveProfile {
 }
 
 interface AppStore {
-  // Multi-profile save slots
   profiles: SaveProfile[];
   activeProfileId: string;
 
-  // Navigation & View UI
+  // Theme
+  accentTheme: AccentThemeId;
+
+  // 5-Pillar Navigation & Sub-tabs
   activeTab: NavTabId;
   labSubTab: LabSubTabId;
+  territorySubTab: TerritorySubTabId;
+  businessSubTab: BusinessSubTabId;
   wikiSubTab: WikiSubTabId;
   wikiSearch: string;
-  operationsSubTab: OperationsSubTabId;
   mapFilter: 'Semua' | MapCategory;
   mapDisplayMode: 'svg' | 'img';
   selectedMapLocId: string;
@@ -92,6 +111,7 @@ interface AppStore {
   selectedBaseId: string;
   mixSequence: string[];
   labCalcMode: 'unit' | 'batch';
+  filterLabByRank: boolean;
   customProdCosts: Record<string, number>;
   packagingCost: number;
   packKey: 'none' | 'baggie' | 'jar' | 'brick';
@@ -115,19 +135,21 @@ interface AppStore {
   assetConfig: AssetConfig;
   assetVersion: number;
 
-  // Ephemeral Modals & Toast (not persisted)
+  // Ephemeral Modals & Toast
   commandPaletteOpen: boolean;
   assetModalOpen: boolean;
   profileModalOpen: boolean;
   wikiModal: WikiModalPayload | null;
   toast: ToastState | null;
 
-  // Actions — Navigation & UI
+  // Actions — Navigation & Theme
+  setAccentTheme: (t: AccentThemeId) => void;
   setActiveTab: (tab: NavTabId) => void;
   setLabSubTab: (sub: LabSubTabId) => void;
+  setTerritorySubTab: (sub: TerritorySubTabId) => void;
+  setBusinessSubTab: (sub: BusinessSubTabId) => void;
   setWikiSubTab: (sub: WikiSubTabId) => void;
   setWikiSearch: (q: string) => void;
-  setOperationsSubTab: (sub: OperationsSubTabId) => void;
   setMapFilter: (cat: 'Semua' | MapCategory) => void;
   setMapDisplayMode: (mode: 'svg' | 'img') => void;
   setSelectedMapLocId: (id: string) => void;
@@ -146,8 +168,9 @@ interface AppStore {
   removeMixStep: (index: number) => void;
   undoMixStep: () => void;
   resetMix: () => void;
-  loadRecipeIntoLab: (baseId: string, ingredients: string[]) => void;
+  loadRecipeIntoLab: (baseId: string, ingredients: string[], targetSubTab?: LabSubTabId) => void;
   setLabCalcMode: (mode: 'unit' | 'batch') => void;
+  setFilterLabByRank: (on: boolean) => void;
   setCustomProdCost: (baseId: string, val: number) => void;
   setPackaging: (key: 'none' | 'baggie' | 'jar' | 'brick', cost: number) => void;
   setMarkupMult: (val: number) => void;
@@ -159,10 +182,14 @@ interface AppStore {
   updateGrowSim: (patch: Partial<AppStore['growSim']>) => void;
 
   // Actions — Active Profile Data
+  setCurrentRank: (rankId: string) => void;
+  togglePinRecipe: (recipeId: string) => void;
   saveCustomRecipe: (name: string) => void;
   deleteSavedRecipe: (id: string) => void;
   toggleDealerUnlocked: (dealerId: string) => void;
   toggleCustomerAssigned: (key: string) => void;
+  adjustCartelInfluence: (districtId: string, delta: number) => void;
+  setCartelInfluenceValue: (districtId: string, value: number) => void;
   toggleRoadmapTask: (taskId: string) => void;
   resetRoadmap: () => void;
   addCustomMapPin: (pin: Omit<MapLocation, 'id' | 'isCustom' | 'cat'>) => void;
@@ -175,7 +202,6 @@ interface AppStore {
   // Actions — Multi-Profile
   createProfile: (name: string) => void;
   switchProfile: (id: string) => void;
-  renameProfile: (id: string, name: string) => void;
   deleteProfile: (id: string) => void;
 
   // Actions — Assets & Full Backup
@@ -197,17 +223,36 @@ function updateActiveProfile(
   return profiles.map((p) => (p.id === activeId ? updater(p) : p));
 }
 
+function normalizeProfile(raw: Partial<SaveProfile>): SaveProfile {
+  return {
+    ...createDefaultProfile(raw.name || 'Save Utama'),
+    ...raw,
+    currentRankId: raw.currentRankId || 'kingpin',
+    pinnedRecipeIds: Array.isArray(raw.pinnedRecipeIds) ? raw.pinnedRecipeIds : ['c2', 'c8', 'c18'],
+    savedRecipes: Array.isArray(raw.savedRecipes) ? raw.savedRecipes : [],
+    dealerState: raw.dealerState || { unlocked: {}, assigned: {} },
+    cartelInfluence: { ...createDefaultCartelInfluence(), ...(raw.cartelInfluence || {}) },
+    roadmapDone: raw.roadmapDone || {},
+    customMapPins: Array.isArray(raw.customMapPins) ? raw.customMapPins : [],
+    dailyRoutine: { ...createDefaultDailyRoutine(), ...(raw.dailyRoutine || {}) },
+    factoryPlan: { ...createDefaultFactoryPlan(), ...(raw.factoryPlan || {}) },
+  };
+}
+
 export const useAppStore = create<AppStore>()(
   persist(
     (set, get) => ({
       profiles: [initialProfile],
       activeProfileId: initialProfile.id,
 
-      activeTab: 'lab',
+      accentTheme: 'emerald',
+
+      activeTab: 'home',
       labSubTab: 'mix',
+      territorySubTab: 'map',
+      businessSubTab: 'routine',
       wikiSubTab: 'products',
       wikiSearch: '',
-      operationsSubTab: 'routine',
       mapFilter: 'Semua',
       mapDisplayMode: 'svg',
       selectedMapLocId: 'loc-motel',
@@ -217,6 +262,7 @@ export const useAppStore = create<AppStore>()(
       selectedBaseId: 'og-kush',
       mixSequence: [],
       labCalcMode: 'unit',
+      filterLabByRank: false,
       customProdCosts: {},
       packagingCost: 0,
       packKey: 'none',
@@ -244,11 +290,18 @@ export const useAppStore = create<AppStore>()(
       wikiModal: null,
       toast: null,
 
+      setAccentTheme: (accentTheme) => {
+        if (typeof document !== 'undefined') {
+          document.documentElement.setAttribute('data-theme', accentTheme);
+        }
+        set({ accentTheme });
+      },
       setActiveTab: (activeTab) => set({ activeTab }),
       setLabSubTab: (labSubTab) => set({ labSubTab }),
+      setTerritorySubTab: (territorySubTab) => set({ territorySubTab }),
+      setBusinessSubTab: (businessSubTab) => set({ businessSubTab }),
       setWikiSubTab: (wikiSubTab) => set({ wikiSubTab }),
       setWikiSearch: (wikiSearch) => set({ wikiSearch }),
-      setOperationsSubTab: (operationsSubTab) => set({ operationsSubTab }),
       setMapFilter: (mapFilter) => set({ mapFilter }),
       setMapDisplayMode: (mapDisplayMode) => set({ mapDisplayMode }),
       setSelectedMapLocId: (selectedMapLocId) => set({ selectedMapLocId }),
@@ -270,16 +323,24 @@ export const useAppStore = create<AppStore>()(
         set({ mixSequence: [] });
         get().showToast('Racikan direset', 'info');
       },
-      loadRecipeIntoLab: (baseId, ingredients) => {
+      loadRecipeIntoLab: (baseId, ingredients, targetSubTab = 'mix') => {
         set({
           selectedBaseId: baseId,
           mixSequence: [...ingredients],
           activeTab: 'lab',
-          labSubTab: 'mix',
+          labSubTab: targetSubTab,
         });
-        get().showToast('Resep dimuat ke Lab Racik!', 'success');
+        get().showToast(
+          targetSubTab === 'shopping'
+            ? 'Resep dimuat ke Daftar Belanja!'
+            : targetSubTab === 'nego'
+              ? 'Resep dimuat ke Kalkulator Nego!'
+              : 'Resep dimuat ke Lab Racik!',
+          'success'
+        );
       },
       setLabCalcMode: (labCalcMode) => set({ labCalcMode }),
+      setFilterLabByRank: (filterLabByRank) => set({ filterLabByRank }),
       setCustomProdCost: (baseId, val) =>
         set((s) => ({
           customProdCosts: { ...s.customProdCosts, [baseId]: Math.max(0, val) },
@@ -299,6 +360,31 @@ export const useAppStore = create<AppStore>()(
         set({ solverTargetEffects, solverNpcLabel: null }),
 
       updateGrowSim: (patch) => set((s) => ({ growSim: { ...s.growSim, ...patch } })),
+
+      setCurrentRank: (currentRankId) => {
+        set((s) => ({
+          profiles: updateActiveProfile(s.profiles, s.activeProfileId, (p) => ({
+            ...p,
+            currentRankId,
+          })),
+        }));
+        get().showToast('Rank aktif diperbarui!', 'success');
+      },
+
+      togglePinRecipe: (recipeId) => {
+        const s = get();
+        const active = s.profiles.find((p) => p.id === s.activeProfileId);
+        const already = active?.pinnedRecipeIds.includes(recipeId);
+        set({
+          profiles: updateActiveProfile(s.profiles, s.activeProfileId, (p) => ({
+            ...p,
+            pinnedRecipeIds: already
+              ? p.pinnedRecipeIds.filter((id) => id !== recipeId)
+              : [recipeId, ...p.pinnedRecipeIds].slice(0, 6),
+          })),
+        });
+        s.showToast(already ? 'Resep dilepas dari Pin Markas.' : 'Resep di-Pin ke Markas!', 'info');
+      },
 
       saveCustomRecipe: (name) => {
         const s = get();
@@ -324,9 +410,10 @@ export const useAppStore = create<AppStore>()(
           profiles: updateActiveProfile(s.profiles, s.activeProfileId, (p) => ({
             ...p,
             savedRecipes: [recipe, ...p.savedRecipes],
+            pinnedRecipeIds: [recipe.id, ...p.pinnedRecipeIds].slice(0, 6),
           })),
         });
-        s.showToast(`"${trimmed}" tersimpan di Buku Resep!`, 'success');
+        s.showToast(`"${trimmed}" tersimpan & di-Pin ke Markas!`, 'success');
       },
 
       deleteSavedRecipe: (id) => {
@@ -335,6 +422,7 @@ export const useAppStore = create<AppStore>()(
           profiles: updateActiveProfile(s.profiles, s.activeProfileId, (p) => ({
             ...p,
             savedRecipes: p.savedRecipes.filter((r) => r.id !== id),
+            pinnedRecipeIds: p.pinnedRecipeIds.filter((pid) => pid !== id),
           })),
         });
         s.showToast('Resep custom dihapus.', 'info');
@@ -365,6 +453,31 @@ export const useAppStore = create<AppStore>()(
                 ...p.dealerState.assigned,
                 [key]: !p.dealerState.assigned[key],
               },
+            },
+          })),
+        }));
+      },
+
+      adjustCartelInfluence: (districtId, delta) => {
+        set((s) => ({
+          profiles: updateActiveProfile(s.profiles, s.activeProfileId, (p) => {
+            const cur = p.cartelInfluence[districtId] ?? 1000;
+            const next = Math.max(0, Math.min(1000, cur + delta));
+            return {
+              ...p,
+              cartelInfluence: { ...p.cartelInfluence, [districtId]: next },
+            };
+          }),
+        }));
+      },
+
+      setCartelInfluenceValue: (districtId, value) => {
+        set((s) => ({
+          profiles: updateActiveProfile(s.profiles, s.activeProfileId, (p) => ({
+            ...p,
+            cartelInfluence: {
+              ...p.cartelInfluence,
+              [districtId]: Math.max(0, Math.min(1000, value)),
             },
           })),
         }));
@@ -483,15 +596,6 @@ export const useAppStore = create<AppStore>()(
         get().showToast(`Pindah ke profil "${found.name}"`, 'info');
       },
 
-      renameProfile: (id, name) => {
-        const trimmed = name.trim();
-        if (!trimmed) return;
-        set((s) => ({
-          profiles: s.profiles.map((p) => (p.id === id ? { ...p, name: trimmed } : p)),
-        }));
-        get().showToast('Nama profil diperbarui.', 'success');
-      },
-
       deleteProfile: (id) => {
         const s = get();
         if (s.profiles.length <= 1) {
@@ -535,9 +639,10 @@ export const useAppStore = create<AppStore>()(
         const s = get();
         return JSON.stringify(
           {
-            app: 'Schedule I Command Center',
-            version: 2,
+            app: 'Schedule I Kingpin Command Center',
+            version: 3,
             exportedAt: new Date().toISOString(),
+            accentTheme: s.accentTheme,
             activeProfileId: s.activeProfileId,
             profiles: s.profiles,
             assetConfig: s.assetConfig,
@@ -550,26 +655,16 @@ export const useAppStore = create<AppStore>()(
       importFullBackup: (rawJson) => {
         try {
           const parsed = JSON.parse(rawJson.trim());
-          if (!Array.isArray(parsed.profiles) || parsed.profiles.length === 0) {
-            return false;
-          }
-          const normalizedProfiles: SaveProfile[] = parsed.profiles.map((p: Partial<SaveProfile>) => ({
-            ...createDefaultProfile(p.name || 'Imported Save'),
-            ...p,
-            dealerState: p.dealerState || { unlocked: {}, assigned: {} },
-            dailyRoutine: { ...createDefaultDailyRoutine(), ...(p.dailyRoutine || {}) },
-            factoryPlan: { ...createDefaultFactoryPlan(), ...(p.factoryPlan || {}) },
-            customMapPins: Array.isArray(p.customMapPins) ? p.customMapPins : [],
-            savedRecipes: Array.isArray(p.savedRecipes) ? p.savedRecipes : [],
-            roadmapDone: p.roadmapDone || {},
-          }));
-          const activeId = normalizedProfiles.some((p) => p.id === parsed.activeProfileId)
+          if (!Array.isArray(parsed.profiles) || parsed.profiles.length === 0) return false;
+          const normalized = parsed.profiles.map((p: Partial<SaveProfile>) => normalizeProfile(p));
+          const activeId = normalized.some((p: SaveProfile) => p.id === parsed.activeProfileId)
             ? parsed.activeProfileId
-            : normalizedProfiles[0].id;
+            : normalized[0].id;
 
           set((s) => ({
-            profiles: normalizedProfiles,
+            profiles: normalized,
             activeProfileId: activeId,
+            accentTheme: parsed.accentTheme || s.accentTheme,
             assetConfig: parsed.assetConfig
               ? { ...DEFAULT_ASSET_CONFIG, ...parsed.assetConfig }
               : s.assetConfig,
@@ -583,12 +678,27 @@ export const useAppStore = create<AppStore>()(
     }),
     {
       name: 'schedule1-command-center-v2',
+      version: 3,
+      migrate: (persisted: unknown) => {
+        const state = (persisted || {}) as Record<string, unknown>;
+        const profiles = Array.isArray(state.profiles)
+          ? state.profiles.map((p) => normalizeProfile(p as Partial<SaveProfile>))
+          : [createDefaultProfile('Save Utama (Solo)')];
+        return {
+          ...state,
+          profiles,
+          accentTheme: state.accentTheme || 'emerald',
+          filterLabByRank: Boolean(state.filterLabByRank),
+        };
+      },
       partialize: (s) => ({
         profiles: s.profiles,
         activeProfileId: s.activeProfileId,
+        accentTheme: s.accentTheme,
         selectedBaseId: s.selectedBaseId,
         mixSequence: s.mixSequence,
         labCalcMode: s.labCalcMode,
+        filterLabByRank: s.filterLabByRank,
         customProdCosts: s.customProdCosts,
         packagingCost: s.packagingCost,
         packKey: s.packKey,

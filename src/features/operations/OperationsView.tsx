@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import {
   AlertTriangle,
-  Clock,
   Factory,
   Landmark,
   Moon,
@@ -15,61 +14,10 @@ import { FACTORY_PROPERTIES, LAUNDERING_BUSINESSES, SUPPLIERS } from '../../data
 import { WIKI_BIZ_STAFF } from '../../data/wiki';
 import { fmtMoney } from '../../lib/mixEngine';
 import { useActiveProfile, useAppStore } from '../../store/useAppStore';
-import type { OperationsSubTabId } from '../../types';
 import { AssetImage } from '../../components/ui/AssetImage';
 
-const OPS_TABS: { id: OperationsSubTabId; label: string; icon: typeof Clock }[] = [
-  { id: 'routine', label: 'Ritual 4:00 AM & Cuci Uang', icon: Clock },
-  { id: 'factory', label: 'Perencana Pabrik & Staf', icon: Factory },
-  { id: 'grow', label: 'Simulator Tanam', icon: Sprout },
-  { id: 'pack', label: 'Kemasan & Karyawan', icon: Package },
-];
-
-export function OperationsView() {
-  const opsSubTab = useAppStore((s) => s.operationsSubTab);
-  const setOpsSubTab = useAppStore((s) => s.setOperationsSubTab);
-
-  return (
-    <section className="space-y-5 animate-fade">
-      <div className="bg-[#111827] border border-[#1f2d42] rounded-2xl p-4 sm:p-5 space-y-3">
-        <div>
-          <h2 className="text-lg font-extrabold text-slate-100 flex items-center gap-2">
-            <Factory className="w-5 h-5 text-emerald-400" /> Operasi Harian, Pabrik & Kalkulator
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-400">
-            Ceklis ritual harian jam 4:00 AM, tracker cuci uang $20k/hari, perencana otomatisasi karyawan, simulator tanam, & kemasan.
-          </p>
-        </div>
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-          {OPS_TABS.map((t) => {
-            const Icon = t.icon;
-            return (
-              <button
-                key={t.id}
-                onClick={() => setOpsSubTab(t.id)}
-                className={`whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold transition border flex items-center gap-1.5 ${
-                  opsSubTab === t.id
-                    ? 'bg-emerald-500 text-[#090d16] border-emerald-500'
-                    : 'bg-[#090d16] text-slate-300 border-[#1f2d42] hover:border-slate-500'
-                }`}
-              >
-                <Icon className="w-3.5 h-3.5" /> {t.label}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {opsSubTab === 'routine' && <DailyRoutinePanel />}
-      {opsSubTab === 'factory' && <FactoryPlannerPanel />}
-      {opsSubTab === 'grow' && <GrowSimulatorPanel />}
-      {opsSubTab === 'pack' && <PackagingAndStaffPanel />}
-    </section>
-  );
-}
-
 /* ==================== 1. DAILY ROUTINE & MONEY LAUNDERING TRACKER ==================== */
-function DailyRoutinePanel() {
+export function DailyRoutinePanel() {
   const profile = useActiveProfile();
   const updateDailyRoutine = useAppStore((s) => s.updateDailyRoutine);
   const resetDailyRoutineDay = useAppStore((s) => s.resetDailyRoutineDay);
@@ -83,51 +31,50 @@ function DailyRoutinePanel() {
   );
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 animate-fade">
       {/* Day Banner */}
-      <div className="bg-gradient-to-r from-purple-500/15 via-[#111827] to-emerald-500/15 border border-purple-500/35 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bandar-elevated border-purple-500/40 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full bg-purple-500/20 border border-purple-500/40 text-purple-300 text-[11px] font-mono font-bold">
+            <span className="px-3 py-0.5 rounded-full bg-purple-500/20 border border-purple-500/40 text-purple-200 text-xs font-mono font-extrabold">
               HARI KE-{routine.dayNumber}
             </span>
-            <span className="text-xs text-slate-400">Waktu Beku: 4:00 AM</span>
+            <span className="text-xs text-slate-300">⏳ Waktu Beku: 4:00 AM</span>
           </div>
-          <h3 className="text-base sm:text-lg font-extrabold text-slate-100 mt-1">
+          <h3 className="text-lg font-extrabold text-white mt-1.5">
             Ritual Harian & Cuci Uang (${launderedToday.toLocaleString()} / $20.000)
           </h3>
         </div>
         <button
           onClick={resetDailyRoutineDay}
-          className="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#090d16] font-extrabold text-xs transition flex items-center justify-center gap-1.5 shrink-0"
+          className="px-4 py-3 rounded-xl accent-pill-active font-extrabold text-xs sm:text-sm transition flex items-center justify-center gap-1.5 shrink-0"
         >
-          <RotateCcw className="w-3.5 h-3.5" /> Mulai Hari Baru (H-{routine.dayNumber + 1})
+          <RotateCcw className="w-4 h-4" /> Mulai Hari Baru (H-{routine.dayNumber + 1})
         </button>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Left: ATM Weekly + 4 Laundering Businesses */}
         <div className="lg:col-span-6 space-y-5">
           {/* Weekly ATM Tracker */}
-          <div className="bg-[#111827] border border-[#1f2d42] rounded-2xl p-4 sm:p-5 space-y-3 tabular-nums">
+          <div className="bandar-surface rounded-2xl p-4 sm:p-5 space-y-3 tabular-nums">
             <div className="flex items-center justify-between">
-              <h4 className="text-sm font-extrabold text-slate-100 flex items-center gap-2">
-                <Landmark className="w-4 h-4 text-cyan-400" /> Limit Setor ATM Mingguan
+              <h4 className="text-base font-extrabold text-white flex items-center gap-2">
+                <Landmark className="w-5 h-5 text-cyan-400" /> Limit ATM Mingguan
               </h4>
               <button
                 onClick={resetWeeklyAtm}
-                className="text-[11px] px-2.5 py-1 rounded-lg bg-[#090d16] border border-[#1f2d42] text-slate-300 hover:text-white"
+                className="text-xs px-3 py-1.5 rounded-xl bg-[#070a0f] border border-[#26354d] text-slate-300 hover:text-white font-bold"
               >
                 Reset Minggu
               </button>
             </div>
             <div className="flex items-end justify-between">
-              <div className="text-2xl font-mono font-extrabold text-cyan-400">
+              <div className="text-3xl font-mono font-extrabold text-cyan-400">
                 ${routine.atmWeeklyDeposited.toLocaleString()}
               </div>
               <div className="text-xs font-mono text-slate-400">/ $10.000 ({atmPct}%)</div>
             </div>
-            <div className="w-full h-2.5 bg-[#090d16] rounded-full overflow-hidden border border-[#1f2d42]">
+            <div className="w-full h-3 bg-[#070a0f] rounded-full overflow-hidden border border-[#1d293d]">
               <div
                 className={`h-full transition-all duration-300 rounded-full ${
                   atmPct >= 100 ? 'bg-rose-500' : 'bg-cyan-400'
@@ -135,7 +82,7 @@ function DailyRoutinePanel() {
                 style={{ width: `${atmPct}%` }}
               />
             </div>
-            <div className="flex flex-wrap gap-1.5 pt-1">
+            <div className="grid grid-cols-4 gap-2 pt-1">
               {[500, 1000, 2000, 5000].map((amt) => (
                 <button
                   key={amt}
@@ -144,21 +91,21 @@ function DailyRoutinePanel() {
                       atmWeeklyDeposited: Math.min(10000, routine.atmWeeklyDeposited + amt),
                     })
                   }
-                  className="px-2.5 py-1.5 rounded-lg bg-[#090d16] hover:bg-[#1a2436] border border-[#1f2d42] text-xs font-mono font-bold text-emerald-400"
+                  className="py-2 rounded-xl bg-[#070a0f] hover:bg-[#131c2c] border border-[#26354d] text-xs sm:text-sm font-mono font-extrabold text-emerald-400"
                 >
-                  +${amt.toLocaleString()}
+                  +${amt >= 1000 ? `${amt / 1000}k` : amt}
                 </button>
               ))}
             </div>
           </div>
 
           {/* 4 Laundering Businesses */}
-          <div className="bg-[#111827] border border-amber-500/35 rounded-2xl p-4 sm:p-5 space-y-3">
+          <div className="bandar-surface border-amber-500/35 rounded-2xl p-4 sm:p-5 space-y-3">
             <div className="flex items-center justify-between">
-              <h4 className="text-sm font-extrabold text-amber-300">
-                🏦 Checklist 4 Bisnis Cuci Uang ($20k/Hari)
+              <h4 className="text-base font-extrabold text-amber-300">
+                🏦 4 Bisnis Cuci Uang ($20k/Hari)
               </h4>
-              <span className="font-mono text-xs font-bold text-emerald-400 tabular-nums">
+              <span className="font-mono text-sm font-extrabold text-emerald-400 tabular-nums">
                 ${launderedToday.toLocaleString()}
               </span>
             </div>
@@ -168,10 +115,10 @@ function DailyRoutinePanel() {
                 return (
                   <label
                     key={biz.id}
-                    className={`p-3 rounded-xl border cursor-pointer transition flex items-start gap-2.5 ${
+                    className={`p-3.5 rounded-xl border cursor-pointer transition flex items-start gap-3 ${
                       done
-                        ? 'bg-emerald-500/15 border-emerald-500/45'
-                        : 'bg-[#090d16] border-[#1f2d42] hover:border-slate-500'
+                        ? 'bg-emerald-500/15 border-emerald-500/50'
+                        : 'bg-[#070a0f] border-[#1d293d] hover:border-slate-500'
                     }`}
                   >
                     <input
@@ -185,14 +132,14 @@ function DailyRoutinePanel() {
                       className="mt-1 accent-emerald-500 w-4 h-4 shrink-0"
                     />
                     <div className="min-w-0">
-                      <div className="text-xs font-extrabold text-slate-100">
+                      <div className="text-sm font-extrabold text-white">
                         {biz.icon} {biz.name}
                       </div>
-                      <div className="font-mono text-xs text-emerald-400 font-bold mt-0.5">
+                      <div className="font-mono text-xs text-emerald-400 font-extrabold mt-0.5">
                         +${biz.dailyLimit.toLocaleString()} / hari
                       </div>
-                      <div className="text-[10px] text-slate-400">
-                        {biz.district} • Harga ${biz.price.toLocaleString()}
+                      <div className="text-xs text-slate-400">
+                        {biz.district} • ${biz.price.toLocaleString()}
                       </div>
                     </div>
                   </label>
@@ -202,14 +149,13 @@ function DailyRoutinePanel() {
           </div>
         </div>
 
-        {/* Right: Dealer Restock + Supplier Debt + Late Night */}
         <div className="lg:col-span-6 space-y-5">
-          {/* Late Night VIP Banner */}
+          {/* Late Night VIP */}
           <label
             className={`block p-4 rounded-2xl border cursor-pointer transition ${
               routine.lateNightDone
                 ? 'bg-purple-500/20 border-purple-400'
-                : 'bg-[#111827] border-purple-500/35 hover:border-purple-400'
+                : 'bandar-surface border-purple-500/35 hover:border-purple-400'
             }`}
           >
             <div className="flex items-start gap-3">
@@ -217,22 +163,22 @@ function DailyRoutinePanel() {
                 type="checkbox"
                 checked={routine.lateNightDone}
                 onChange={(e) => updateDailyRoutine({ lateNightDone: e.target.checked })}
-                className="mt-0.5 accent-purple-500 w-4 h-4 shrink-0"
+                className="mt-1 accent-purple-500 w-4 h-4 shrink-0"
               />
               <div>
-                <div className="text-sm font-extrabold text-purple-300 flex items-center gap-1.5">
+                <div className="text-base font-extrabold text-purple-200 flex items-center gap-1.5">
                   <Moon className="w-4 h-4" /> Transaksi VIP Late Night (+20% Curfew)
                 </div>
-                <p className="text-xs text-slate-300 mt-0.5">
-                  Jadwalkan semua pesanan VIP (Jessi, George, Tobias, dll) ke jam malam & antar santai pas jam beku 4:00 AM.
+                <p className="text-xs sm:text-sm text-slate-300 mt-1">
+                  Jadwalkan pesanan VIP (Jessi, George, Tobias, dll) ke slot malam & antar santai pas 4:00 AM freeze.
                 </p>
               </div>
             </div>
           </label>
 
-          {/* 6 Dealer Restock Tracker */}
-          <div className="bg-[#111827] border border-[#1f2d42] rounded-2xl p-4 sm:p-5 space-y-3">
-            <h4 className="text-sm font-extrabold text-slate-100">🧱 Ceklis Restock Brick & Ambil Kas Dealer</h4>
+          {/* 6 Dealer Restock */}
+          <div className="bandar-surface rounded-2xl p-4 sm:p-5 space-y-3">
+            <h4 className="text-base font-extrabold text-white">🧱 Restock Brick & Ambil Kas 6 Dealer</h4>
             <div className="space-y-2">
               {DEALERS_DATA.map((d) => {
                 const done = !!routine.dealerRestocked[d.id];
@@ -240,8 +186,8 @@ function DailyRoutinePanel() {
                 return (
                   <div
                     key={d.id}
-                    className={`p-2.5 rounded-xl border flex flex-col sm:flex-row sm:items-center gap-2 ${
-                      done ? 'bg-emerald-500/10 border-emerald-500/35' : 'bg-[#090d16] border-[#1f2d42]'
+                    className={`p-3 rounded-xl border flex flex-col sm:flex-row sm:items-center gap-2.5 ${
+                      done ? 'bg-emerald-500/10 border-emerald-500/40' : 'bg-[#070a0f] border-[#1d293d]'
                     }`}
                   >
                     <label className="flex items-center gap-2.5 cursor-pointer sm:w-44 shrink-0">
@@ -256,8 +202,8 @@ function DailyRoutinePanel() {
                         className="accent-emerald-500 w-4 h-4 shrink-0"
                       />
                       <div className="min-w-0">
-                        <div className="text-xs font-bold text-slate-100 truncate">{d.name}</div>
-                        <div className="text-[10px] text-slate-400">{d.district}</div>
+                        <div className="text-sm font-bold text-white truncate">{d.name}</div>
+                        <div className="text-xs text-slate-400">{d.district}</div>
                       </div>
                     </label>
                     <input
@@ -269,7 +215,7 @@ function DailyRoutinePanel() {
                         })
                       }
                       placeholder="Catatan stok (misal: 2 Brick Meth)..."
-                      className="flex-1 bg-[#111827] border border-[#1f2d42] rounded-lg px-2.5 py-1 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+                      className="flex-1 bg-[#131c2c] border border-[#26354d] rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-400"
                     />
                   </div>
                 );
@@ -277,18 +223,18 @@ function DailyRoutinePanel() {
             </div>
           </div>
 
-          {/* Supplier Dead Drop Debt */}
-          <div className="bg-[#111827] border border-[#1f2d42] rounded-2xl p-4 sm:p-5 space-y-2.5">
-            <h4 className="text-sm font-extrabold text-slate-100 flex items-center gap-2">
-              <Truck className="w-4 h-4 text-amber-400" /> Lunasi Utang Stash Supplier
+          {/* 4 Suppliers Debt */}
+          <div className="bandar-surface rounded-2xl p-4 sm:p-5 space-y-2.5">
+            <h4 className="text-base font-extrabold text-white flex items-center gap-2">
+              <Truck className="w-5 h-5 text-amber-400" /> Lunasi Utang Stash 4 Supplier
             </h4>
             {SUPPLIERS.map((sup) => {
               const paid = !!routine.suppliersPaid[sup.id];
               return (
                 <label
                   key={sup.id}
-                  className={`flex items-start gap-2.5 p-2.5 rounded-xl border cursor-pointer transition ${
-                    paid ? 'bg-emerald-500/10 border-emerald-500/35' : 'bg-[#090d16] border-[#1f2d42]'
+                  className={`flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition ${
+                    paid ? 'bg-emerald-500/10 border-emerald-500/40' : 'bg-[#070a0f] border-[#1d293d]'
                   }`}
                 >
                   <input
@@ -299,13 +245,13 @@ function DailyRoutinePanel() {
                         suppliersPaid: { ...routine.suppliersPaid, [sup.id]: !paid },
                       })
                     }
-                    className="mt-0.5 accent-emerald-500 w-4 h-4 shrink-0"
+                    className="mt-1 accent-emerald-500 w-4 h-4 shrink-0"
                   />
                   <div>
-                    <div className="text-xs font-bold text-slate-100">
-                      {sup.name} <span className="text-amber-300 font-normal">• {sup.item}</span>
+                    <div className="text-sm font-extrabold text-white">
+                      {sup.name} <span className="text-amber-300 font-semibold text-xs">• {sup.item}</span>
                     </div>
-                    <div className="text-[11px] text-slate-400">{sup.tip}</div>
+                    <div className="text-xs text-slate-400 mt-0.5">{sup.tip}</div>
                   </div>
                 </label>
               );
@@ -317,27 +263,66 @@ function DailyRoutinePanel() {
   );
 }
 
-/* ==================== 2. FACTORY & EMPLOYEE AUTOMATION PLANNER ==================== */
+/* ==================== 2. FACTORY + GROW + PACK HUB ==================== */
+export function FactoryAndCalculatorsHub() {
+  const [sub, setSub] = useState<'factory' | 'grow' | 'pack'>('factory');
+
+  return (
+    <div className="space-y-4 animate-fade">
+      <div className="flex flex-wrap gap-2">
+        <button
+          onClick={() => setSub('factory')}
+          className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border flex items-center gap-1.5 ${
+            sub === 'factory' ? 'accent-soft-box' : 'bg-[#0e1420] border-[#1d293d] text-slate-300'
+          }`}
+        >
+          <Factory className="w-4 h-4" /> Perencana Pabrik & Staf
+        </button>
+        <button
+          onClick={() => setSub('grow')}
+          className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border flex items-center gap-1.5 ${
+            sub === 'grow' ? 'accent-soft-box' : 'bg-[#0e1420] border-[#1d293d] text-slate-300'
+          }`}
+        >
+          <Sprout className="w-4 h-4" /> Simulator Tanam
+        </button>
+        <button
+          onClick={() => setSub('pack')}
+          className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border flex items-center gap-1.5 ${
+            sub === 'pack' ? 'accent-soft-box' : 'bg-[#0e1420] border-[#1d293d] text-slate-300'
+          }`}
+        >
+          <Package className="w-4 h-4" /> Kalkulator Kemasan
+        </button>
+      </div>
+
+      {sub === 'factory' && <FactoryPlannerPanel />}
+      {sub === 'grow' && <GrowSimulatorPanel />}
+      {sub === 'pack' && <PackagingAndStaffPanel />}
+    </div>
+  );
+}
+
 function FactoryPlannerPanel() {
   const profile = useActiveProfile();
   const updateFactoryPlan = useAppStore((s) => s.updateFactoryPlan);
   const plan = profile.factoryPlan;
 
-  const prop = FACTORY_PROPERTIES.find((p) => p.id === plan.propertyId) || FACTORY_PROPERTIES[1];
+  const prop = FACTORY_PROPERTIES.find((p) => p.id === plan.propertyId) || FACTORY_PROPERTIES[2];
 
-  // Capacity math (Schedule I exact staff limits):
-  // Botanist: 8 Pots / Drying Racks ($200/day)
-  // Chemist: 4 Machines (Chemistry Station + Lab Oven + Cauldron + Mixing Station) ($300/day)
-  // Handler: max(Packing + Brick Press, ceil(Routes / 5)) ($200/day)
-  // Cleaner: 3 Trash Cans ($100/day)
-  const botanists = Math.ceil((plan.pots + plan.dryingRacks) / 8);
+  // Updated Schedule I capacities:
+  // Botanist: 8 Pots / Racks / Mushroom Beds ($200/day)
+  // Chemist: 4 Machines ($300/day)
+  // Handler: Packing/Brick + 5 Routes ($200/day)
+  // Cleaner: Up to 6 Trash Cans (updated!) ($100/day)
+  const botanists = Math.ceil((plan.pots + plan.dryingRacks + (plan.mushroomBeds || 0)) / 8);
   const totalChemMachines = plan.chemStations + plan.labOvens + plan.cauldrons + plan.mixingStations;
   const chemists = Math.ceil(totalChemMachines / 4);
   const handlers = Math.max(
     plan.packStations + plan.brickPresses > 0 ? Math.ceil((plan.packStations + plan.brickPresses) / 2) : 0,
     Math.ceil(plan.handlerRoutes / 5)
   );
-  const cleaners = Math.ceil(plan.trashCans / 3);
+  const cleaners = Math.ceil(plan.trashCans / 6);
 
   const totalStaff = botanists + chemists + handlers + cleaners;
   const overLimit = totalStaff > prop.maxStaff;
@@ -347,8 +332,9 @@ function FactoryPlannerPanel() {
   const dailyNetProfit = dailyGrossProfit - dailyPayroll;
 
   const counters: { key: keyof typeof plan; label: string; sub: string; max: number }[] = [
-    { key: 'pots', label: 'Pot Tanaman (Air/Moisture)', sub: 'Botanist (8/staf)', max: 32 },
+    { key: 'pots', label: 'Pot Tanaman', sub: 'Botanist (8/staf)', max: 32 },
     { key: 'dryingRacks', label: 'Drying Rack', sub: 'Botanist (8/staf)', max: 16 },
+    { key: 'mushroomBeds', label: 'Mushroom Bed (Shrooms)', sub: 'Botanist + AC', max: 16 },
     { key: 'chemStations', label: 'Chemistry Station', sub: 'Chemist (4 mesin)', max: 12 },
     { key: 'labOvens', label: 'Lab Oven', sub: 'Chemist (4 mesin)', max: 12 },
     { key: 'cauldrons', label: 'Cauldron (Cocaine)', sub: 'Chemist (4 mesin)', max: 8 },
@@ -356,17 +342,17 @@ function FactoryPlannerPanel() {
     { key: 'packStations', label: 'Packaging Station', sub: 'Handler', max: 6 },
     { key: 'brickPresses', label: 'Brick Press', sub: 'Handler', max: 6 },
     { key: 'handlerRoutes', label: 'Rute Pindah Rak/Mesin', sub: 'Handler (5 rute/staf)', max: 25 },
-    { key: 'trashCans', label: 'Tong Sampah', sub: 'Cleaner (3/staf)', max: 9 },
+    { key: 'trashCans', label: 'Tong Sampah', sub: 'Cleaner (hingga 6/staf)', max: 12 },
   ];
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-      <div className="lg:col-span-7 bg-[#111827] border border-[#1f2d42] rounded-2xl p-4 sm:p-5 space-y-5">
+      <div className="lg:col-span-7 bandar-surface rounded-2xl p-4 sm:p-5 space-y-5">
         <div>
-          <div className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
-            1. Pilih Properti Pabrik
+          <div className="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2">
+            1. Pilih Properti Pabrik (6 Pilihan)
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
             {FACTORY_PROPERTIES.map((fp) => {
               const active = fp.id === plan.propertyId;
               return (
@@ -374,26 +360,24 @@ function FactoryPlannerPanel() {
                   key={fp.id}
                   onClick={() => updateFactoryPlan({ propertyId: fp.id })}
                   className={`p-3 rounded-xl border text-left transition ${
-                    active
-                      ? 'bg-emerald-500/15 border-emerald-500 text-slate-100'
-                      : 'bg-[#090d16] border-[#1f2d42] text-slate-300 hover:border-slate-500'
+                    active ? 'accent-soft-box' : 'bg-[#070a0f] border-[#1d293d] text-slate-300 hover:border-slate-500'
                   }`}
                 >
-                  <div className="text-xs font-extrabold">{fp.name}</div>
-                  <div className="text-[11px] font-mono text-emerald-400 mt-0.5">
-                    Max {fp.maxStaff} Staf
+                  <div className="text-sm font-extrabold text-white">{fp.name}</div>
+                  <div className="text-xs font-mono text-emerald-400 mt-0.5 font-bold">
+                    Max {fp.maxStaff} Staf • {fp.loadingBays} Bay
                   </div>
-                  <div className="text-[10px] text-slate-500">{fp.loadingBays} Loading Bay</div>
+                  <div className="text-xs text-amber-400 font-mono">{fp.price}</div>
                 </button>
               );
             })}
           </div>
-          <p className="text-xs text-slate-400 mt-2">{prop.desc}</p>
+          <p className="text-xs sm:text-sm text-slate-300 mt-2.5">{prop.desc}</p>
         </div>
 
         <div>
-          <div className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
-            2. Atur Jumlah Mesin & Stasiun
+          <div className="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2">
+            2. Jumlah Mesin & Stasiun
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             {counters.map((c) => {
@@ -401,25 +385,25 @@ function FactoryPlannerPanel() {
               return (
                 <div
                   key={c.key}
-                  className="bg-[#090d16] border border-[#1f2d42] rounded-xl p-3 flex items-center justify-between gap-2"
+                  className="bg-[#070a0f] border border-[#1d293d] rounded-xl p-3 flex items-center justify-between gap-2"
                 >
                   <div className="min-w-0">
-                    <div className="text-xs font-bold text-slate-100 truncate">{c.label}</div>
-                    <div className="text-[10px] text-slate-500">{c.sub}</div>
+                    <div className="text-sm font-bold text-white truncate">{c.label}</div>
+                    <div className="text-xs text-slate-400">{c.sub}</div>
                   </div>
-                  <div className="flex items-center gap-1.5 shrink-0">
+                  <div className="flex items-center gap-2 shrink-0">
                     <button
                       onClick={() => updateFactoryPlan({ [c.key]: Math.max(0, val - 1) })}
-                      className="w-7 h-7 rounded-lg bg-[#111827] hover:bg-[#1a2436] border border-[#1f2d42] text-slate-200 font-bold"
+                      className="w-8 h-8 rounded-lg bg-[#131c2c] border border-[#26354d] text-white font-extrabold"
                     >
                       -
                     </button>
-                    <span className="w-7 text-center font-mono text-sm font-extrabold text-emerald-400 tabular-nums">
+                    <span className="w-7 text-center font-mono text-base font-extrabold text-emerald-400 tabular-nums">
                       {val}
                     </span>
                     <button
                       onClick={() => updateFactoryPlan({ [c.key]: Math.min(c.max, val + 1) })}
-                      className="w-7 h-7 rounded-lg bg-[#111827] hover:bg-[#1a2436] border border-[#1f2d42] text-slate-200 font-bold"
+                      className="w-8 h-8 rounded-lg bg-[#131c2c] border border-[#26354d] text-white font-extrabold"
                     >
                       +
                     </button>
@@ -431,20 +415,18 @@ function FactoryPlannerPanel() {
         </div>
       </div>
 
-      {/* Right Analysis Panel */}
-      <div className="lg:col-span-5 bg-[#111827] border border-[#1f2d42] rounded-2xl p-4 sm:p-5 space-y-4 tabular-nums">
-        <div className="flex items-center justify-between pb-3 border-b border-[#1f2d42]">
+      {/* Analysis */}
+      <div className="lg:col-span-5 bandar-surface rounded-2xl p-4 sm:p-5 space-y-4 tabular-nums">
+        <div className="flex items-center justify-between pb-3 border-b border-[#1d293d]">
           <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400">
-              Analisis Otomatisasi
-            </span>
-            <h3 className="text-base font-extrabold text-slate-100">{prop.name}</h3>
+            <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">Analisis Pabrik</span>
+            <h3 className="text-lg font-extrabold text-white">{prop.name}</h3>
           </div>
           <div
-            className={`px-3 py-1 rounded-xl font-mono text-sm font-extrabold border ${
+            className={`px-3 py-1.5 rounded-xl font-mono text-sm font-extrabold border ${
               overLimit
                 ? 'bg-rose-500/20 border-rose-500/50 text-rose-300'
-                : 'bg-emerald-500/15 border-emerald-500/35 text-emerald-400'
+                : 'bg-emerald-500/15 border-emerald-500/35 text-emerald-300'
             }`}
           >
             {totalStaff} / {prop.maxStaff} Staf
@@ -452,54 +434,53 @@ function FactoryPlannerPanel() {
         </div>
 
         {overLimit && (
-          <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs text-rose-200 flex items-start gap-2">
-            <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+          <div className="p-3.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs sm:text-sm text-rose-200 flex items-start gap-2">
+            <AlertTriangle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
             <div>
-              Kelebihan <b>{totalStaff - prop.maxStaff} karyawan</b> untuk {prop.name}! Kurangi mesin/pot atau upgrade ke properti lebih besar.
+              Kelebihan <b>{totalStaff - prop.maxStaff} karyawan</b> untuk {prop.name}!
             </div>
           </div>
         )}
 
-        <div className="grid grid-cols-2 gap-2.5 text-xs">
-          <div className="bg-[#090d16] border border-[#1f2d42] rounded-xl p-3">
-            <div className="text-slate-400">🌱 Botanist</div>
-            <div className="text-xl font-mono font-extrabold text-emerald-400 mt-0.5">{botanists}</div>
-            <div className="text-[10px] text-slate-500">${botanists * 200}/hari</div>
+        <div className="grid grid-cols-2 gap-2.5 text-sm">
+          <div className="bg-[#070a0f] border border-[#1d293d] rounded-xl p-3">
+            <div className="text-xs text-slate-400">🌱 Botanist</div>
+            <div className="text-2xl font-mono font-extrabold text-emerald-400 mt-0.5">{botanists}</div>
+            <div className="text-xs text-slate-400">${botanists * 200}/hari</div>
           </div>
-          <div className="bg-[#090d16] border border-[#1f2d42] rounded-xl p-3">
-            <div className="text-slate-400">🧪 Chemist</div>
-            <div className="text-xl font-mono font-extrabold text-cyan-400 mt-0.5">{chemists}</div>
-            <div className="text-[10px] text-slate-500">${chemists * 300}/hari</div>
+          <div className="bg-[#070a0f] border border-[#1d293d] rounded-xl p-3">
+            <div className="text-xs text-slate-400">🧪 Chemist</div>
+            <div className="text-2xl font-mono font-extrabold text-cyan-400 mt-0.5">{chemists}</div>
+            <div className="text-xs text-slate-400">${chemists * 300}/hari</div>
           </div>
-          <div className="bg-[#090d16] border border-[#1f2d42] rounded-xl p-3">
-            <div className="text-slate-400">📦 Handler</div>
-            <div className="text-xl font-mono font-extrabold text-amber-400 mt-0.5">{handlers}</div>
-            <div className="text-[10px] text-slate-500">${handlers * 200}/hari</div>
+          <div className="bg-[#070a0f] border border-[#1d293d] rounded-xl p-3">
+            <div className="text-xs text-slate-400">📦 Handler</div>
+            <div className="text-2xl font-mono font-extrabold text-amber-400 mt-0.5">{handlers}</div>
+            <div className="text-xs text-slate-400">${handlers * 200}/hari</div>
           </div>
-          <div className="bg-[#090d16] border border-[#1f2d42] rounded-xl p-3">
-            <div className="text-slate-400">🧹 Cleaner</div>
-            <div className="text-xl font-mono font-extrabold text-purple-400 mt-0.5">{cleaners}</div>
-            <div className="text-[10px] text-slate-500">${cleaners * 100}/hari</div>
+          <div className="bg-[#070a0f] border border-[#1d293d] rounded-xl p-3">
+            <div className="text-xs text-slate-400">🧹 Cleaner</div>
+            <div className="text-2xl font-mono font-extrabold text-purple-400 mt-0.5">{cleaners}</div>
+            <div className="text-xs text-slate-400">${cleaners * 100}/hari</div>
           </div>
         </div>
 
-        <div className="bg-[#090d16] border border-[#1f2d42] rounded-xl p-3.5 space-y-2 text-xs">
+        <div className="bg-[#070a0f] border border-[#1d293d] rounded-xl p-3.5 space-y-2 text-sm">
           <div className="flex justify-between">
-            <span className="text-slate-400">Biaya Rekrut Awal (Manny)</span>
-            <span className="font-mono font-bold text-slate-200">${recruitCost.toLocaleString()}</span>
+            <span className="text-slate-400">Biaya Rekrut (Manny)</span>
+            <span className="font-mono font-bold text-white">${recruitCost.toLocaleString()}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-slate-400">Total Gaji Karyawan / Hari</span>
+            <span className="text-slate-400">Total Gaji / Hari</span>
             <span className="font-mono font-bold text-amber-400">-${dailyPayroll.toLocaleString()}</span>
           </div>
         </div>
 
-        {/* Daily ROI Estimator */}
-        <div className="bg-[#090d16] border border-[#1f2d42] rounded-xl p-3.5 space-y-3 text-xs">
-          <div className="font-bold text-slate-200">Estimasi Profit Pabrik / Hari</div>
-          <div className="grid grid-cols-2 gap-2">
+        <div className="bg-[#070a0f] border border-[#1d293d] rounded-xl p-3.5 space-y-3 text-sm">
+          <div className="font-extrabold text-white">Estimasi Profit Pabrik / Hari</div>
+          <div className="grid grid-cols-2 gap-2.5">
             <div>
-              <label className="text-[10px] text-slate-400 block mb-1">Output Unit / Hari</label>
+              <label className="text-xs text-slate-400 block mb-1">Output Unit / Hari</label>
               <input
                 type="number"
                 min={0}
@@ -507,11 +488,11 @@ function FactoryPlannerPanel() {
                 onChange={(e) =>
                   updateFactoryPlan({ estimatedDailyUnits: Math.max(0, parseInt(e.target.value, 10) || 0) })
                 }
-                className="w-full bg-[#111827] border border-[#1f2d42] rounded-lg px-2.5 py-1.5 font-mono font-bold text-slate-100"
+                className="w-full bg-[#131c2c] border border-[#26354d] rounded-xl px-3 py-2 font-mono font-bold text-white"
               />
             </div>
             <div>
-              <label className="text-[10px] text-slate-400 block mb-1">Profit / Unit ($)</label>
+              <label className="text-xs text-slate-400 block mb-1">Profit / Unit ($)</label>
               <input
                 type="number"
                 min={0}
@@ -519,17 +500,13 @@ function FactoryPlannerPanel() {
                 onChange={(e) =>
                   updateFactoryPlan({ estimatedProfitPerUnit: Math.max(0, parseInt(e.target.value, 10) || 0) })
                 }
-                className="w-full bg-[#111827] border border-[#1f2d42] rounded-lg px-2.5 py-1.5 font-mono font-bold text-slate-100"
+                className="w-full bg-[#131c2c] border border-[#26354d] rounded-xl px-3 py-2 font-mono font-bold text-white"
               />
             </div>
           </div>
-          <div className="p-2.5 rounded-xl bg-[#111827] border border-emerald-500/35 flex items-center justify-between">
-            <span className="font-extrabold text-slate-100">Net Profit Pabrik / Hari</span>
-            <span
-              className={`font-mono text-base font-extrabold ${
-                dailyNetProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'
-              }`}
-            >
+          <div className="p-3 rounded-xl bg-[#131c2c] border border-emerald-500/40 flex items-center justify-between">
+            <span className="font-extrabold text-white">Net Profit / Hari</span>
+            <span className={`font-mono text-lg font-extrabold ${dailyNetProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
               {fmtMoney(dailyNetProfit, true)}
             </span>
           </div>
@@ -539,14 +516,13 @@ function FactoryPlannerPanel() {
   );
 }
 
-/* ==================== 3. GROW SETUP SIMULATOR ==================== */
 function GrowSimulatorPanel() {
   const growSim = useAppStore((s) => s.growSim);
   const updateGrowSim = useAppStore((s) => s.updateGrowSim);
 
   const pots = { plastic: { c: 20, s: 0 }, moisture: { c: 50, s: 0 }, air: { c: 120, s: 15 } };
   const lights = { halogen: { c: 40, s: 0 }, led: { c: 80, s: 15 }, full: { c: 200, s: 30 } };
-  const soils = { normal: { c: 10, u: '1x Panen' }, long: { c: 30, u: '2x Panen' }, extralong: { c: 60, u: '3x Panen' } };
+  const soils = { normal: { c: 10, u: '1× Panen' }, long: { c: 30, u: '2× Panen' }, extralong: { c: 60, u: '3× Panen' } };
 
   const spd = 100 + pots[growSim.pot].s + lights[growSim.light].s + (growSim.speed ? 50 : 0);
   const cost =
@@ -582,200 +558,149 @@ function GrowSimulatorPanel() {
 
   return (
     <div className="space-y-5">
-      <div className="bg-[#111827] border border-[#1f2d42] rounded-2xl p-4 sm:p-6">
-        <div className="mb-4">
-          <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">
-            Simulator Interaktif
-          </span>
-          <h3 className="text-base sm:text-lg font-extrabold text-slate-100 mt-0.5">
-            🌱 Simulator Setup Tanam & Kualitas
-          </h3>
-        </div>
+      <div className="bandar-surface rounded-2xl p-4 sm:p-6">
+        <h3 className="text-lg font-extrabold text-white mb-4">🌱 Simulator Setup Tanam & Kualitas</h3>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <div className="lg:col-span-7 space-y-4">
-            <div>
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-2">
-                1. Pilih Pot
-              </label>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                {(
-                  [
-                    { id: 'plastic', name: 'Plastic Pot', price: '$20', sub: 'Standar', subCls: 'text-slate-400' },
-                    { id: 'moisture', name: 'Moisture Pot', price: '$50', sub: 'Air +40% awet', subCls: 'text-cyan-400' },
-                    { id: 'air', name: 'Air Pot', price: '$120', sub: '+15% Cepat', subCls: 'text-emerald-400' },
-                  ] as const
-                ).map((item) => (
-                  <button
-                    key={item.id}
-                    onClick={() => updateGrowSim({ pot: item.id })}
-                    className={`text-left p-3 rounded-xl border transition ${
-                      growSim.pot === item.id
-                        ? 'bg-emerald-500/15 border-emerald-500'
-                        : 'bg-[#090d16] border-[#1f2d42] hover:border-slate-500'
-                    }`}
-                  >
-                    <div className="flex justify-between font-bold text-slate-100 text-xs">
-                      <span>{item.name}</span>
-                      <span className="font-mono text-amber-400">{item.price}</span>
-                    </div>
-                    <div className={`text-[11px] mt-1 ${item.subCls}`}>{item.sub}</div>
-                  </button>
-                ))}
-              </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              {(
+                [
+                  { id: 'plastic', name: 'Plastic Pot', price: '$20', sub: 'Standar' },
+                  { id: 'moisture', name: 'Moisture Pot', price: '$50', sub: 'Air +40% awet' },
+                  { id: 'air', name: 'Air Pot', price: '$120', sub: '+15% Cepat' },
+                ] as const
+              ).map((item) => (
+                <button
+                  key={item.id}
+                  onClick={() => updateGrowSim({ pot: item.id })}
+                  className={`text-left p-3.5 rounded-xl border transition ${
+                    growSim.pot === item.id ? 'accent-soft-box' : 'bg-[#070a0f] border-[#1d293d]'
+                  }`}
+                >
+                  <div className="flex justify-between font-extrabold text-white text-sm">
+                    <span>{item.name}</span>
+                    <span className="font-mono text-amber-400">{item.price}</span>
+                  </div>
+                  <div className="text-xs text-slate-300 mt-1">{item.sub}</div>
+                </button>
+              ))}
             </div>
 
-            <div>
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-2">
-                2. Pilih Lampu (Grow Light)
-              </label>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                {(
-                  [
-                    { id: 'halogen', name: 'Halogen', price: '$40', sub: 'Standar (100%)', subCls: 'text-slate-400' },
-                    { id: 'led', name: 'LED Grow', price: '$80', sub: '+15% Cepat', subCls: 'text-cyan-400' },
-                    { id: 'full', name: 'Full-Spectrum', price: '$200', sub: '+30% Tercepat', subCls: 'text-emerald-400' },
-                  ] as const
-                ).map((item) => (
-                  <button
-                    key={item.id}
-                    onClick={() => updateGrowSim({ light: item.id })}
-                    className={`text-left p-3 rounded-xl border transition ${
-                      growSim.light === item.id
-                        ? 'bg-emerald-500/15 border-emerald-500'
-                        : 'bg-[#090d16] border-[#1f2d42] hover:border-slate-500'
-                    }`}
-                  >
-                    <div className="flex justify-between font-bold text-slate-100 text-xs">
-                      <span>{item.name}</span>
-                      <span className="font-mono text-amber-400">{item.price}</span>
-                    </div>
-                    <div className={`text-[11px] mt-1 ${item.subCls}`}>{item.sub}</div>
-                  </button>
-                ))}
-              </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              {(
+                [
+                  { id: 'halogen', name: 'Halogen', price: '$40', sub: 'Standar' },
+                  { id: 'led', name: 'LED Grow', price: '$80', sub: '+15% Cepat' },
+                  { id: 'full', name: 'Full-Spectrum', price: '$200', sub: '+30% Tercepat' },
+                ] as const
+              ).map((item) => (
+                <button
+                  key={item.id}
+                  onClick={() => updateGrowSim({ light: item.id })}
+                  className={`text-left p-3.5 rounded-xl border transition ${
+                    growSim.light === item.id ? 'accent-soft-box' : 'bg-[#070a0f] border-[#1d293d]'
+                  }`}
+                >
+                  <div className="flex justify-between font-extrabold text-white text-sm">
+                    <span>{item.name}</span>
+                    <span className="font-mono text-amber-400">{item.price}</span>
+                  </div>
+                  <div className="text-xs text-slate-300 mt-1">{item.sub}</div>
+                </button>
+              ))}
             </div>
 
-            <div>
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-2">
-                3. Pilih Tanah (Soil)
-              </label>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                {(
-                  [
-                    { id: 'normal', name: 'Soil', price: '$10', sub: '1x Panen', subCls: 'text-slate-400' },
-                    { id: 'long', name: 'Long-Life', price: '$30', sub: '2x Panen', subCls: 'text-cyan-400' },
-                    { id: 'extralong', name: 'Extra Long-Life', price: '$60', sub: '3x Panen', subCls: 'text-emerald-400' },
-                  ] as const
-                ).map((item) => (
-                  <button
-                    key={item.id}
-                    onClick={() => updateGrowSim({ soil: item.id })}
-                    className={`text-left p-3 rounded-xl border transition ${
-                      growSim.soil === item.id
-                        ? 'bg-emerald-500/15 border-emerald-500'
-                        : 'bg-[#090d16] border-[#1f2d42] hover:border-slate-500'
-                    }`}
-                  >
-                    <div className="flex justify-between font-bold text-slate-100 text-xs">
-                      <span>{item.name}</span>
-                      <span className="font-mono text-amber-400">{item.price}</span>
-                    </div>
-                    <div className={`text-[11px] mt-1 ${item.subCls}`}>{item.sub}</div>
-                  </button>
-                ))}
-              </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              {(
+                [
+                  { id: 'normal', name: 'Soil', price: '$10', sub: '1× Panen' },
+                  { id: 'long', name: 'Long-Life', price: '$30', sub: '2× Panen' },
+                  { id: 'extralong', name: 'Extra Long-Life', price: '$60', sub: '3× Panen' },
+                ] as const
+              ).map((item) => (
+                <button
+                  key={item.id}
+                  onClick={() => updateGrowSim({ soil: item.id })}
+                  className={`text-left p-3.5 rounded-xl border transition ${
+                    growSim.soil === item.id ? 'accent-soft-box' : 'bg-[#070a0f] border-[#1d293d]'
+                  }`}
+                >
+                  <div className="flex justify-between font-extrabold text-white text-sm">
+                    <span>{item.name}</span>
+                    <span className="font-mono text-amber-400">{item.price}</span>
+                  </div>
+                  <div className="text-xs text-slate-300 mt-1">{item.sub}</div>
+                </button>
+              ))}
             </div>
 
-            <div>
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-2">
-                4. Pupuk & Drying Rack
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <label className="flex items-start gap-2.5 p-3.5 rounded-xl bg-[#070a0f] border border-[#1d293d] cursor-pointer">
+                <input type="checkbox" checked={growSim.pgr} onChange={(e) => updateGrowSim({ pgr: e.target.checked })} className="mt-1 accent-emerald-500 w-4 h-4" />
+                <div>
+                  <div className="text-sm font-bold text-white">PGR <span className="font-mono text-amber-400">$30</span></div>
+                  <div className="text-xs text-slate-400">+Hasil 12–16 buds, -1 Kualitas</div>
+                </div>
               </label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <label className="flex items-start gap-2.5 p-3 rounded-xl bg-[#090d16] border border-[#1f2d42] hover:border-slate-500 cursor-pointer">
-                  <input type="checkbox" checked={growSim.pgr} onChange={(e) => updateGrowSim({ pgr: e.target.checked })} className="mt-0.5 accent-emerald-500 w-4 h-4" />
-                  <div>
-                    <div className="text-xs font-bold text-slate-100">PGR <span className="font-mono text-amber-400 ml-1">$30</span></div>
-                    <div className="text-[11px] text-slate-400">+Hasil Panen (12–16), <span className="text-rose-400">-1 Kualitas</span></div>
-                  </div>
-                </label>
-                <label className="flex items-start gap-2.5 p-3 rounded-xl bg-[#090d16] border border-[#1f2d42] hover:border-slate-500 cursor-pointer">
-                  <input type="checkbox" checked={growSim.speed} onChange={(e) => updateGrowSim({ speed: e.target.checked })} className="mt-0.5 accent-emerald-500 w-4 h-4" />
-                  <div>
-                    <div className="text-xs font-bold text-slate-100">Speed Grow <span className="font-mono text-amber-400 ml-1">$30</span></div>
-                    <div className="text-[11px] text-slate-400">+50% Cepat, <span className="text-rose-400">-1 Kualitas</span></div>
-                  </div>
-                </label>
-                <label className="flex items-start gap-2.5 p-3 rounded-xl bg-[#090d16] border border-[#1f2d42] hover:border-slate-500 cursor-pointer">
-                  <input type="checkbox" checked={growSim.fert} onChange={(e) => updateGrowSim({ fert: e.target.checked })} className="mt-0.5 accent-emerald-500 w-4 h-4" />
-                  <div>
-                    <div className="text-xs font-bold text-slate-100">Fertilizer <span className="font-mono text-amber-400 ml-1">$30</span></div>
-                    <div className="text-[11px] text-slate-400"><span className="text-emerald-400">+1 Kualitas</span> (netralkan PGR)</div>
-                  </div>
-                </label>
-                <label className="flex items-start gap-2.5 p-3 rounded-xl bg-[#090d16] border border-[#1f2d42] hover:border-slate-500 cursor-pointer">
-                  <input type="checkbox" checked={growSim.rack} onChange={(e) => updateGrowSim({ rack: e.target.checked })} className="mt-0.5 accent-emerald-500 w-4 h-4" />
-                  <div>
-                    <div className="text-xs font-bold text-slate-100">Drying Rack <span className="font-mono text-amber-400 ml-1">$250</span></div>
-                    <div className="text-[11px] text-slate-400">Kualitas naik ke <span className="text-amber-300 font-semibold">Heavenly ★</span></div>
-                  </div>
-                </label>
-              </div>
+              <label className="flex items-start gap-2.5 p-3.5 rounded-xl bg-[#070a0f] border border-[#1d293d] cursor-pointer">
+                <input type="checkbox" checked={growSim.speed} onChange={(e) => updateGrowSim({ speed: e.target.checked })} className="mt-1 accent-emerald-500 w-4 h-4" />
+                <div>
+                  <div className="text-sm font-bold text-white">Speed Grow <span className="font-mono text-amber-400">$30</span></div>
+                  <div className="text-xs text-slate-400">+50% Cepat, -1 Kualitas</div>
+                </div>
+              </label>
+              <label className="flex items-start gap-2.5 p-3.5 rounded-xl bg-[#070a0f] border border-[#1d293d] cursor-pointer">
+                <input type="checkbox" checked={growSim.fert} onChange={(e) => updateGrowSim({ fert: e.target.checked })} className="mt-1 accent-emerald-500 w-4 h-4" />
+                <div>
+                  <div className="text-sm font-bold text-white">Fertilizer <span className="font-mono text-amber-400">$30</span></div>
+                  <div className="text-xs text-emerald-400">+1 Kualitas (netralkan PGR)</div>
+                </div>
+              </label>
+              <label className="flex items-start gap-2.5 p-3.5 rounded-xl bg-[#070a0f] border border-[#1d293d] cursor-pointer">
+                <input type="checkbox" checked={growSim.rack} onChange={(e) => updateGrowSim({ rack: e.target.checked })} className="mt-1 accent-emerald-500 w-4 h-4" />
+                <div>
+                  <div className="text-sm font-bold text-white">Drying Rack <span className="font-mono text-amber-400">$250</span></div>
+                  <div className="text-xs text-amber-300">Naik ke Heavenly ★</div>
+                </div>
+              </label>
             </div>
           </div>
 
-          <div className="lg:col-span-5 bg-[#090d16] border border-[#1f2d42] rounded-2xl p-4 sm:p-5 space-y-4 tabular-nums">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">Hasil Analisis Setup</h4>
+          <div className="lg:col-span-5 bg-[#070a0f] border border-[#1d293d] rounded-2xl p-4 sm:p-5 space-y-4 tabular-nums">
             <div className="grid grid-cols-2 gap-3">
-              <div className="bg-[#111827] border border-[#1f2d42] rounded-xl p-3">
-                <div className="text-[11px] text-slate-400">Kecepatan Tumbuh</div>
+              <div className="bg-[#131c2c] border border-[#26354d] rounded-xl p-3.5">
+                <div className="text-xs text-slate-400">Kecepatan</div>
                 <div className="text-2xl font-mono font-extrabold text-emerald-400 mt-1">{spd}%</div>
               </div>
-              <div className="bg-[#111827] border border-[#1f2d42] rounded-xl p-3">
-                <div className="text-[11px] text-slate-400">Biaya Setup / Pot</div>
+              <div className="bg-[#131c2c] border border-[#26354d] rounded-xl p-3.5">
+                <div className="text-xs text-slate-400">Biaya / Pot</div>
                 <div className="text-2xl font-mono font-extrabold text-amber-400 mt-1">${cost}</div>
               </div>
             </div>
-            <div className="bg-[#111827] border border-[#1f2d42] rounded-xl p-3.5 space-y-2 text-xs">
+            <div className="bg-[#131c2c] border border-[#26354d] rounded-xl p-4 space-y-2.5 text-sm">
               <div className="flex justify-between">
                 <span className="text-slate-400">Hasil Panen</span>
-                <span className="font-bold text-slate-100">{growSim.pgr ? 'Melimpah (12–16 buds)' : 'Standar (8 buds)'}</span>
+                <span className="font-bold text-white">{growSim.pgr ? '12–16 buds' : '8 buds'}</span>
               </div>
-              <div className="flex justify-between pt-2 border-t border-[#1f2d42]">
+              <div className="flex justify-between pt-2 border-t border-[#1d293d]">
                 <span className="text-slate-400">Kualitas Akhir</span>
-                <span className={`font-bold px-2.5 py-0.5 rounded-full ${tiers[q].c}`}>{tiers[q].n}</span>
+                <span className={`font-bold px-2.5 py-0.5 rounded-full text-xs ${tiers[q].c}`}>{tiers[q].n}</span>
               </div>
-              <div className="flex justify-between pt-2 border-t border-[#1f2d42]">
-                <span className="text-slate-400">Ketahanan Tanah</span>
-                <span className="font-semibold text-slate-200">{soils[growSim.soil].u}</span>
+              <div className="flex justify-between pt-2 border-t border-[#1d293d]">
+                <span className="text-slate-400">Tanah</span>
+                <span className="font-bold text-slate-200">{soils[growSim.soil].u}</span>
               </div>
             </div>
-            <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-xs text-slate-200 leading-relaxed">
-              <div className="font-bold text-emerald-400 mb-1">💡 Rekomendasi:</div>
-              <p>{advice}</p>
+            <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-sm text-slate-200">
+              <b className="text-emerald-400">💡 Saran:</b> {advice}
             </div>
           </div>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="bg-[#111827] border border-amber-500/30 rounded-2xl p-4">
-          <h4 className="text-sm font-extrabold text-amber-300 mb-1">❄️ Catatan Khusus Coca Plant</h4>
-          <p className="text-xs text-slate-300">
-            Tanaman Coca tumbuh jauh lebih lambat dari Weed. Wajib gunakan <b>Air Pot + Full-Spectrum Grow Light + Extra Long-Life Soil</b> dan Botanist agar panen daun tetap lancar memasok Cauldron.
-          </p>
-        </div>
-        <div className="bg-[#111827] border border-purple-500/30 rounded-2xl p-4">
-          <h4 className="text-sm font-extrabold text-purple-300 mb-1">🍄 Catatan Khusus Shrooms</h4>
-          <p className="text-xs text-slate-300">
-            Shrooms ditanam di <b>Mushroom Bed + Substrate</b> dalam ruangan sejuk (ber-AC) dan perlu disemprot rutin. Efek bawaannya <i>Euphoric (+18%)</i> bisa langsung diubah ke <i>Zombifying (+58%)</i> dengan 1 Battery.
-          </p>
         </div>
       </div>
     </div>
   );
 }
 
-/* ==================== 4. PACKAGING CALCULATOR & STAFF REFERENCE ==================== */
 function PackagingAndStaffPanel() {
   const [units, setUnits] = useState(200);
   const bagC = units;
@@ -786,23 +711,18 @@ function PackagingAndStaffPanel() {
   const brkN = Math.ceil(units / 20);
   const brkS = Math.ceil(brkN / 20);
 
-  const staffAndProps = WIKI_BIZ_STAFF.filter(
-    (x) => !['laundromat', 'post-office', 'car-wash', 'taco-ticklers'].includes(x.slug)
+  const staffOnly = WIKI_BIZ_STAFF.filter((x) =>
+    ['botanist', 'chemist', 'handler', 'cleaner'].includes(x.slug)
   );
 
   return (
     <div className="space-y-5">
-      <div className="bg-[#111827] border border-[#1f2d42] rounded-2xl p-4 sm:p-6 tabular-nums">
+      <div className="bandar-surface rounded-2xl p-4 sm:p-6 tabular-nums">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-          <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-cyan-400">Kalkulator Interaktif</span>
-            <h3 className="text-base sm:text-lg font-extrabold text-slate-100 mt-0.5">
-              📊 Kalkulator Hemat Kemasan (Plastik vs Toples vs Brick)
-            </h3>
-          </div>
-          <div className="bg-[#090d16] border border-[#1f2d42] px-4 py-2 rounded-xl flex items-center gap-3 shrink-0">
-            <span className="text-xs text-slate-400 font-semibold">Produksi:</span>
-            <span className="text-lg font-mono font-extrabold text-emerald-400">{units} unit</span>
+          <h3 className="text-lg font-extrabold text-white">📊 Kalkulator Hemat Kemasan</h3>
+          <div className="bg-[#070a0f] border border-[#26354d] px-4 py-2 rounded-xl flex items-center gap-3">
+            <span className="text-xs text-slate-400 font-bold">Produksi:</span>
+            <span className="text-xl font-mono font-extrabold text-emerald-400">{units} unit</span>
           </div>
         </div>
         <input
@@ -814,42 +734,35 @@ function PackagingAndStaffPanel() {
           onChange={(e) => setUnits(parseInt(e.target.value, 10))}
           className="w-full mb-5"
         />
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="bg-[#090d16] border border-[#1f2d42] rounded-xl p-4 space-y-1.5 text-xs">
-            <div className="font-bold text-slate-100 text-sm mb-2">🛍️ Baggie (Plastik)</div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+          <div className="bg-[#070a0f] border border-[#1d293d] rounded-xl p-4 space-y-2">
+            <div className="font-extrabold text-white text-base">🛍️ Baggie (Plastik)</div>
             <div className="flex justify-between"><span className="text-slate-400">Biaya:</span><span className="font-mono font-bold text-amber-400">${bagC}</span></div>
-            <div className="flex justify-between"><span className="text-slate-400">Paket:</span><span className="font-mono text-slate-200">{units} bungkus</span></div>
             <div className="flex justify-between"><span className="text-slate-400">Slot Tas:</span><span className="font-mono text-rose-400 font-bold">{bagS} slot</span></div>
           </div>
-          <div className="bg-[#090d16] border border-cyan-500/35 rounded-xl p-4 space-y-1.5 text-xs">
-            <div className="font-bold text-cyan-300 text-sm mb-2">🫙 Jar (Toples 5×)</div>
+          <div className="bg-[#070a0f] border border-cyan-500/40 rounded-xl p-4 space-y-2">
+            <div className="font-extrabold text-cyan-300 text-base">🫙 Jar (Toples 5×)</div>
             <div className="flex justify-between"><span className="text-slate-400">Biaya:</span><span className="font-mono font-bold text-cyan-300">${jarC} (Hemat ${bagC - jarC})</span></div>
-            <div className="flex justify-between"><span className="text-slate-400">Paket:</span><span className="font-mono text-slate-200">{jarN} toples</span></div>
             <div className="flex justify-between"><span className="text-slate-400">Slot Tas:</span><span className="font-mono text-cyan-300 font-bold">{jarS} slot</span></div>
           </div>
-          <div className="bg-[#090d16] border border-emerald-500/40 rounded-xl p-4 space-y-1.5 text-xs">
-            <div className="font-bold text-emerald-400 text-sm mb-2">🧱 Brick (20× • Dealer)</div>
+          <div className="bg-[#070a0f] border border-emerald-500/45 rounded-xl p-4 space-y-2">
+            <div className="font-extrabold text-emerald-400 text-base">🧱 Brick (20× • Dealer)</div>
             <div className="flex justify-between"><span className="text-slate-400">Biaya:</span><span className="font-mono font-bold text-emerald-400">$0 (Hemat ${bagC}!)</span></div>
-            <div className="flex justify-between"><span className="text-slate-400">Paket:</span><span className="font-mono text-slate-200">{brkN} bata</span></div>
             <div className="flex justify-between"><span className="text-slate-400">Slot Tas:</span><span className="font-mono text-emerald-400 font-bold">{brkS} slot</span></div>
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {staffAndProps.map((item) => (
-          <div key={item.slug} className="bg-[#111827] border border-[#1f2d42] rounded-2xl p-4 flex items-start gap-3">
-            <AssetImage
-              slug={item.slug}
-              fallbackEmoji={item.icon}
-              boxClass="w-10 h-10 rounded-xl bg-[#090d16] border border-[#1f2d42] text-xl"
-            />
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {staffOnly.map((item) => (
+          <div key={item.slug} className="bandar-surface rounded-2xl p-4 flex items-start gap-3">
+            <AssetImage slug={item.slug} fallbackEmoji={item.icon} boxClass="w-11 h-11 rounded-xl bg-[#070a0f] border border-[#26354d] text-2xl" />
             <div className="min-w-0 flex-1">
               <div className="flex items-center justify-between gap-2">
-                <h4 className="text-sm font-extrabold text-slate-100">{item.name}</h4>
+                <h4 className="text-base font-extrabold text-white">{item.name}</h4>
                 <span className="font-mono text-xs font-bold text-amber-400">{item.price}</span>
               </div>
-              <p className="text-xs text-slate-400 mt-1">{item.desc}</p>
+              <p className="text-xs sm:text-sm text-slate-300 mt-1">{item.desc}</p>
             </div>
           </div>
         ))}

@@ -5,10 +5,11 @@ import {
   Map as MapIcon,
   MapPinPlus,
   RotateCcw,
+  Skull,
   Trash2,
+  X,
   ZoomIn,
   ZoomOut,
-  X,
 } from 'lucide-react';
 import { MAP_LOCATIONS } from '../../data/map';
 import { useAssetUrl } from '../../hooks/useAssetUrl';
@@ -42,7 +43,7 @@ export function MapView() {
   const setMapDisplayMode = useAppStore((s) => s.setMapDisplayMode);
   const selectedMapLocId = useAppStore((s) => s.selectedMapLocId);
   const setSelectedMapLocId = useAppStore((s) => s.setSelectedMapLocId);
-  const setActiveTab = useAppStore((s) => s.setActiveTab);
+  const setTerritorySubTab = useAppStore((s) => s.setTerritorySubTab);
   const addCustomMapPin = useAppStore((s) => s.addCustomMapPin);
   const deleteCustomMapPin = useAppStore((s) => s.deleteCustomMapPin);
   const setAssetModalOpen = useAppStore((s) => s.setAssetModalOpen);
@@ -50,8 +51,8 @@ export function MapView() {
 
   const { url: mapImgUrl } = useAssetUrl('hyland-map');
   const [imgFailed, setImgFailed] = useState(false);
+  const [showCartelOverlay, setShowCartelOverlay] = useState(true);
 
-  // Add Custom Pin Mode
   const [addingPin, setAddingPin] = useState(false);
   const [draftCoord, setDraftCoord] = useState<{ x: number; y: number } | null>(null);
   const [pinName, setPinName] = useState('');
@@ -98,42 +99,57 @@ export function MapView() {
     setAddingPin(false);
   };
 
+  const getCartelBadge = (distId: string) => {
+    const val = profile.cartelInfluence[distId] ?? 1000;
+    return { val, unlocked: val < 300 };
+  };
+
   return (
-    <section className="space-y-5 animate-fade">
-      {/* Map Controls Header */}
-      <div className="bg-[#111827] border border-[#1f2d42] rounded-2xl p-4 sm:p-5 space-y-3">
+    <div className="space-y-4 animate-fade">
+      {/* Controls Header */}
+      <div className="bandar-surface rounded-2xl p-4 sm:p-5 space-y-3.5">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-extrabold text-slate-100 flex items-center gap-2">
+            <h2 className="text-lg font-extrabold text-white flex items-center gap-2">
               <MapIcon className="w-5 h-5 text-emerald-400" /> Peta Interaktif Hyland Point
             </h2>
             <p className="text-xs sm:text-sm text-slate-400">
-              Pinch-to-zoom & geser peta. 24 pin penting + {profile.customMapPins.length} pin kustom pribadimu.
+              {MAP_LOCATIONS.length} lokasi penting + {profile.customMapPins.length} pin kustom. Pinch-to-zoom di HP atau pilih lokasi cepat.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            <button
+              onClick={() => setShowCartelOverlay((v) => !v)}
+              className={`px-3 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 ${
+                showCartelOverlay
+                  ? 'bg-rose-500/15 border-rose-500/40 text-rose-300'
+                  : 'bg-[#070a0f] border-[#1d293d] text-slate-400'
+              }`}
+            >
+              <Skull className="w-3.5 h-3.5" /> Overlay Cartel
+            </button>
             <button
               onClick={() => {
                 setAddingPin((v) => !v);
                 setDraftCoord(null);
               }}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 ${
+              className={`px-3 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 ${
                 addingPin
                   ? 'bg-rose-500 text-white border-rose-500'
                   : 'bg-rose-500/15 hover:bg-rose-500/25 border-rose-500/35 text-rose-300'
               }`}
             >
               {addingPin ? <X className="w-3.5 h-3.5" /> : <MapPinPlus className="w-3.5 h-3.5" />}
-              {addingPin ? 'Batal Tambah Pin' : 'Tambah Pin Kustom'}
+              {addingPin ? 'Batal Pin' : 'Tambah Pin'}
             </button>
-            <div className="flex items-center bg-[#090d16] border border-[#1f2d42] p-1 rounded-xl">
+            <div className="flex items-center bg-[#070a0f] border border-[#1d293d] p-1 rounded-xl">
               <button
                 onClick={() => setMapDisplayMode('svg')}
                 className={`px-2.5 py-1 rounded-lg text-xs font-bold transition ${
-                  mapDisplayMode === 'svg' ? 'bg-emerald-500 text-[#090d16]' : 'text-slate-400 hover:text-slate-100'
+                  mapDisplayMode === 'svg' ? 'accent-pill-active' : 'text-slate-400 hover:text-white'
                 }`}
               >
-                📐 Vektor SVG
+                Vektor
               </button>
               <button
                 onClick={() => {
@@ -141,52 +157,65 @@ export function MapView() {
                   setMapDisplayMode('img');
                 }}
                 className={`px-2.5 py-1 rounded-lg text-xs font-bold transition ${
-                  mapDisplayMode === 'img' ? 'bg-emerald-500 text-[#090d16]' : 'text-slate-400 hover:text-slate-100'
+                  mapDisplayMode === 'img' ? 'accent-pill-active' : 'text-slate-400 hover:text-white'
                 }`}
               >
-                🖼️ Screenshot
+                Screenshot
               </button>
             </div>
           </div>
         </div>
 
         {addingPin && (
-          <div className="px-3 py-2 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs text-rose-200 font-semibold">
-            📍 Mode Tambah Pin aktif: <b>Klik / Tap langsung di titik mana saja pada peta</b> untuk menaruh pin pribadimu (misal lokasi Dead Drop / Patroli Polisi).
+          <div className="px-3.5 py-2.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs sm:text-sm text-rose-200 font-semibold">
+            📍 Tap langsung di titik mana saja pada peta untuk menaruh pin pribadimu (Dead Drop / Spot Polisi / Rute).
           </div>
         )}
 
-        <div className="flex flex-wrap items-center gap-1.5">
-          {MAP_CATEGORIES.map((c) => (
-            <button
-              key={c}
-              onClick={() => setMapFilter(c)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition border ${
-                mapFilter === c
-                  ? 'bg-emerald-500 text-[#090d16] border-emerald-500 font-bold'
-                  : 'bg-[#090d16] text-slate-300 border-[#1f2d42] hover:border-slate-500'
-              }`}
-            >
-              {c === 'Pin Kustom' ? `${c} (${profile.customMapPins.length})` : c}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {MAP_CATEGORIES.map((c) => (
+              <button
+                key={c}
+                onClick={() => setMapFilter(c)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition border ${
+                  mapFilter === c
+                    ? 'accent-pill-active'
+                    : 'bg-[#070a0f] text-slate-300 border-[#1d293d] hover:border-slate-500'
+                }`}
+              >
+                {c === 'Pin Kustom' ? `${c} (${profile.customMapPins.length})` : c}
+              </button>
+            ))}
+          </div>
+
+          {/* Quick-Jump Dropdown */}
+          <select
+            value={selectedLoc.id}
+            onChange={(e) => setSelectedMapLocId(e.target.value)}
+            className="bg-[#070a0f] border border-[#26354d] rounded-xl px-3 py-2 text-xs font-bold text-slate-200 focus:outline-none focus:border-emerald-400"
+          >
+            {visible.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.icon} {m.name} ({m.district})
+              </option>
+            ))}
+          </select>
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Zoomable Map Canvas */}
-        <div className="lg:col-span-8 bg-[#111827] border border-[#1f2d42] rounded-2xl p-3 sm:p-4 overflow-hidden">
-          <div className="relative w-full aspect-[16/10] bg-[#070b13] rounded-xl border border-[#1f2d42] overflow-hidden">
+        <div className="lg:col-span-8 bandar-surface rounded-2xl p-3 sm:p-4 overflow-hidden">
+          <div className="relative w-full aspect-[16/10] bg-[#06090f] rounded-xl border border-[#1d293d] overflow-hidden">
             {mapDisplayMode === 'img' && !showCustomImg && (
-              <div className="absolute top-2.5 left-2.5 z-20 px-2.5 py-1.5 rounded-lg bg-[#090d16]/90 border border-amber-500/40 text-[11px] text-amber-300 flex items-center gap-2">
-                <span>
-                  Gambar <code className="font-mono">hyland-map</code> belum diupload.
-                </span>
+              <div className="absolute top-2.5 left-2.5 z-20 px-3 py-1.5 rounded-lg bg-[#070a0f]/95 border border-amber-500/40 text-xs text-amber-300 flex items-center gap-2">
+                <span>Gambar <code className="font-mono">hyland-map</code> belum diupload.</span>
                 <button
                   onClick={() => setAssetModalOpen(true)}
                   className="underline font-bold text-cyan-300"
                 >
-                  Upload Sekarang
+                  Upload
                 </button>
               </div>
             )}
@@ -201,27 +230,14 @@ export function MapView() {
             >
               {({ zoomIn, zoomOut, resetTransform }) => (
                 <>
-                  {/* Floating Zoom Controls */}
-                  <div className="absolute bottom-2.5 right-2.5 z-20 flex items-center gap-1 bg-[#111827]/90 backdrop-blur-md border border-[#1f2d42] p-1 rounded-xl shadow-lg">
-                    <button
-                      onClick={() => zoomIn()}
-                      className="p-1.5 rounded-lg hover:bg-[#1a2436] text-slate-200"
-                      title="Perbesar"
-                    >
+                  <div className="absolute bottom-2.5 right-2.5 z-20 flex items-center gap-1 bg-[#0e1420]/95 backdrop-blur-md border border-[#26354d] p-1 rounded-xl shadow-lg">
+                    <button onClick={() => zoomIn()} className="p-2 rounded-lg hover:bg-[#1a263b] text-slate-100" title="Perbesar">
                       <ZoomIn className="w-4 h-4" />
                     </button>
-                    <button
-                      onClick={() => zoomOut()}
-                      className="p-1.5 rounded-lg hover:bg-[#1a2436] text-slate-200"
-                      title="Perkecil"
-                    >
+                    <button onClick={() => zoomOut()} className="p-2 rounded-lg hover:bg-[#1a263b] text-slate-100" title="Perkecil">
                       <ZoomOut className="w-4 h-4" />
                     </button>
-                    <button
-                      onClick={() => resetTransform()}
-                      className="p-1.5 rounded-lg hover:bg-[#1a2436] text-slate-200"
-                      title="Reset Posisi"
-                    >
+                    <button onClick={() => resetTransform()} className="p-2 rounded-lg hover:bg-[#1a263b] text-slate-100" title="Reset">
                       <RotateCcw className="w-4 h-4" />
                     </button>
                   </div>
@@ -249,39 +265,83 @@ export function MapView() {
                       >
                         <g style={{ opacity: showCustomImg ? 0 : 1 }}>
                           <defs>
-                            <pattern id="gridPattern" width="40" height="40" patternUnits="userSpaceOnUse">
-                              <path
-                                d="M 40 0 L 0 0 0 40"
-                                fill="none"
-                                stroke="#1e293b"
-                                strokeWidth="0.6"
-                                strokeOpacity="0.45"
-                              />
+                            <pattern id="gridPatternV3" width="32" height="32" patternUnits="userSpaceOnUse">
+                              <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#1e293b" strokeWidth="0.6" strokeOpacity="0.45" />
                             </pattern>
                           </defs>
-                          <rect width="800" height="500" fill="url(#gridPattern)" />
-                          <polygon points="20,25 255,25 265,245 20,255" fill="#06b6d4" fillOpacity="0.11" stroke="#06b6d4" strokeOpacity="0.45" strokeWidth="1.5" strokeDasharray="5 3" />
-                          <text x="40" y="52" fill="#22d3ee" fontSize="13" fontWeight="800" opacity="0.85" letterSpacing="1.5">WESTVILLE</text>
-                          <polygon points="265,25 535,25 525,220 275,235" fill="#10b981" fillOpacity="0.12" stroke="#10b981" strokeOpacity="0.45" strokeWidth="1.5" strokeDasharray="5 3" />
-                          <text x="345" y="52" fill="#34d399" fontSize="13" fontWeight="800" opacity="0.85" letterSpacing="1.5">NORTHTOWN</text>
-                          <polygon points="545,25 780,25 780,225 535,220" fill="#f43f5e" fillOpacity="0.10" stroke="#f43f5e" strokeOpacity="0.45" strokeWidth="1.5" strokeDasharray="5 3" />
-                          <text x="645" y="52" fill="#fb7185" fontSize="13" fontWeight="800" opacity="0.85" letterSpacing="1.5">SUBURBIA</text>
-                          <polygon points="20,270 265,260 275,475 20,475" fill="#a855f7" fillOpacity="0.11" stroke="#a855f7" strokeOpacity="0.45" strokeWidth="1.5" strokeDasharray="5 3" />
-                          <text x="40" y="458" fill="#c084fc" fontSize="13" fontWeight="800" opacity="0.85" letterSpacing="1.5">DOCKS</text>
-                          <polygon points="285,250 525,235 535,475 285,475" fill="#f59e0b" fillOpacity="0.10" stroke="#f59e0b" strokeOpacity="0.45" strokeWidth="1.5" strokeDasharray="5 3" />
-                          <text x="360" y="458" fill="#fbbf24" fontSize="13" fontWeight="800" opacity="0.85" letterSpacing="1.5">DOWNTOWN</text>
-                          <polygon points="545,235 780,240 780,475 545,475" fill="#eab308" fillOpacity="0.11" stroke="#eab308" strokeOpacity="0.45" strokeWidth="1.5" strokeDasharray="5 3" />
-                          <text x="675" y="458" fill="#fde047" fontSize="13" fontWeight="800" opacity="0.85" letterSpacing="1.5">UPTOWN</text>
-                          <path d="M 15,262 Q 160,250 275,245 T 535,228 T 785,232" fill="none" stroke="#0284c7" strokeWidth="14" strokeOpacity="0.35" strokeLinecap="round" />
-                          <path d="M 15,262 Q 160,250 275,245 T 535,228 T 785,232" fill="none" stroke="#38bdf8" strokeWidth="2" strokeOpacity="0.4" strokeDasharray="8 6" />
-                          <path d="M 140,25 L 140,475 M 405,25 L 405,475 M 655,25 L 655,475" fill="none" stroke="#475569" strokeWidth="3.5" strokeOpacity="0.5" />
-                          <path d="M 20,135 L 780,135 M 20,360 L 780,360" fill="none" stroke="#475569" strokeWidth="3.5" strokeOpacity="0.5" />
-                          <rect x="131" y="244" width="18" height="22" rx="3" fill="#334155" stroke="#94a3b8" strokeWidth="1" />
-                          <rect x="396" y="229" width="18" height="22" rx="3" fill="#334155" stroke="#94a3b8" strokeWidth="1" />
-                          <rect x="646" y="220" width="18" height="22" rx="3" fill="#334155" stroke="#94a3b8" strokeWidth="1" />
+                          <rect width="800" height="500" fill="url(#gridPatternV3)" />
+
+                          {/* 6 Districts */}
+                          <polygon points="18,22 256,22 266,245 18,255" fill="#06b6d4" fillOpacity="0.11" stroke="#06b6d4" strokeOpacity="0.45" strokeWidth="1.5" strokeDasharray="5 3" />
+                          <text x="34" y="48" fill="#22d3ee" fontSize="13" fontWeight="800" letterSpacing="1.5">WESTVILLE</text>
+
+                          <polygon points="266,22 536,22 526,220 276,235" fill="#10b981" fillOpacity="0.12" stroke="#10b981" strokeOpacity="0.45" strokeWidth="1.5" strokeDasharray="5 3" />
+                          <text x="342" y="48" fill="#34d399" fontSize="13" fontWeight="800" letterSpacing="1.5">NORTHTOWN</text>
+
+                          <polygon points="546,22 782,22 782,225 536,220" fill="#f43f5e" fillOpacity="0.10" stroke="#f43f5e" strokeOpacity="0.45" strokeWidth="1.5" strokeDasharray="5 3" />
+                          <text x="646" y="48" fill="#fb7185" fontSize="13" fontWeight="800" letterSpacing="1.5">SUBURBIA</text>
+
+                          <polygon points="18,270 266,260 276,478 18,478" fill="#a855f7" fillOpacity="0.11" stroke="#a855f7" strokeOpacity="0.45" strokeWidth="1.5" strokeDasharray="5 3" />
+                          <text x="34" y="464" fill="#c084fc" fontSize="13" fontWeight="800" letterSpacing="1.5">DOCKS</text>
+
+                          <polygon points="284,250 526,235 536,478 284,478" fill="#f59e0b" fillOpacity="0.10" stroke="#f59e0b" strokeOpacity="0.45" strokeWidth="1.5" strokeDasharray="5 3" />
+                          <text x="358" y="464" fill="#fbbf24" fontSize="13" fontWeight="800" letterSpacing="1.5">DOWNTOWN</text>
+
+                          <polygon points="546,235 782,240 782,478 546,478" fill="#eab308" fillOpacity="0.11" stroke="#eab308" strokeOpacity="0.45" strokeWidth="1.5" strokeDasharray="5 3" />
+                          <text x="676" y="464" fill="#fde047" fontSize="13" fontWeight="800" letterSpacing="1.5">UPTOWN</text>
+
+                          {/* Main Canal / River */}
+                          <path d="M 12,262 Q 160,250 275,245 T 535,228 T 788,232" fill="none" stroke="#0284c7" strokeWidth="16" strokeOpacity="0.35" strokeLinecap="round" />
+                          <path d="M 12,262 Q 160,250 275,245 T 535,228 T 788,232" fill="none" stroke="#38bdf8" strokeWidth="2" strokeOpacity="0.45" strokeDasharray="8 6" />
+                          <text x="200" y="254" fill="#7dd3fc" fontSize="9" fontWeight="700" opacity="0.7" letterSpacing="2">HYLAND CANAL</text>
+
+                          {/* Main Roads & Bridges */}
+                          <path d="M 140,22 L 140,478 M 405,22 L 405,478 M 655,22 L 655,478" fill="none" stroke="#475569" strokeWidth="4" strokeOpacity="0.5" />
+                          <path d="M 18,135 L 782,135 M 18,360 L 782,360" fill="none" stroke="#475569" strokeWidth="4" strokeOpacity="0.5" />
+                          <rect x="130" y="244" width="20" height="24" rx="4" fill="#334155" stroke="#94a3b8" strokeWidth="1.2" />
+                          <rect x="395" y="229" width="20" height="24" rx="4" fill="#334155" stroke="#94a3b8" strokeWidth="1.2" />
+                          <rect x="645" y="218" width="20" height="24" rx="4" fill="#334155" stroke="#94a3b8" strokeWidth="1.2" />
+
+                          {/* Cartel Influence Badges per District */}
+                          {showCartelOverlay &&
+                            (
+                              [
+                                { id: 'westville', x: 34, y: 66 },
+                                { id: 'suburbia', x: 646, y: 66 },
+                                { id: 'docks', x: 34, y: 444 },
+                                { id: 'downtown', x: 358, y: 444 },
+                                { id: 'uptown', x: 676, y: 444 },
+                              ] as const
+                            ).map((d) => {
+                              const st = getCartelBadge(d.id);
+                              return (
+                                <g key={d.id}>
+                                  <rect
+                                    x={d.x - 2}
+                                    y={d.y - 11}
+                                    width="86"
+                                    height="16"
+                                    rx="5"
+                                    fill={st.unlocked ? '#064e3b' : '#4c0519'}
+                                    stroke={st.unlocked ? '#34d399' : '#fb7185'}
+                                    strokeWidth="1"
+                                  />
+                                  <text
+                                    x={d.x + 41}
+                                    y={d.y}
+                                    textAnchor="middle"
+                                    fontSize="9"
+                                    fontWeight="800"
+                                    fill={st.unlocked ? '#6ee7b7' : '#fda4af'}
+                                  >
+                                    {st.unlocked ? `✓ BEBAS (${st.val})` : `☠ BENZIES ${st.val}`}
+                                  </text>
+                                </g>
+                              );
+                            })}
                         </g>
 
-                        {/* Pins */}
+                        {/* Location Pins */}
                         <g>
                           {visible.map((m) => {
                             const active = m.id === selectedLoc.id;
@@ -299,36 +359,23 @@ export function MapView() {
                                 <circle
                                   cx={m.x}
                                   cy={m.y}
-                                  r={active ? 15 : 12}
-                                  fill="#090d16"
+                                  r={active ? 16 : 13}
+                                  fill="#070a0f"
                                   stroke={col}
-                                  strokeWidth={active ? 3 : 2}
+                                  strokeWidth={active ? 3.2 : 2.2}
                                 />
-                                <text x={m.x} y={m.y + 4} textAnchor="middle" fontSize="11">
+                                <text x={m.x} y={m.y + 4.5} textAnchor="middle" fontSize="12">
                                   {m.icon}
                                 </text>
-                                <title>
-                                  {m.name} ({m.district})
-                                </title>
+                                <title>{m.name} ({m.district})</title>
                               </g>
                             );
                           })}
 
-                          {/* Draft Pin Marker */}
                           {draftCoord && (
                             <g>
-                              <circle
-                                cx={draftCoord.x}
-                                cy={draftCoord.y}
-                                r={14}
-                                fill="#f43f5e"
-                                fillOpacity="0.3"
-                                stroke="#f43f5e"
-                                strokeWidth="2.5"
-                              />
-                              <text x={draftCoord.x} y={draftCoord.y + 4} textAnchor="middle" fontSize="12">
-                                {pinIcon}
-                              </text>
+                              <circle cx={draftCoord.x} cy={draftCoord.y} r={15} fill="#f43f5e" fillOpacity="0.3" stroke="#f43f5e" strokeWidth="2.5" />
+                              <text x={draftCoord.x} y={draftCoord.y + 4.5} textAnchor="middle" fontSize="12">{pinIcon}</text>
                             </g>
                           )}
                         </g>
@@ -340,37 +387,34 @@ export function MapView() {
             </TransformWrapper>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 mt-3 px-1 text-[11px] text-slate-400">
+          <div className="flex flex-wrap items-center gap-3.5 mt-3 px-1 text-xs text-slate-300">
             <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-emerald-400" /> Properti</span>
             <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-cyan-400" /> Toko & Supplier</span>
             <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-amber-400" /> Cuci Uang</span>
-            <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-purple-400" /> Zona Dealer</span>
+            <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-purple-400" /> Dealer</span>
             <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-rose-500" /> Pin Kustom</span>
           </div>
         </div>
 
-        {/* Right Panel: Draft Custom Pin Form OR Selected Location Infobox */}
-        <div className="lg:col-span-4 bg-[#111827] border border-[#1f2d42] rounded-2xl p-5">
+        {/* Right Infobox / Draft Custom Pin */}
+        <div className="lg:col-span-4 bandar-surface rounded-2xl p-5">
           {draftCoord ? (
             <div className="space-y-3.5 animate-fade">
-              <div className="flex items-center justify-between pb-2.5 border-b border-[#1f2d42]">
-                <h3 className="text-sm font-extrabold text-rose-300">📌 Simpan Pin Pribadi</h3>
-                <span className="font-mono text-[10px] text-slate-400">
-                  ({draftCoord.x}, {draftCoord.y})
-                </span>
+              <div className="flex items-center justify-between pb-2.5 border-b border-[#1d293d]">
+                <h3 className="text-base font-extrabold text-rose-300">📌 Simpan Pin Pribadi</h3>
+                <span className="font-mono text-xs text-slate-400">({draftCoord.x}, {draftCoord.y})</span>
               </div>
-
               <div>
-                <label className="text-[11px] font-bold text-slate-400 block mb-1">Ikon Pin</label>
+                <label className="text-xs font-bold text-slate-300 block mb-1.5">Ikon Pin</label>
                 <div className="flex flex-wrap gap-1.5">
                   {PIN_ICONS.map((ic) => (
                     <button
                       key={ic}
                       onClick={() => setPinIcon(ic)}
-                      className={`w-8 h-8 rounded-lg border text-sm flex items-center justify-center transition ${
+                      className={`w-9 h-9 rounded-xl border text-base flex items-center justify-center transition ${
                         pinIcon === ic
                           ? 'bg-rose-500/25 border-rose-400'
-                          : 'bg-[#090d16] border-[#1f2d42] hover:border-slate-500'
+                          : 'bg-[#070a0f] border-[#1d293d] hover:border-slate-500'
                       }`}
                     >
                       {ic}
@@ -378,56 +422,47 @@ export function MapView() {
                   ))}
                 </div>
               </div>
-
               <div>
-                <label className="text-[11px] font-bold text-slate-400 block mb-1">Nama Lokasi</label>
+                <label className="text-xs font-bold text-slate-300 block mb-1">Nama Lokasi</label>
                 <input
                   type="text"
                   value={pinName}
                   onChange={(e) => setPinName(e.target.value)}
-                  placeholder="Contoh: Dead Drop Albert / Spot Polisi"
+                  placeholder="Contoh: Dead Drop / Spot Polisi"
                   autoFocus
-                  className="w-full bg-[#090d16] border border-[#1f2d42] rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-rose-400"
+                  className="w-full bg-[#070a0f] border border-[#26354d] rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-rose-400"
                 />
               </div>
-
               <div>
-                <label className="text-[11px] font-bold text-slate-400 block mb-1">Distrik</label>
+                <label className="text-xs font-bold text-slate-300 block mb-1">Distrik</label>
                 <select
                   value={pinDistrict}
                   onChange={(e) => setPinDistrict(e.target.value)}
-                  className="w-full bg-[#090d16] border border-[#1f2d42] rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-rose-400"
+                  className="w-full bg-[#070a0f] border border-[#26354d] rounded-xl px-3.5 py-2.5 text-sm text-white"
                 >
                   {DISTRICTS.map((d) => (
-                    <option key={d} value={d}>
-                      {d}
-                    </option>
+                    <option key={d} value={d}>{d}</option>
                   ))}
                 </select>
               </div>
-
               <div>
-                <label className="text-[11px] font-bold text-slate-400 block mb-1">Catatan</label>
+                <label className="text-xs font-bold text-slate-300 block mb-1">Catatan</label>
                 <textarea
                   rows={3}
                   value={pinNote}
                   onChange={(e) => setPinNote(e.target.value)}
-                  placeholder="Catatan tambahan (misal: belok kiri belakang tong sampah)..."
-                  className="w-full bg-[#090d16] border border-[#1f2d42] rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-rose-400"
+                  placeholder="Catatan rute / spot..."
+                  className="w-full bg-[#070a0f] border border-[#26354d] rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-rose-400"
                 />
               </div>
-
               <div className="flex gap-2 pt-1">
-                <button
-                  onClick={() => setDraftCoord(null)}
-                  className="flex-1 py-2 rounded-xl bg-[#1a2436] text-slate-300 text-xs font-semibold"
-                >
+                <button onClick={() => setDraftCoord(null)} className="flex-1 py-2.5 rounded-xl bg-[#131c2c] text-slate-300 text-sm font-bold">
                   Batal
                 </button>
                 <button
                   onClick={handleSaveCustomPin}
                   disabled={!pinName.trim()}
-                  className="flex-1 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 disabled:opacity-40 text-white text-xs font-extrabold"
+                  className="flex-1 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 disabled:opacity-40 text-white text-sm font-extrabold"
                 >
                   Simpan Pin
                 </button>
@@ -435,48 +470,48 @@ export function MapView() {
             </div>
           ) : (
             <div className="space-y-4">
-              <div className="flex items-start gap-2.5 pb-3 border-b border-[#1f2d42]">
-                <span className="text-2xl">{selectedLoc.icon}</span>
+              <div className="flex items-start gap-3 pb-3 border-b border-[#1d293d]">
+                <span className="text-3xl">{selectedLoc.icon}</span>
                 <div className="min-w-0">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400">
+                  <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">
                     {selectedLoc.cat} • {selectedLoc.district}
                   </span>
-                  <h3 className="text-base font-extrabold text-slate-100 leading-tight">
+                  <h3 className="text-lg font-extrabold text-white leading-tight mt-0.5">
                     {selectedLoc.name}
                   </h3>
                 </div>
               </div>
-              <div className="bg-[#090d16] border border-[#1f2d42] rounded-xl p-3 text-xs flex justify-between items-center">
-                <span className="text-slate-400">Harga / Jam Buka</span>
-                <span className="font-mono font-bold text-amber-400">{selectedLoc.price}</span>
+              <div className="bg-[#070a0f] border border-[#1d293d] rounded-xl p-3.5 text-sm flex justify-between items-center">
+                <span className="text-slate-400">Harga / Jam</span>
+                <span className="font-mono font-extrabold text-amber-400">{selectedLoc.price}</span>
               </div>
-              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">{selectedLoc.desc}</p>
-              <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-xs text-slate-200 leading-relaxed">
-                <div className="font-bold text-emerald-400 mb-1">💡 Tips Strategis:</div>
+              <p className="text-sm text-slate-200 leading-relaxed">{selectedLoc.desc}</p>
+              <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-sm text-slate-200 leading-relaxed">
+                <div className="font-extrabold text-emerald-400 mb-1">💡 Tips Strategis:</div>
                 {selectedLoc.tip}
               </div>
 
               {selectedLoc.cat === 'Zona Dealer' && (
                 <button
-                  onClick={() => setActiveTab('dealers')}
-                  className="w-full py-2 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/35 text-purple-300 text-xs font-bold transition flex items-center justify-center gap-1.5"
+                  onClick={() => setTerritorySubTab('dealers')}
+                  className="w-full py-2.5 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/35 text-purple-200 text-sm font-bold transition flex items-center justify-center gap-1.5"
                 >
-                  <Handshake className="w-4 h-4" /> Lihat Pembagian Dealer →
+                  <Handshake className="w-4 h-4" /> Buka Daftar Dealer & NPC →
                 </button>
               )}
 
               {selectedLoc.isCustom && (
                 <button
                   onClick={() => deleteCustomMapPin(selectedLoc.id)}
-                  className="w-full py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-400 text-xs font-bold transition flex items-center justify-center gap-1.5"
+                  className="w-full py-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/35 text-rose-300 text-sm font-bold transition flex items-center justify-center gap-1.5"
                 >
-                  <Trash2 className="w-3.5 h-3.5" /> Hapus Pin Kustom Ini
+                  <Trash2 className="w-4 h-4" /> Hapus Pin Kustom
                 </button>
               )}
             </div>
           )}
         </div>
       </div>
-    </section>
+    </div>
   );
 }
