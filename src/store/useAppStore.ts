@@ -2,26 +2,15 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { DEFAULT_ASSET_CONFIG } from '../lib/assetDb';
 import type {
-  AccentThemeId,
   AssetConfig,
-  BusinessSubTabId,
+  ColorMode,
   DailyRoutineState,
   FactoryPlan,
-  LabSubTabId,
   MapCategory,
   MapLocation,
-  NavTabId,
   Recipe,
   SaveProfile,
-  TerritorySubTabId,
-  WikiSubTabId,
 } from '../types';
-
-export interface WikiModalPayload {
-  kind: 'product' | 'ingredient' | 'generic';
-  idOrSlug: string;
-  categoryLabel?: string;
-}
 
 export interface ToastState {
   id: number;
@@ -37,6 +26,7 @@ export function createDefaultDailyRoutine(): DailyRoutineState {
     dealerRestocked: {},
     dealerNotes: {},
     suppliersPaid: {},
+    specialVisited: {},
     lateNightDone: false,
   };
 }
@@ -45,6 +35,7 @@ export function createDefaultFactoryPlan(): FactoryPlan {
   return {
     propertyId: 'bungalow',
     pots: 8,
+    bigSprinklers: 1,
     dryingRacks: 2,
     mushroomBeds: 0,
     chemStations: 2,
@@ -70,7 +61,7 @@ export function createDefaultCartelInfluence(): Record<string, number> {
   };
 }
 
-export function createDefaultProfile(name = 'Save Utama (Solo)'): SaveProfile {
+export function createDefaultProfile(name = 'Save Utama'): SaveProfile {
   return {
     id: `prof-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     name,
@@ -87,27 +78,41 @@ export function createDefaultProfile(name = 'Save Utama (Solo)'): SaveProfile {
   };
 }
 
+function normalizeProfile(raw: Partial<SaveProfile>): SaveProfile {
+  return {
+    ...createDefaultProfile(raw.name || 'Save Utama'),
+    ...raw,
+    currentRankId: raw.currentRankId || 'kingpin',
+    pinnedRecipeIds: Array.isArray(raw.pinnedRecipeIds) ? raw.pinnedRecipeIds : ['c2', 'c8', 'c18'],
+    savedRecipes: Array.isArray(raw.savedRecipes) ? raw.savedRecipes : [],
+    dealerState: raw.dealerState || { unlocked: {}, assigned: {} },
+    cartelInfluence: { ...createDefaultCartelInfluence(), ...(raw.cartelInfluence || {}) },
+    roadmapDone: raw.roadmapDone || {},
+    customMapPins: Array.isArray(raw.customMapPins) ? raw.customMapPins : [],
+    dailyRoutine: { ...createDefaultDailyRoutine(), ...(raw.dailyRoutine || {}) },
+    factoryPlan: { ...createDefaultFactoryPlan(), ...(raw.factoryPlan || {}) },
+  };
+}
+
+function updateActiveProfile(
+  profiles: SaveProfile[],
+  activeId: string,
+  updater: (p: SaveProfile) => SaveProfile
+): SaveProfile[] {
+  return profiles.map((p) => (p.id === activeId ? updater(p) : p));
+}
+
 interface AppStore {
+  colorMode: ColorMode;
   profiles: SaveProfile[];
   activeProfileId: string;
 
-  // Theme
-  accentTheme: AccentThemeId;
-
-  // 5-Pillar Navigation & Sub-tabs
-  activeTab: NavTabId;
-  labSubTab: LabSubTabId;
-  territorySubTab: TerritorySubTabId;
-  businessSubTab: BusinessSubTabId;
-  wikiSubTab: WikiSubTabId;
-  wikiSearch: string;
+  // Map UI
   mapFilter: 'Semua' | MapCategory;
   mapDisplayMode: 'svg' | 'img';
   selectedMapLocId: string;
-  recipeFilter: string;
-  npcSearch: string;
 
-  // Lab Racik state
+  // Play Lab state
   selectedBaseId: string;
   mixSequence: string[];
   labCalcMode: 'unit' | 'batch';
@@ -135,53 +140,42 @@ interface AppStore {
   assetConfig: AssetConfig;
   assetVersion: number;
 
-  // Ephemeral Modals & Toast
+  // Ephemeral UI
   commandPaletteOpen: boolean;
-  assetModalOpen: boolean;
-  profileModalOpen: boolean;
-  wikiModal: WikiModalPayload | null;
+  settingsOpen: boolean;
+  settingsTab: 'general' | 'profiles' | 'assets';
   toast: ToastState | null;
 
-  // Actions — Navigation & Theme
-  setAccentTheme: (t: AccentThemeId) => void;
-  setActiveTab: (tab: NavTabId) => void;
-  setLabSubTab: (sub: LabSubTabId) => void;
-  setTerritorySubTab: (sub: TerritorySubTabId) => void;
-  setBusinessSubTab: (sub: BusinessSubTabId) => void;
-  setWikiSubTab: (sub: WikiSubTabId) => void;
-  setWikiSearch: (q: string) => void;
+  // Actions
+  setColorMode: (mode: ColorMode) => void;
+  toggleColorMode: () => void;
   setMapFilter: (cat: 'Semua' | MapCategory) => void;
   setMapDisplayMode: (mode: 'svg' | 'img') => void;
   setSelectedMapLocId: (id: string) => void;
-  setRecipeFilter: (f: string) => void;
-  setNpcSearch: (q: string) => void;
 
   setCommandPaletteOpen: (open: boolean) => void;
-  setAssetModalOpen: (open: boolean) => void;
-  setProfileModalOpen: (open: boolean) => void;
-  openWikiModal: (payload: WikiModalPayload | null) => void;
+  openSettings: (tab?: 'general' | 'profiles' | 'assets') => void;
+  closeSettings: () => void;
   showToast: (msg: string, type?: 'success' | 'info' | 'warning') => void;
 
-  // Actions — Lab Racik
+  // Lab actions
   selectBaseProduct: (id: string) => void;
   addIngredient: (name: string) => void;
   removeMixStep: (index: number) => void;
   undoMixStep: () => void;
   resetMix: () => void;
-  loadRecipeIntoLab: (baseId: string, ingredients: string[], targetSubTab?: LabSubTabId) => void;
+  loadRecipeIntoLab: (baseId: string, ingredients: string[]) => void;
   setLabCalcMode: (mode: 'unit' | 'batch') => void;
   setFilterLabByRank: (on: boolean) => void;
   setCustomProdCost: (baseId: string, val: number) => void;
   setPackaging: (key: 'none' | 'baggie' | 'jar' | 'brick', cost: number) => void;
   setMarkupMult: (val: number) => void;
   setCurfewOn: (on: boolean) => void;
-  openSolverForEffects: (effects: string[], npcLabel?: string | null) => void;
-  setSolverTargetEffects: (effects: string[]) => void;
+  setSolverPreset: (effects: string[], npcLabel?: string | null) => void;
 
-  // Actions — Grow Sim
   updateGrowSim: (patch: Partial<AppStore['growSim']>) => void;
 
-  // Actions — Active Profile Data
+  // Profile actions
   setCurrentRank: (rankId: string) => void;
   togglePinRecipe: (recipeId: string) => void;
   saveCustomRecipe: (name: string) => void;
@@ -199,12 +193,10 @@ interface AppStore {
   resetWeeklyAtm: () => void;
   updateFactoryPlan: (patch: Partial<FactoryPlan>) => void;
 
-  // Actions — Multi-Profile
   createProfile: (name: string) => void;
   switchProfile: (id: string) => void;
   deleteProfile: (id: string) => void;
 
-  // Actions — Assets & Full Backup
   updateAssetConfig: (patch: Partial<AssetConfig>) => void;
   setAssetCustomLink: (slug: string, url: string) => void;
   resetAssetConfig: () => void;
@@ -213,51 +205,18 @@ interface AppStore {
   importFullBackup: (rawJson: string) => boolean;
 }
 
-const initialProfile = createDefaultProfile('Save Utama (Solo)');
-
-function updateActiveProfile(
-  profiles: SaveProfile[],
-  activeId: string,
-  updater: (p: SaveProfile) => SaveProfile
-): SaveProfile[] {
-  return profiles.map((p) => (p.id === activeId ? updater(p) : p));
-}
-
-function normalizeProfile(raw: Partial<SaveProfile>): SaveProfile {
-  return {
-    ...createDefaultProfile(raw.name || 'Save Utama'),
-    ...raw,
-    currentRankId: raw.currentRankId || 'kingpin',
-    pinnedRecipeIds: Array.isArray(raw.pinnedRecipeIds) ? raw.pinnedRecipeIds : ['c2', 'c8', 'c18'],
-    savedRecipes: Array.isArray(raw.savedRecipes) ? raw.savedRecipes : [],
-    dealerState: raw.dealerState || { unlocked: {}, assigned: {} },
-    cartelInfluence: { ...createDefaultCartelInfluence(), ...(raw.cartelInfluence || {}) },
-    roadmapDone: raw.roadmapDone || {},
-    customMapPins: Array.isArray(raw.customMapPins) ? raw.customMapPins : [],
-    dailyRoutine: { ...createDefaultDailyRoutine(), ...(raw.dailyRoutine || {}) },
-    factoryPlan: { ...createDefaultFactoryPlan(), ...(raw.factoryPlan || {}) },
-  };
-}
+const initialProfile = createDefaultProfile('Save Utama');
 
 export const useAppStore = create<AppStore>()(
   persist(
     (set, get) => ({
+      colorMode: 'dark',
       profiles: [initialProfile],
       activeProfileId: initialProfile.id,
 
-      accentTheme: 'emerald',
-
-      activeTab: 'home',
-      labSubTab: 'mix',
-      territorySubTab: 'map',
-      businessSubTab: 'routine',
-      wikiSubTab: 'products',
-      wikiSearch: '',
       mapFilter: 'Semua',
       mapDisplayMode: 'svg',
       selectedMapLocId: 'loc-motel',
-      recipeFilter: 'Semua',
-      npcSearch: '',
 
       selectedBaseId: 'og-kush',
       mixSequence: [],
@@ -285,33 +244,28 @@ export const useAppStore = create<AppStore>()(
       assetVersion: 1,
 
       commandPaletteOpen: false,
-      assetModalOpen: false,
-      profileModalOpen: false,
-      wikiModal: null,
+      settingsOpen: false,
+      settingsTab: 'general',
       toast: null,
 
-      setAccentTheme: (accentTheme) => {
+      setColorMode: (colorMode) => {
         if (typeof document !== 'undefined') {
-          document.documentElement.setAttribute('data-theme', accentTheme);
+          document.documentElement.setAttribute('data-color-mode', colorMode);
         }
-        set({ accentTheme });
+        set({ colorMode });
       },
-      setActiveTab: (activeTab) => set({ activeTab }),
-      setLabSubTab: (labSubTab) => set({ labSubTab }),
-      setTerritorySubTab: (territorySubTab) => set({ territorySubTab }),
-      setBusinessSubTab: (businessSubTab) => set({ businessSubTab }),
-      setWikiSubTab: (wikiSubTab) => set({ wikiSubTab }),
-      setWikiSearch: (wikiSearch) => set({ wikiSearch }),
+      toggleColorMode: () => {
+        const next = get().colorMode === 'dark' ? 'light' : 'dark';
+        get().setColorMode(next);
+      },
+
       setMapFilter: (mapFilter) => set({ mapFilter }),
       setMapDisplayMode: (mapDisplayMode) => set({ mapDisplayMode }),
       setSelectedMapLocId: (selectedMapLocId) => set({ selectedMapLocId }),
-      setRecipeFilter: (recipeFilter) => set({ recipeFilter }),
-      setNpcSearch: (npcSearch) => set({ npcSearch }),
 
       setCommandPaletteOpen: (commandPaletteOpen) => set({ commandPaletteOpen }),
-      setAssetModalOpen: (assetModalOpen) => set({ assetModalOpen }),
-      setProfileModalOpen: (profileModalOpen) => set({ profileModalOpen }),
-      openWikiModal: (wikiModal) => set({ wikiModal }),
+      openSettings: (tab = 'general') => set({ settingsOpen: true, settingsTab: tab }),
+      closeSettings: () => set({ settingsOpen: false }),
       showToast: (msg, type = 'success') => set({ toast: { id: Date.now(), msg, type } }),
 
       selectBaseProduct: (selectedBaseId) => set({ selectedBaseId }),
@@ -323,41 +277,19 @@ export const useAppStore = create<AppStore>()(
         set({ mixSequence: [] });
         get().showToast('Racikan direset', 'info');
       },
-      loadRecipeIntoLab: (baseId, ingredients, targetSubTab = 'mix') => {
-        set({
-          selectedBaseId: baseId,
-          mixSequence: [...ingredients],
-          activeTab: 'lab',
-          labSubTab: targetSubTab,
-        });
-        get().showToast(
-          targetSubTab === 'shopping'
-            ? 'Resep dimuat ke Daftar Belanja!'
-            : targetSubTab === 'nego'
-              ? 'Resep dimuat ke Kalkulator Nego!'
-              : 'Resep dimuat ke Lab Racik!',
-          'success'
-        );
+      loadRecipeIntoLab: (baseId, ingredients) => {
+        set({ selectedBaseId: baseId, mixSequence: [...ingredients] });
+        get().showToast('Resep dimuat ke Mix Lab', 'success');
       },
       setLabCalcMode: (labCalcMode) => set({ labCalcMode }),
       setFilterLabByRank: (filterLabByRank) => set({ filterLabByRank }),
       setCustomProdCost: (baseId, val) =>
-        set((s) => ({
-          customProdCosts: { ...s.customProdCosts, [baseId]: Math.max(0, val) },
-        })),
+        set((s) => ({ customProdCosts: { ...s.customProdCosts, [baseId]: Math.max(0, val) } })),
       setPackaging: (packKey, packagingCost) => set({ packKey, packagingCost }),
       setMarkupMult: (markupMult) => set({ markupMult }),
       setCurfewOn: (curfewOn) => set({ curfewOn }),
-      openSolverForEffects: (effects, npcLabel = null) => {
-        set({
-          solverTargetEffects: effects,
-          solverNpcLabel: npcLabel,
-          activeTab: 'lab',
-          labSubTab: 'solver',
-        });
-      },
-      setSolverTargetEffects: (solverTargetEffects) =>
-        set({ solverTargetEffects, solverNpcLabel: null }),
+      setSolverPreset: (solverTargetEffects, solverNpcLabel = null) =>
+        set({ solverTargetEffects, solverNpcLabel }),
 
       updateGrowSim: (patch) => set((s) => ({ growSim: { ...s.growSim, ...patch } })),
 
@@ -368,7 +300,7 @@ export const useAppStore = create<AppStore>()(
             currentRankId,
           })),
         }));
-        get().showToast('Rank aktif diperbarui!', 'success');
+        get().showToast('Rank aktif diperbarui', 'success');
       },
 
       togglePinRecipe: (recipeId) => {
@@ -383,18 +315,18 @@ export const useAppStore = create<AppStore>()(
               : [recipeId, ...p.pinnedRecipeIds].slice(0, 6),
           })),
         });
-        s.showToast(already ? 'Resep dilepas dari Pin Markas.' : 'Resep di-Pin ke Markas!', 'info');
+        s.showToast(already ? 'Pin dilepas' : 'Resep di-pin ke Deals', 'info');
       },
 
       saveCustomRecipe: (name) => {
         const s = get();
         if (!s.mixSequence.length) {
-          s.showToast('Tambahkan minimal 1 bahan dulu!', 'warning');
+          s.showToast('Tambahkan minimal 1 bahan dulu', 'warning');
           return;
         }
         const trimmed = name.trim();
         if (!trimmed) {
-          s.showToast('Nama resep wajib diisi!', 'warning');
+          s.showToast('Nama resep wajib diisi', 'warning');
           return;
         }
         const recipe: Recipe = {
@@ -413,7 +345,7 @@ export const useAppStore = create<AppStore>()(
             pinnedRecipeIds: [recipe.id, ...p.pinnedRecipeIds].slice(0, 6),
           })),
         });
-        s.showToast(`"${trimmed}" tersimpan & di-Pin ke Markas!`, 'success');
+        s.showToast(`"${trimmed}" disimpan & di-pin`, 'success');
       },
 
       deleteSavedRecipe: (id) => {
@@ -425,53 +357,46 @@ export const useAppStore = create<AppStore>()(
             pinnedRecipeIds: p.pinnedRecipeIds.filter((pid) => pid !== id),
           })),
         });
-        s.showToast('Resep custom dihapus.', 'info');
+        s.showToast('Resep dihapus', 'info');
       },
 
-      toggleDealerUnlocked: (dealerId) => {
+      toggleDealerUnlocked: (dealerId) =>
         set((s) => ({
           profiles: updateActiveProfile(s.profiles, s.activeProfileId, (p) => ({
             ...p,
             dealerState: {
               ...p.dealerState,
-              unlocked: {
-                ...p.dealerState.unlocked,
-                [dealerId]: !p.dealerState.unlocked[dealerId],
-              },
+              unlocked: { ...p.dealerState.unlocked, [dealerId]: !p.dealerState.unlocked[dealerId] },
             },
           })),
-        }));
-      },
+        })),
 
-      toggleCustomerAssigned: (key) => {
+      toggleCustomerAssigned: (key) =>
         set((s) => ({
           profiles: updateActiveProfile(s.profiles, s.activeProfileId, (p) => ({
             ...p,
             dealerState: {
               ...p.dealerState,
-              assigned: {
-                ...p.dealerState.assigned,
-                [key]: !p.dealerState.assigned[key],
-              },
+              assigned: { ...p.dealerState.assigned, [key]: !p.dealerState.assigned[key] },
             },
           })),
-        }));
-      },
+        })),
 
-      adjustCartelInfluence: (districtId, delta) => {
+      adjustCartelInfluence: (districtId, delta) =>
         set((s) => ({
           profiles: updateActiveProfile(s.profiles, s.activeProfileId, (p) => {
             const cur = p.cartelInfluence[districtId] ?? 1000;
-            const next = Math.max(0, Math.min(1000, cur + delta));
             return {
               ...p,
-              cartelInfluence: { ...p.cartelInfluence, [districtId]: next },
+              cartelInfluence: {
+                ...p.cartelInfluence,
+                [districtId]: Math.max(0, Math.min(1000, cur + delta)),
+              },
             };
           }),
-        }));
-      },
+        })),
 
-      setCartelInfluenceValue: (districtId, value) => {
+      setCartelInfluenceValue: (districtId, value) =>
         set((s) => ({
           profiles: updateActiveProfile(s.profiles, s.activeProfileId, (p) => ({
             ...p,
@@ -480,20 +405,15 @@ export const useAppStore = create<AppStore>()(
               [districtId]: Math.max(0, Math.min(1000, value)),
             },
           })),
-        }));
-      },
+        })),
 
-      toggleRoadmapTask: (taskId) => {
+      toggleRoadmapTask: (taskId) =>
         set((s) => ({
           profiles: updateActiveProfile(s.profiles, s.activeProfileId, (p) => ({
             ...p,
-            roadmapDone: {
-              ...p.roadmapDone,
-              [taskId]: !p.roadmapDone[taskId],
-            },
+            roadmapDone: { ...p.roadmapDone, [taskId]: !p.roadmapDone[taskId] },
           })),
-        }));
-      },
+        })),
 
       resetRoadmap: () => {
         set((s) => ({
@@ -502,7 +422,7 @@ export const useAppStore = create<AppStore>()(
             roadmapDone: {},
           })),
         }));
-        get().showToast('Progres Roadmap direset!', 'info');
+        get().showToast('Progres Roadmap direset', 'info');
       },
 
       addCustomMapPin: (pin) => {
@@ -519,7 +439,7 @@ export const useAppStore = create<AppStore>()(
             customMapPins: [...p.customMapPins, newPin],
           })),
         }));
-        get().showToast(`Pin "${newPin.name}" ditambahkan ke peta!`, 'success');
+        get().showToast(`Pin "${newPin.name}" ditambahkan`, 'success');
       },
 
       deleteCustomMapPin: (id) => {
@@ -530,17 +450,16 @@ export const useAppStore = create<AppStore>()(
             customMapPins: p.customMapPins.filter((c) => c.id !== id),
           })),
         }));
-        get().showToast('Pin kustom dihapus.', 'info');
+        get().showToast('Pin kustom dihapus', 'info');
       },
 
-      updateDailyRoutine: (patch) => {
+      updateDailyRoutine: (patch) =>
         set((s) => ({
           profiles: updateActiveProfile(s.profiles, s.activeProfileId, (p) => ({
             ...p,
             dailyRoutine: { ...p.dailyRoutine, ...patch },
           })),
-        }));
-      },
+        })),
 
       resetDailyRoutineDay: () => {
         set((s) => ({
@@ -552,11 +471,12 @@ export const useAppStore = create<AppStore>()(
               laundered: {},
               dealerRestocked: {},
               suppliersPaid: {},
+              specialVisited: {},
               lateNightDone: false,
             },
           })),
         }));
-        get().showToast('Ritual harian direset untuk hari baru!', 'success');
+        get().showToast('Hari baru dimulai — ceklis harian direset', 'success');
       },
 
       resetWeeklyAtm: () => {
@@ -566,46 +486,44 @@ export const useAppStore = create<AppStore>()(
             dailyRoutine: { ...p.dailyRoutine, atmWeeklyDeposited: 0 },
           })),
         }));
-        get().showToast('Limit ATM mingguan direset ke $0.', 'info');
+        get().showToast('Limit ATM mingguan direset ke $0', 'info');
       },
 
-      updateFactoryPlan: (patch) => {
+      updateFactoryPlan: (patch) =>
         set((s) => ({
           profiles: updateActiveProfile(s.profiles, s.activeProfileId, (p) => ({
             ...p,
             factoryPlan: { ...p.factoryPlan, ...patch },
           })),
-        }));
-      },
+        })),
 
       createProfile: (name) => {
         const trimmed = name.trim();
         if (!trimmed) return;
         const prof = createDefaultProfile(trimmed);
-        set((s) => ({
-          profiles: [...s.profiles, prof],
-          activeProfileId: prof.id,
-        }));
-        get().showToast(`Profil "${trimmed}" dibuat & diaktifkan!`, 'success');
+        set((s) => ({ profiles: [...s.profiles, prof], activeProfileId: prof.id }));
+        get().showToast(`Profil "${trimmed}" aktif`, 'success');
       },
 
       switchProfile: (id) => {
         const found = get().profiles.find((p) => p.id === id);
         if (!found) return;
         set({ activeProfileId: id });
-        get().showToast(`Pindah ke profil "${found.name}"`, 'info');
+        get().showToast(`Pindah ke "${found.name}"`, 'info');
       },
 
       deleteProfile: (id) => {
         const s = get();
         if (s.profiles.length <= 1) {
-          s.showToast('Minimal harus ada 1 profil save!', 'warning');
+          s.showToast('Minimal harus ada 1 profil save', 'warning');
           return;
         }
         const remaining = s.profiles.filter((p) => p.id !== id);
-        const nextActive = s.activeProfileId === id ? remaining[0].id : s.activeProfileId;
-        set({ profiles: remaining, activeProfileId: nextActive });
-        s.showToast('Profil dihapus.', 'info');
+        set({
+          profiles: remaining,
+          activeProfileId: s.activeProfileId === id ? remaining[0].id : s.activeProfileId,
+        });
+        s.showToast('Profil dihapus', 'info');
       },
 
       updateAssetConfig: (patch) =>
@@ -626,11 +544,8 @@ export const useAppStore = create<AppStore>()(
         }),
 
       resetAssetConfig: () => {
-        set((s) => ({
-          assetConfig: DEFAULT_ASSET_CONFIG,
-          assetVersion: s.assetVersion + 1,
-        }));
-        get().showToast('Konfigurasi link aset direset!', 'info');
+        set((s) => ({ assetConfig: DEFAULT_ASSET_CONFIG, assetVersion: s.assetVersion + 1 }));
+        get().showToast('Konfigurasi link gambar direset', 'info');
       },
 
       bumpAssetVersion: () => set((s) => ({ assetVersion: s.assetVersion + 1 })),
@@ -639,10 +554,10 @@ export const useAppStore = create<AppStore>()(
         const s = get();
         return JSON.stringify(
           {
-            app: 'Schedule I Kingpin Command Center',
-            version: 3,
+            app: 'Schedule I Atlas',
+            version: 4,
             exportedAt: new Date().toISOString(),
-            accentTheme: s.accentTheme,
+            colorMode: s.colorMode,
             activeProfileId: s.activeProfileId,
             profiles: s.profiles,
             assetConfig: s.assetConfig,
@@ -660,11 +575,10 @@ export const useAppStore = create<AppStore>()(
           const activeId = normalized.some((p: SaveProfile) => p.id === parsed.activeProfileId)
             ? parsed.activeProfileId
             : normalized[0].id;
-
           set((s) => ({
             profiles: normalized,
             activeProfileId: activeId,
-            accentTheme: parsed.accentTheme || s.accentTheme,
+            colorMode: parsed.colorMode === 'light' ? 'light' : s.colorMode,
             assetConfig: parsed.assetConfig
               ? { ...DEFAULT_ASSET_CONFIG, ...parsed.assetConfig }
               : s.assetConfig,
@@ -678,23 +592,22 @@ export const useAppStore = create<AppStore>()(
     }),
     {
       name: 'schedule1-command-center-v2',
-      version: 3,
+      version: 4,
       migrate: (persisted: unknown) => {
         const state = (persisted || {}) as Record<string, unknown>;
         const profiles = Array.isArray(state.profiles)
           ? state.profiles.map((p) => normalizeProfile(p as Partial<SaveProfile>))
-          : [createDefaultProfile('Save Utama (Solo)')];
+          : [createDefaultProfile('Save Utama')];
         return {
           ...state,
+          colorMode: state.colorMode === 'light' ? 'light' : 'dark',
           profiles,
-          accentTheme: state.accentTheme || 'emerald',
-          filterLabByRank: Boolean(state.filterLabByRank),
         };
       },
       partialize: (s) => ({
+        colorMode: s.colorMode,
         profiles: s.profiles,
         activeProfileId: s.activeProfileId,
-        accentTheme: s.accentTheme,
         selectedBaseId: s.selectedBaseId,
         mixSequence: s.mixSequence,
         labCalcMode: s.labCalcMode,

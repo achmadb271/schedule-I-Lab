@@ -1,41 +1,85 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Space Grotesk", system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
+/* =========================================================================
+   SCHEDULE I ATLAS — OBSIDIAN & WARM BRASS (DARK) + ARCHIVAL PAPER (LIGHT)
+   Zero AI-slop: matte surfaces, hairline borders, restrained brass & money green
+   ========================================================================= */
+
 :root,
-[data-theme="emerald"] {
-  --accent: #10b981;
-  --accent-bright: #34d399;
-  --accent-soft: rgba(16, 185, 129, 0.14);
-  --accent-border: rgba(16, 185, 129, 0.38);
-  --accent-glow: rgba(16, 185, 129, 0.28);
+[data-color-mode="dark"] {
+  --bg-canvas: #0c0d0f;
+  --bg-surface: #131519;
+  --bg-elevated: #1a1d23;
+  --bg-subtle: #111317;
+  --border-hairline: #242830;
+  --border-strong: #323744;
+
+  --text-primary: #f2f0eb;
+  --text-secondary: #a4a8b3;
+  --text-muted: #6f7480;
+
+  --accent: #d4a853;
+  --accent-hover: #e2b968;
+  --accent-fg: #120f08;
+  --accent-soft: rgba(212, 168, 83, 0.12);
+  --accent-border: rgba(212, 168, 83, 0.34);
+
+  --profit: #30b270;
+  --profit-soft: rgba(48, 178, 112, 0.12);
+  --profit-border: rgba(48, 178, 112, 0.34);
+
+  --danger: #df5360;
+  --danger-soft: rgba(223, 83, 96, 0.12);
+  --danger-border: rgba(223, 83, 96, 0.35);
+
+  --info: #58a6d9;
+  --info-soft: rgba(88, 166, 217, 0.12);
+  --info-border: rgba(88, 166, 217, 0.32);
+
+  --purple: #a78bfa;
+  --purple-soft: rgba(167, 139, 250, 0.12);
+  --purple-border: rgba(167, 139, 250, 0.34);
 }
 
-[data-theme="cyan"] {
-  --accent: #06b6d4;
-  --accent-bright: #22d3ee;
-  --accent-soft: rgba(6, 182, 212, 0.14);
-  --accent-border: rgba(6, 182, 212, 0.42);
-  --accent-glow: rgba(6, 182, 212, 0.28);
-}
+[data-color-mode="light"] {
+  --bg-canvas: #f7f5f0;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f0ede6;
+  --bg-subtle: #f4f1ea;
+  --border-hairline: #e2ddd3;
+  --border-strong: #ccc6b9;
 
-[data-theme="purple"] {
-  --accent: #a855f7;
-  --accent-bright: #c084fc;
-  --accent-soft: rgba(168, 85, 247, 0.15);
-  --accent-border: rgba(168, 85, 247, 0.42);
-  --accent-glow: rgba(168, 85, 247, 0.28);
-}
+  --text-primary: #17181b;
+  --text-secondary: #4f535d;
+  --text-muted: #7c808b;
 
-[data-theme="gold"] {
-  --accent: #f59e0b;
-  --accent-bright: #fbbf24;
-  --accent-soft: rgba(245, 158, 11, 0.15);
-  --accent-border: rgba(245, 158, 11, 0.42);
-  --accent-glow: rgba(245, 158, 11, 0.28);
+  --accent: #9a6f1f;
+  --accent-hover: #825d17;
+  --accent-fg: #ffffff;
+  --accent-soft: rgba(154, 111, 31, 0.1);
+  --accent-border: rgba(154, 111, 31, 0.3);
+
+  --profit: #197a49;
+  --profit-soft: rgba(25, 122, 73, 0.1);
+  --profit-border: rgba(25, 122, 73, 0.28);
+
+  --danger: #c43342;
+  --danger-soft: rgba(196, 51, 66, 0.1);
+  --danger-border: rgba(196, 51, 66, 0.28);
+
+  --info: #1d6fa3;
+  --info-soft: rgba(29, 111, 163, 0.1);
+  --info-border: rgba(29, 111, 163, 0.28);
+
+  --purple: #6d4ec4;
+  --purple-soft: rgba(109, 78, 196, 0.1);
+  --purple-border: rgba(109, 78, 196, 0.28);
 }
 
 @layer base {
@@ -45,55 +89,101 @@
     height: 100%;
     margin: 0;
     padding: 0;
-    overflow: hidden;
-    background-color: #070a0f;
-    color: #e2e8f0;
-    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
     font-size: 15px;
-    line-height: 1.55;
+    line-height: 1.62;
+    -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: "Space Grotesk", system-ui, -apple-system, sans-serif;
+    letter-spacing: -0.02em;
   }
 }
 
-/* Subtle underground asphalt / grid vibe */
-.bg-bandar-canvas {
-  background-color: #070a0f;
-  background-image:
-    radial-gradient(circle at 12% 0%, var(--accent-soft), transparent 42%),
-    radial-gradient(circle at 92% 10%, rgba(245, 158, 11, 0.06), transparent 36%),
-    linear-gradient(rgba(148, 163, 184, 0.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(148, 163, 184, 0.025) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+/* Semantic utility classes backed by Dark/Light CSS variables */
+.atlas-canvas {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+}
+.atlas-surface {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+}
+.atlas-elevated {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-hairline);
+}
+.atlas-subtle {
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+}
+.atlas-divider {
+  border-color: var(--border-hairline);
+}
+.atlas-text {
+  color: var(--text-primary);
+}
+.atlas-text-2 {
+  color: var(--text-secondary);
+}
+.atlas-muted {
+  color: var(--text-muted);
 }
 
-.bandar-surface {
-  background-color: #0e1420;
-  border: 1px solid #1d293d;
-}
-
-.bandar-elevated {
-  background-color: #131c2c;
-  border: 1px solid #26354d;
-}
-
-.accent-pill-active {
+.atlas-btn-accent {
   background-color: var(--accent);
-  color: #070a0f;
-  border-color: var(--accent);
-  box-shadow: 0 4px 16px -4px var(--accent-glow);
+  color: var(--accent-fg);
+  border: 1px solid var(--accent);
+}
+.atlas-btn-accent:hover {
+  background-color: var(--accent-hover);
+}
+.atlas-pill-accent {
+  background-color: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--accent);
+}
+.atlas-pill-profit {
+  background-color: var(--profit-soft);
+  border: 1px solid var(--profit-border);
+  color: var(--profit);
+}
+.atlas-pill-danger {
+  background-color: var(--danger-soft);
+  border: 1px solid var(--danger-border);
+  color: var(--danger);
+}
+.atlas-pill-info {
+  background-color: var(--info-soft);
+  border: 1px solid var(--info-border);
+  color: var(--info);
+}
+.atlas-pill-purple {
+  background-color: var(--purple-soft);
+  border: 1px solid var(--purple-border);
+  color: var(--purple);
 }
 
-.accent-soft-box {
-  background-color: var(--accent-soft);
-  border-color: var(--accent-border);
-  color: var(--accent-bright);
+/* Editorial callout with clean left rule instead of loud box */
+.atlas-callout {
+  border-left: 3px solid var(--accent);
+  background-color: var(--bg-subtle);
+  padding: 0.875rem 1rem;
+  border-radius: 0 0.5rem 0.5rem 0;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Custom sleek scrollbars */
+/* Scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -102,11 +192,8 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #243249;
+  background: var(--border-strong);
   border-radius: 9999px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #364b6e;
 }
 .no-scrollbar::-webkit-scrollbar {
   display: none;
@@ -116,72 +203,52 @@
   scrollbar-width: none;
 }
 
-/* Range slider */
+/* Clean Range Slider */
 input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
-  background: #1a2436;
-  height: 8px;
+  background: var(--border-hairline);
+  height: 6px;
   border-radius: 9999px;
   outline: none;
 }
 input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
   background: var(--accent);
   cursor: pointer;
-  border: 3px solid #070a0f;
-  box-shadow: 0 0 0 1px var(--accent-border);
-  transition: transform 0.15s ease;
-}
-input[type="range"]::-webkit-slider-thumb:hover {
-  transform: scale(1.12);
+  border: 3px solid var(--bg-surface);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
 }
 
-/* Lab mutation glows: Profit (Green) vs Warning/Zonk (Rose) */
-.mutation-glow-good {
-  box-shadow:
-    0 0 0 1px rgba(16, 185, 129, 0.6),
-    0 8px 22px -6px rgba(16, 185, 129, 0.32);
+/* Smooth collapsible top dock animation (60fps CSS grid transition) */
+.dock-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.dock-collapse[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+.dock-collapse-inner {
+  overflow: hidden;
 }
 
-.mutation-glow-warn {
-  box-shadow:
-    0 0 0 1px rgba(244, 63, 94, 0.55),
-    0 8px 20px -6px rgba(244, 63, 94, 0.25);
-}
-
-/* Interactive Map pins */
+/* Map pin transitions */
 .map-pin {
   cursor: pointer;
-  transition: transform 0.15s ease, filter 0.15s ease;
+  transition: transform 0.15s ease;
   transform-box: fill-box;
   transform-origin: center;
 }
 .map-pin:hover {
-  transform: scale(1.22);
-  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.5));
+  transform: scale(1.2);
 }
 .map-pin-active {
-  transform: scale(1.3);
-  filter: drop-shadow(0 0 10px rgba(16, 185, 129, 0.95));
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-.animate-fade {
-  animation: fadeIn 0.16s ease-out forwards;
+  transform: scale(1.28);
 }
 
 .pb-safe {

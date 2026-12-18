@@ -1,25 +1,16 @@
+export type ColorMode = 'dark' | 'light';
+
 export type ProductCategory = 'Weed' | 'Meth' | 'Shrooms' | 'Cocaine';
-
 export type EffectTier = 'Sultan' | 'Menengah' | 'Dasar' | 'Zonk';
-
 export type QualityTier = 'Trash' | 'Poor' | 'Standard' | 'Premium' | 'Heavenly';
+export type PaymentMethod = 'Cash' | 'Bank / Card' | 'Cash / Bank' | 'Gratis';
 
-// Clean 5-Pillar Navigation!
-export type NavTabId = 'home' | 'lab' | 'territory' | 'business' | 'wiki';
-
-export type LabSubTabId = 'mix' | 'solver' | 'compare' | 'shopping' | 'nego' | 'recipes';
-export type TerritorySubTabId = 'map' | 'dealers' | 'cartel';
-export type BusinessSubTabId = 'routine' | 'factory' | 'ranks' | 'roadmap';
-export type WikiSubTabId =
-  | 'products'
-  | 'ingredients'
-  | 'effects'
-  | 'equipment'
-  | 'properties'
-  | 'vehicles'
-  | 'guides';
-
-export type AccentThemeId = 'emerald' | 'cyan' | 'purple' | 'gold';
+export interface ProductionStep {
+  step: number;
+  title: string;
+  detail: string;
+  station?: string;
+}
 
 export interface BaseProduct {
   id: string;
@@ -35,16 +26,21 @@ export interface BaseProduct {
   pgrFormula?: string;
   addictiveness: string;
   unlockRank: string;
-  supplierSlug?: string;
+  supplierSlug: string;
+  summary: string;
   how: string;
-  desc: string;
-  relatedSlugs?: string[];
+  pipeline: ProductionStep[];
+  tips: string[];
+  relatedLinks: { label: string; to: string }[];
 }
 
 export interface EffectInfo {
+  slug: string;
+  name: string;
   mult: number;
   tier: EffectTier;
   desc: string;
+  gameplayNote: string;
   danger?: boolean;
 }
 
@@ -53,10 +49,225 @@ export interface Ingredient {
   name: string;
   cost: number;
   baseEffect: string;
-  icon: string;
   unlockRankId: string;
   unlockRankLabel: string;
+  summary: string;
   reactions: Record<string, string>;
+}
+
+export type EquipmentGroup =
+  | 'Cultivation'
+  | 'Shrooms'
+  | 'Lab & Packing'
+  | 'Storage & Buildables';
+
+export interface EquipmentItem {
+  slug: string;
+  name: string;
+  group: EquipmentGroup;
+  price: string;
+  shopSlug: string;
+  shopName: string;
+  payment: PaymentMethod;
+  unlockRank: string;
+  patchBadge?: string;
+  stats: Record<string, string>;
+  summary: string;
+  details: string[];
+  tips: string[];
+  relatedLinks: { label: string; to: string }[];
+}
+
+export interface VehicleItem {
+  slug: string;
+  name: string;
+  kind: 'Skateboard' | 'Mobil & Van';
+  price: string;
+  shopSlug: string;
+  shopName: string;
+  payment: PaymentMethod;
+  slots: number;
+  speedRating: string;
+  summary: string;
+  details: string[];
+  tips: string[];
+}
+
+export interface WeaponItem {
+  slug: string;
+  name: string;
+  kind: 'Melee' | 'Firearm' | 'Explosive';
+  price: string;
+  shopSlug: string;
+  shopName: string;
+  payment: PaymentMethod;
+  unlockRank: string;
+  patchBadge?: string;
+  stats: Record<string, string>;
+  summary: string;
+  details: string[];
+  tips: string[];
+}
+
+export interface DistrictNpc {
+  name: string;
+  isVip: boolean;
+  favorites: [string, string, string];
+  minQuality: QualityTier;
+  dailyBudget: string;
+  personality: string;
+  hangout: string;
+  dealerNote: string;
+}
+
+export interface DistrictEntry {
+  slug: string;
+  name: string;
+  order: number;
+  minQuality: QualityTier;
+  cartelThreshold: number | null; // null for Northtown (unlocked by default)
+  dealerSlug: string;
+  dealerName: string;
+  summary: string;
+  atmosphere: string;
+  strategyTips: string[];
+  keyLocations: { label: string; to: string }[];
+  npcs: DistrictNpc[];
+}
+
+export interface PropertyEntry {
+  slug: string;
+  name: string;
+  districtSlug: string;
+  districtName: string;
+  price: string;
+  payment: PaymentMethod;
+  unlockRank: string;
+  maxStaff: number;
+  loadingBays: number;
+  summary: string;
+  recommendedSetup: string[];
+  tips: string[];
+}
+
+export interface LaunderingBusiness {
+  slug: string;
+  id: string;
+  name: string;
+  districtSlug: string;
+  districtName: string;
+  price: number;
+  dailyLimit: number;
+  patchBadge?: string;
+  summary: string;
+  tips: string[];
+}
+
+export interface ShopInventoryRow {
+  itemName: string;
+  price: string;
+  category: string;
+  unlockRank?: string;
+  note?: string;
+  to?: string;
+}
+
+export interface ShopEntry {
+  slug: string;
+  name: string;
+  districtSlug: string;
+  districtName: string;
+  hours: string;
+  payment: PaymentMethod;
+  owner: string;
+  summary: string;
+  tip: string;
+  inventory: ShopInventoryRow[];
+}
+
+export interface SupplierEntry {
+  slug: string;
+  id: string;
+  name: string;
+  specialty: string;
+  deadDropLocation: string;
+  unlockCondition: string;
+  summary: string;
+  supplies: { name: string; price: string; note: string }[];
+  tips: string[];
+}
+
+export interface DealerEntry {
+  slug: string;
+  id: string;
+  name: string;
+  districtSlug: string;
+  districtName: string;
+  unlockCost: string;
+  baseLocation: string;
+  cutPercent: number;
+  recommendedCustomers: string[];
+  keepAsVip: { name: string; reason: string }[];
+  summary: string;
+  tips: string[];
+}
+
+export interface EmployeeEntry {
+  slug: string;
+  name: string;
+  hireCost: string;
+  dailyWage: string;
+  capacity: string;
+  recruiter: string;
+  summary: string;
+  tasks: string[];
+  tips: string[];
+}
+
+export interface SpecialCustomerGroup {
+  slug: string;
+  id: string;
+  name: string;
+  leader: string;
+  meetingSpot: string;
+  bulkVolume: string;
+  preferredProducts: string[];
+  preferredEffectsNote: string;
+  consoleCommand: string;
+  summary: string;
+  strategy: string[];
+}
+
+export interface RankTier {
+  id: string;
+  order: number;
+  name: string;
+  tiers: string;
+  xpRange: string;
+  spendMultiplier: string;
+  unlocks: string[];
+}
+
+export interface PatchRelease {
+  version: string;
+  date: string;
+  title: string;
+  highlights: string[];
+}
+
+export interface GuideArticle {
+  slug: string;
+  title: string;
+  category: string;
+  readMinutes: number;
+  summary: string;
+  tldr: string[];
+  sections: {
+    heading: string;
+    paragraphs?: string[];
+    bullets?: string[];
+  }[];
+  relatedLinks: { label: string; to: string }[];
 }
 
 export interface Recipe {
@@ -70,63 +281,13 @@ export interface Recipe {
   isUser?: boolean;
 }
 
-export interface WikiItem {
-  slug: string;
-  name: string;
-  icon: string;
-  price: string;
-  shop: string;
-  payment?: 'Cash' | 'Bank / Card' | 'Cash / Bank' | 'Gratis';
-  unlockRank?: string;
-  stats: Record<string, string>;
-  desc: string;
-  tips?: string;
-  relatedSlugs?: string[];
-}
-
-export interface ShopEntry {
-  slug: string;
-  name: string;
-  icon: string;
-  district: string;
-  hours: string;
-  payment: 'Cash' | 'Bank / Card' | 'Cash / Bank';
-  owner: string;
-  sells: string[];
-  tip: string;
-}
-
-export interface RankTier {
-  id: string;
-  order: number;
-  name: string;
-  tiers: string;
-  xpRange: string;
-  spendMultiplier: string;
-  unlocks: string[];
-  badgeColor: string;
-}
-
-export interface CartelDistrictInfo {
-  id: string;
-  name: string;
-  unlockThreshold: number;
-  maxInfluence: number;
-  keyUnlock: string;
-  dealerName: string;
-  tip: string;
-}
-
-export interface GameGuideArticle {
-  id: string;
-  title: string;
-  icon: string;
-  badge: string;
-  summary: string;
-  sections: { heading: string; bullets: string[] }[];
-}
-
-export type MapCategory = 'Properti' | 'Toko & Supplier' | 'Cuci Uang' | 'Zona Dealer' | 'Pin Kustom';
+export type MapCategory =
+  | 'Properti'
+  | 'Toko & Supplier'
+  | 'Cuci Uang'
+  | 'Zona Dealer'
+  | 'Special Group'
+  | 'Pin Kustom';
 
 export interface MapLocation {
   id: string;
@@ -136,33 +297,11 @@ export interface MapLocation {
   x: number;
   y: number;
   price: string;
-  icon: string;
+  shortCode: string;
   desc: string;
   tip: string;
+  atlasTo?: string;
   isCustom?: boolean;
-}
-
-export interface NpcProfile {
-  name: string;
-  district: string;
-  dealerId: string;
-  isVip: boolean;
-  vipNote?: string;
-  favorites: [string, string, string];
-  minQuality: QualityTier;
-  dailyBudget: string;
-  hangout: string;
-  referralNote?: string;
-}
-
-export interface DealerData {
-  id: string;
-  name: string;
-  district: string;
-  unlockCost: string;
-  base: string;
-  customers: string[];
-  vips: { name: string; note: string }[];
 }
 
 export interface RoadmapTask {
@@ -194,12 +333,20 @@ export interface DailyRoutineState {
   dealerRestocked: Record<string, boolean>;
   dealerNotes: Record<string, string>;
   suppliersPaid: Record<string, boolean>;
+  specialVisited: Record<string, boolean>;
   lateNightDone: boolean;
 }
 
 export interface FactoryPlan {
-  propertyId: 'sweatshop' | 'stash-and-dash' | 'bungalow' | 'barn' | 'docks-warehouse' | 'hyland-manor';
+  propertyId:
+    | 'sweatshop'
+    | 'stash-and-dash'
+    | 'bungalow'
+    | 'barn'
+    | 'docks-warehouse'
+    | 'hyland-manor';
   pots: number;
+  bigSprinklers: number;
   dryingRacks: number;
   mushroomBeds: number;
   chemStations: number;

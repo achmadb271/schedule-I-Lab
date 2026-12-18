@@ -221,7 +221,6 @@ export function calculateProfitBreakdown(params: {
 export interface ShoppingItem {
   name: string;
   slug: string;
-  icon: string;
   unitCost: number;
   countPerUnit: number;
   totalQty: number;
@@ -252,7 +251,6 @@ export function calculateShoppingList(ingredientNames: string[], targetUnits: nu
     return {
       name,
       slug: ing?.slug || name.toLowerCase(),
-      icon: ing?.icon || '🧪',
       unitCost,
       countPerUnit,
       totalQty,

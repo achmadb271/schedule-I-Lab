@@ -1,7 +1,8 @@
 import Dexie, { type EntityTable } from 'dexie';
-import { BASE_PRODUCTS, CATEGORY_STYLES } from '../data/products';
+import { BASE_PRODUCTS } from '../data/products';
 import { INGREDIENTS } from '../data/ingredients';
-import { WIKI_BIZ_STAFF, WIKI_EQUIPMENT, WIKI_PACK_VEHICLES } from '../data/wiki';
+import { EQUIPMENT_ITEMS, VEHICLE_ITEMS, WEAPON_ITEMS } from '../data/equipment';
+import { LAUNDERING_BUSINESSES, PROPERTIES } from '../data/world';
 import type { AssetConfig } from '../types';
 
 export interface StoredAsset {
@@ -11,7 +12,7 @@ export interface StoredAsset {
   updatedAt: number;
 }
 
-class ScheduleAssetDB extends Dexie {
+class ScheduleAtlasAssetDB extends Dexie {
   assets!: EntityTable<StoredAsset, 'slug'>;
 
   constructor() {
@@ -22,7 +23,7 @@ class ScheduleAssetDB extends Dexie {
   }
 }
 
-export const assetDb = new ScheduleAssetDB();
+export const assetDb = new ScheduleAtlasAssetDB();
 
 export const DEFAULT_ASSET_CONFIG: AssetConfig = {
   mode: 'auto',
@@ -86,41 +87,17 @@ export interface AssetSlugEntry {
   slug: string;
   name: string;
   cat: string;
-  icon: string;
 }
 
 export function getAllAssetSlugs(): AssetSlugEntry[] {
   return [
-    { slug: 'hyland-map', name: 'Peta Kota Hyland Point', cat: 'Map', icon: '🗺️' },
-    ...BASE_PRODUCTS.map((p) => ({
-      slug: p.slug,
-      name: p.name,
-      cat: 'Produk Dasar',
-      icon: CATEGORY_STYLES[p.category].icon,
-    })),
-    ...INGREDIENTS.map((i) => ({
-      slug: i.slug,
-      name: i.name,
-      cat: 'Bahan Campuran',
-      icon: i.icon,
-    })),
-    ...WIKI_EQUIPMENT.map((e) => ({
-      slug: e.slug,
-      name: e.name,
-      cat: 'Peralatan',
-      icon: e.icon,
-    })),
-    ...WIKI_PACK_VEHICLES.map((v) => ({
-      slug: v.slug,
-      name: v.name,
-      cat: 'Alat & Kendaraan',
-      icon: v.icon,
-    })),
-    ...WIKI_BIZ_STAFF.map((b) => ({
-      slug: b.slug,
-      name: b.name,
-      cat: 'Properti & Bisnis',
-      icon: b.icon,
-    })),
+    { slug: 'hyland-map', name: 'Peta Kota Hyland Point', cat: 'Peta' },
+    ...BASE_PRODUCTS.map((p) => ({ slug: p.slug, name: p.name, cat: 'Produk Dasar' })),
+    ...INGREDIENTS.map((i) => ({ slug: i.slug, name: i.name, cat: 'Bahan Campuran' })),
+    ...EQUIPMENT_ITEMS.map((e) => ({ slug: e.slug, name: e.name, cat: 'Peralatan & Mesin' })),
+    ...VEHICLE_ITEMS.map((v) => ({ slug: v.slug, name: v.name, cat: 'Kendaraan' })),
+    ...WEAPON_ITEMS.map((w) => ({ slug: w.slug, name: w.name, cat: 'Senjata' })),
+    ...PROPERTIES.map((p) => ({ slug: p.slug, name: p.name, cat: 'Properti' })),
+    ...LAUNDERING_BUSINESSES.map((b) => ({ slug: b.slug, name: b.name, cat: 'Cuci Uang' })),
   ];
 }
