@@ -222,7 +222,7 @@ export function PlayDealsPage() {
     return (
       <div
         key={`${isCompactPin ? 'pin-' : ''}${rec.id}`}
-        className={`p-3.5 rounded-2xl atlas-surface flex flex-col justify-between gap-3 ${
+        className={`p-3.5 rounded-2xl atlas-surface flex flex-col justify-between gap-3 min-w-0 ${
           isCompactPin ? 'border-[var(--accent-border)]' : ''
         }`}
       >
@@ -479,7 +479,7 @@ export function PlayDealsPage() {
         <div className="space-y-5">
           <div className="p-4 rounded-2xl atlas-surface space-y-4">
             <div className="grid md:grid-cols-12 gap-4">
-              <div className="md:col-span-6 space-y-1.5">
+              <div className="md:col-span-6 space-y-1.5 min-w-0">
                 <label htmlFor="nego-recipe" className="text-xs font-semibold atlas-text-2 block">
                   Pilih Produk / Resep
                 </label>
@@ -487,7 +487,7 @@ export function PlayDealsPage() {
                   id="nego-recipe"
                   value={negoRecipe.id}
                   onChange={(e) => setNegoRecipeId(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-xl atlas-subtle text-sm font-medium atlas-text focus:outline-none focus:border-[var(--accent)]"
+                  className="w-full min-w-0 min-h-[44px] px-3 rounded-xl atlas-subtle text-sm font-medium atlas-text focus:outline-none focus:border-[var(--accent)]"
                 >
                   {selectableRecipes.map((r) => (
                     <option key={r.id} value={r.id}>
@@ -640,7 +640,7 @@ export function PlayDealsPage() {
         <div className="space-y-5">
           <div className="p-4 rounded-2xl atlas-surface space-y-4">
             <div className="grid md:grid-cols-2 gap-4">
-              <div className="space-y-1.5">
+              <div className="space-y-1.5 min-w-0">
                 <label htmlFor="shop-recipe" className="text-xs font-semibold atlas-text-2 block">
                   Pilih Resep untuk Dihitung Bahan
                 </label>
@@ -651,7 +651,7 @@ export function PlayDealsPage() {
                     setShopRecipeId(e.target.value);
                     setShopChecked({});
                   }}
-                  className="w-full min-h-[44px] px-3 rounded-xl atlas-subtle text-sm font-medium atlas-text focus:outline-none focus:border-[var(--accent)]"
+                  className="w-full min-w-0 min-h-[44px] px-3 rounded-xl atlas-subtle text-sm font-medium atlas-text focus:outline-none focus:border-[var(--accent)]"
                 >
                   {selectableRecipes.map((r) => (
                     <option key={r.id} value={r.id}>
@@ -665,7 +665,7 @@ export function PlayDealsPage() {
                 <label htmlFor="shop-target" className="text-xs font-semibold atlas-text-2 block">
                   Target Produksi (Unit)
                 </label>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2 min-w-0">
                   <input
                     id="shop-target"
                     type="number"
@@ -675,9 +675,9 @@ export function PlayDealsPage() {
                     onChange={(e) =>
                       setTargetUnits(Math.max(1, parseInt(e.target.value, 10) || 1))
                     }
-                    className="w-28 min-h-[44px] px-3 rounded-xl atlas-subtle font-mono text-base font-bold tabular-nums atlas-text focus:outline-none focus:border-[var(--accent)]"
+                    className="w-full sm:w-28 min-h-[44px] px-3 rounded-xl atlas-subtle font-mono text-base font-bold tabular-nums atlas-text focus:outline-none focus:border-[var(--accent)]"
                   />
-                  <div className="flex flex-wrap gap-1.5 flex-1">
+                  <div className="flex flex-wrap gap-1.5 flex-1 min-w-0">
                     {[
                       { label: `1 Batch (${shopBase.batchSize})`, val: shopBase.batchSize },
                       { label: '1 Brick (20)', val: 20 },
@@ -799,7 +799,7 @@ export function PlayDealsPage() {
                           >
                             {item.name}
                           </div>
-                          <div className="text-xs font-mono tabular-nums atlas-muted">
+                          <div className="text-xs font-mono tabular-nums atlas-muted break-words">
                             {item.countPerUnit}x/unit • {item.stacksNeeded} stack (20) • ${item.unitCost}/pcs
                           </div>
                         </div>
@@ -824,9 +824,9 @@ export function PlayDealsPage() {
       {/* SUB-TAB 4: CARI NPC (59 NPCs) */}
       {/* =================================================================== */}
       {activeTab === 'npc' && (
-        <div className="space-y-4">
-          <div className="p-3.5 rounded-2xl atlas-surface flex flex-col sm:flex-row gap-2.5">
-            <div className="relative flex-1">
+        <div className="space-y-4 min-w-0">
+          <div className="p-3.5 rounded-2xl atlas-surface flex flex-col sm:flex-row gap-2.5 min-w-0">
+            <div className="relative flex-1 min-w-0">
               <Search
                 className="w-4 h-4 atlas-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                 strokeWidth={1.75}
@@ -835,7 +835,7 @@ export function PlayDealsPage() {
                 type="text"
                 value={npcSearch}
                 onChange={(e) => setNpcSearch(e.target.value)}
-                placeholder="Cari nama NPC, efek favorit (cth. Anti-Gravity), atau lokasi hangout..."
+                placeholder="Cari nama NPC, efek favorit, atau lokasi..."
                 className="w-full min-h-[42px] pl-10 pr-9 rounded-xl atlas-subtle text-sm atlas-text placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)]"
               />
               {npcSearch && (
@@ -850,118 +850,134 @@ export function PlayDealsPage() {
               )}
             </div>
 
-            <select
-              value={npcDistrict}
-              onChange={(e) => setNpcDistrict(e.target.value)}
-              aria-label="Filter distrik"
-              className="min-h-[42px] px-3 rounded-xl atlas-subtle text-sm font-medium atlas-text focus:outline-none focus:border-[var(--accent)]"
-            >
-              <option value="Semua">Semua Distrik ({allNpcs.length})</option>
-              {DISTRICTS.map((d) => (
-                <option key={d.slug} value={d.slug}>
-                  {d.name} ({d.npcs.length})
-                </option>
-              ))}
-            </select>
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] sm:flex items-center gap-2 min-w-0">
+              <select
+                value={npcDistrict}
+                onChange={(e) => setNpcDistrict(e.target.value)}
+                aria-label="Filter distrik"
+                className="w-full sm:w-auto min-w-0 min-h-[42px] px-3 rounded-xl atlas-subtle text-sm font-medium atlas-text focus:outline-none focus:border-[var(--accent)]"
+              >
+                <option value="Semua">Semua Distrik ({allNpcs.length})</option>
+                {DISTRICTS.map((d) => (
+                  <option key={d.slug} value={d.slug}>
+                    {d.name} ({d.npcs.length})
+                  </option>
+                ))}
+              </select>
 
-            <button
-              type="button"
-              onClick={() => setVipOnly((v) => !v)}
-              className={`min-h-[42px] px-3.5 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 shrink-0 transition ${
-                vipOnly
-                  ? 'atlas-btn-accent'
-                  : 'atlas-subtle atlas-text-2 hover:text-[var(--text-primary)]'
-              }`}
-            >
-              <Crown className="w-4 h-4" strokeWidth={1.75} />
-              <span>VIP Saja</span>
-            </button>
+              <button
+                type="button"
+                onClick={() => setVipOnly((v) => !v)}
+                className={`min-h-[42px] px-3.5 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 shrink-0 transition ${
+                  vipOnly
+                    ? 'atlas-btn-accent'
+                    : 'atlas-subtle atlas-text-2 hover:text-[var(--text-primary)]'
+                }`}
+              >
+                <Crown className="w-4 h-4" strokeWidth={1.75} />
+                <span>VIP</span>
+              </button>
+            </div>
           </div>
 
           <div className="text-xs atlas-muted">
             Menampilkan <strong className="atlas-text">{filteredNpcs.length}</strong> dari {allNpcs.length} pelanggan Hyland Point.
           </div>
 
-          <div className="grid md:grid-cols-2 gap-3">
-            {filteredNpcs.map((npc) => (
-              <div
-                key={`${npc.districtSlug}-${npc.name}`}
-                className={`p-4 rounded-2xl atlas-surface flex flex-col justify-between gap-3 ${
-                  npc.isVip ? 'border-[var(--accent-border)]' : ''
-                }`}
-              >
-                <div className="space-y-2.5">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <h3 className="font-display font-bold text-base atlas-text">{npc.name}</h3>
-                        {npc.isVip && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold atlas-pill-accent">
-                            <Crown className="w-3 h-3" strokeWidth={1.75} />
-                            VIP
-                          </span>
-                        )}
-                      </div>
-                      <Link
-                        to={`/atlas/districts/${npc.districtSlug}`}
-                        className="inline-flex items-center gap-1 text-xs text-[var(--accent)] hover:underline mt-0.5"
-                      >
-                        <span>{npc.districtName}</span>
-                        <ExternalLink className="w-3 h-3" strokeWidth={1.75} />
-                      </Link>
-                    </div>
-
-                    <div className="text-right shrink-0">
-                      <div className="font-mono text-xs font-bold tabular-nums text-[var(--profit)]">
-                        {npc.dailyBudget}
-                      </div>
-                      <div className="text-[11px] atlas-muted">Min: {npc.minQuality}</div>
-                    </div>
-                  </div>
-
-                  {/* 3 Favorite Effects */}
-                  <div className="flex flex-wrap gap-1.5">
-                    {npc.favorites.map((fav) => {
-                      const mult = EFFECTS[fav]?.mult ?? 0;
-                      return (
-                        <span
-                          key={fav}
-                          className="px-2 py-0.5 rounded-md text-xs font-semibold atlas-elevated atlas-text"
+          {filteredNpcs.length === 0 ? (
+            <div className="p-8 rounded-2xl atlas-surface text-center text-sm atlas-muted">
+              Tidak ada NPC yang cocok dengan pencarian &ldquo;{npcSearch}&rdquo;.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 min-w-0">
+              {filteredNpcs.map((npc) => (
+                <div
+                  key={`${npc.districtSlug}-${npc.name}`}
+                  className={`p-4 rounded-2xl atlas-surface flex flex-col justify-between gap-3 min-w-0 overflow-hidden ${
+                    npc.isVip ? 'border-[var(--accent-border)]' : ''
+                  }`}
+                >
+                  <div className="space-y-2.5 min-w-0">
+                    <div className="flex flex-wrap items-start justify-between gap-2 min-w-0">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <h3 className="font-display font-bold text-base atlas-text break-words">
+                            {npc.name}
+                          </h3>
+                          {npc.isVip && (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold atlas-pill-accent shrink-0">
+                              <Crown className="w-3 h-3" strokeWidth={1.75} />
+                              VIP
+                            </span>
+                          )}
+                        </div>
+                        <Link
+                          to={`/atlas/districts/${npc.districtSlug}`}
+                          className="inline-flex items-center gap-1 text-xs text-[var(--accent)] hover:underline mt-0.5"
                         >
-                          {fav}{' '}
-                          <span className="font-mono text-[10px] text-[var(--accent)]">
-                            +{Math.round(mult * 100)}%
+                          <span>{npc.districtName}</span>
+                          <ExternalLink className="w-3 h-3 shrink-0" strokeWidth={1.75} />
+                        </Link>
+                      </div>
+
+                      <div className="sm:text-right shrink-0">
+                        <div className="font-mono text-xs font-bold tabular-nums text-[var(--profit)] whitespace-nowrap">
+                          {npc.dailyBudget}
+                        </div>
+                        <div className="text-[11px] atlas-muted whitespace-nowrap">
+                          Min: {npc.minQuality}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* 3 Favorite Effects */}
+                    <div className="flex flex-wrap gap-1.5 min-w-0">
+                      {npc.favorites.map((fav) => {
+                        const mult = EFFECTS[fav]?.mult ?? 0;
+                        return (
+                          <span
+                            key={fav}
+                            className="px-2 py-0.5 rounded-md text-xs font-semibold atlas-elevated atlas-text max-w-full"
+                          >
+                            {fav}{' '}
+                            <span className="font-mono text-[10px] text-[var(--accent)]">
+                              +{Math.round(mult * 100)}%
+                            </span>
                           </span>
-                        </span>
-                      );
-                    })}
+                        );
+                      })}
+                    </div>
+
+                    <p className="text-xs sm:text-[13px] atlas-text-2 leading-relaxed break-words">
+                      {npc.personality}
+                    </p>
+
+                    <div className="text-xs atlas-muted flex items-start gap-1.5 min-w-0">
+                      <MapPin className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[var(--accent)]" strokeWidth={1.75} />
+                      <span className="break-words min-w-0">{npc.hangout}</span>
+                    </div>
                   </div>
 
-                  <p className="text-xs atlas-text-2 leading-relaxed">{npc.personality}</p>
-
-                  <div className="text-xs atlas-muted flex items-start gap-1.5">
-                    <MapPin className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[var(--accent)]" strokeWidth={1.75} />
-                    <span>{npc.hangout}</span>
+                  <div className="pt-2.5 border-t border-[var(--border-hairline)] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 min-w-0">
+                    <span className="text-[11px] sm:text-xs atlas-text-2 leading-relaxed break-words min-w-0 flex-1">
+                      {npc.dealerNote}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSolverPreset([...npc.favorites], npc.name);
+                        navigate('/play/lab?tab=solver');
+                      }}
+                      className="w-full sm:w-auto min-h-[40px] px-3.5 rounded-xl atlas-btn-accent text-xs font-semibold inline-flex items-center justify-center gap-1.5 shrink-0 transition"
+                    >
+                      <Sparkles className="w-3.5 h-3.5" strokeWidth={1.75} />
+                      <span>Cocokkan di Solver</span>
+                    </button>
                   </div>
                 </div>
-
-                <div className="pt-2.5 border-t border-[var(--border-hairline)] flex items-center justify-between gap-2">
-                  <span className="text-[11px] atlas-text-2 truncate">{npc.dealerNote}</span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSolverPreset([...npc.favorites], npc.name);
-                      navigate('/play/lab?tab=solver');
-                    }}
-                    className="min-h-[38px] px-3 rounded-xl atlas-btn-accent text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 transition"
-                  >
-                    <Sparkles className="w-3.5 h-3.5" strokeWidth={1.75} />
-                    <span>Cocokkan di Solver</span>
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
     </div>

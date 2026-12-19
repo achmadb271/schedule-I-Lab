@@ -21,9 +21,9 @@ export function TopHeader() {
 
   return (
     <header className="sticky top-0 z-40 h-14 sm:h-16 bg-[var(--bg-surface)]/95 backdrop-blur-md border-b border-[var(--border-hairline)]">
-      <div className="max-w-7xl mx-auto h-full px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4">
+      <div className="max-w-7xl mx-auto h-full px-2.5 sm:px-6 flex items-center justify-between gap-1.5 sm:gap-4 min-w-0">
         {/* Brand + Mode Switcher */}
-        <div className="flex items-center gap-2.5 sm:gap-5 min-w-0">
+        <div className="flex items-center gap-1.5 sm:gap-5 min-w-0">
           <Link
             to="/atlas"
             className="flex items-center gap-2.5 shrink-0 group focus:outline-none"
@@ -49,7 +49,7 @@ export function TopHeader() {
               role="tab"
               aria-selected={!isPlay}
               onClick={() => navigate('/atlas')}
-              className={`px-3 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 ${
+              className={`px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 ${
                 !isPlay
                   ? 'atlas-btn-accent shadow-xs'
                   : 'atlas-text-2 hover:text-[var(--text-primary)]'
@@ -62,7 +62,7 @@ export function TopHeader() {
               role="tab"
               aria-selected={isPlay}
               onClick={() => navigate('/play/lab')}
-              className={`px-3 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 ${
+              className={`px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 ${
                 isPlay
                   ? 'atlas-btn-accent shadow-xs'
                   : 'atlas-text-2 hover:text-[var(--text-primary)]'
@@ -75,10 +75,10 @@ export function TopHeader() {
         </div>
 
         {/* Right Controls: Search, Theme Toggle, Unified Settings */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
           <button
             onClick={() => setCommandPaletteOpen(true)}
-            className="h-9 px-2.5 sm:px-3.5 rounded-xl atlas-subtle hover:border-[var(--border-strong)] transition flex items-center gap-2 text-sm atlas-text-2"
+            className="h-8 sm:h-9 px-2 sm:px-3.5 rounded-xl atlas-subtle hover:border-[var(--border-strong)] transition flex items-center gap-2 text-sm atlas-text-2"
             aria-label="Cari di Atlas & Play"
           >
             <Search className="w-4 h-4 shrink-0" strokeWidth={1.75} />
@@ -90,7 +90,7 @@ export function TopHeader() {
 
           <button
             onClick={toggleColorMode}
-            className="h-9 w-9 rounded-xl atlas-subtle hover:border-[var(--border-strong)] transition flex items-center justify-center atlas-text-2 hover:text-[var(--text-primary)]"
+            className="h-8 w-8 sm:h-9 sm:w-9 rounded-xl atlas-subtle hover:border-[var(--border-strong)] transition flex items-center justify-center atlas-text-2 hover:text-[var(--text-primary)]"
             title={colorMode === 'dark' ? 'Ganti ke Light Mode (Paper)' : 'Ganti ke Dark Mode (Obsidian)'}
             aria-label="Ganti Tema Terang/Gelap"
           >
@@ -103,7 +103,7 @@ export function TopHeader() {
 
           <button
             onClick={() => openSettings('general')}
-            className="h-9 px-2.5 sm:px-3 rounded-xl atlas-subtle hover:border-[var(--border-strong)] transition flex items-center gap-1.5 text-xs font-semibold atlas-text-2 hover:text-[var(--text-primary)]"
+            className="h-8 sm:h-9 px-2 sm:px-3 rounded-xl atlas-subtle hover:border-[var(--border-strong)] transition flex items-center gap-1.5 text-xs font-semibold atlas-text-2 hover:text-[var(--text-primary)]"
             aria-label="Pengaturan"
           >
             <Settings className="w-4 h-4" strokeWidth={1.75} />

@@ -618,7 +618,67 @@ export function AtlasArticlePage() {
                 </span>
               </div>
 
-              <div className="atlas-surface rounded-xl overflow-hidden">
+              {/* Mobile card list */}
+              <div className="md:hidden atlas-surface rounded-xl divide-y divide-[var(--border-hairline)] overflow-hidden">
+                {reactionEntries.map(([fromName, toName]) => {
+                  const fromEff = EFFECTS[fromName];
+                  const toEff = EFFECTS[toName];
+                  const deltaPct = Math.round(((toEff?.mult ?? 0) - (fromEff?.mult ?? 0)) * 100);
+                  return (
+                    <div key={`${fromName}-${toName}`} className="p-3.5 space-y-1.5 min-w-0">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+                        {fromEff ? (
+                          <Link
+                            to={`/atlas/effects/${fromEff.slug}`}
+                            className="font-medium atlas-text hover:text-[var(--accent)] hover:underline"
+                          >
+                            {fromEff.name}{' '}
+                            <span className="font-mono text-xs atlas-muted">
+                              (+{Math.round(fromEff.mult * 100)}%)
+                            </span>
+                          </Link>
+                        ) : (
+                          <span>{fromName}</span>
+                        )}
+                        <ArrowRight className="w-3.5 h-3.5 atlas-muted shrink-0" strokeWidth={1.75} />
+                        {toEff ? (
+                          <Link
+                            to={`/atlas/effects/${toEff.slug}`}
+                            className="inline-flex items-center gap-1 font-semibold text-[var(--accent)] hover:underline"
+                          >
+                            <span>{toEff.name}</span>
+                            <span className="font-mono text-xs atlas-muted">
+                              (+{Math.round(toEff.mult * 100)}%)
+                            </span>
+                            {toEff.danger && (
+                              <AlertTriangle className="w-3.5 h-3.5 text-[var(--danger)] shrink-0" strokeWidth={2} />
+                            )}
+                          </Link>
+                        ) : (
+                          <span className="font-semibold text-[var(--accent)]">{toName}</span>
+                        )}
+                      </div>
+                      <div className="text-xs font-mono font-bold tabular-nums">
+                        <span className="atlas-muted font-normal">Δ Pengali: </span>
+                        <span
+                          className={
+                            deltaPct > 0
+                              ? 'text-[var(--profit)]'
+                              : deltaPct < 0
+                                ? 'text-[var(--danger)]'
+                                : 'atlas-muted'
+                          }
+                        >
+                          {deltaPct > 0 ? `+${deltaPct}%` : `${deltaPct}%`}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Desktop table */}
+              <div className="hidden md:block atlas-surface rounded-xl overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse min-w-[460px]">
                     <thead>
@@ -925,9 +985,42 @@ export function AtlasArticlePage() {
                   Tidak ada mutasi yang menghasilkan {eff.name} secara tidak langsung.
                 </p>
               ) : (
-                <div className="atlas-surface rounded-xl overflow-hidden">
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left border-collapse min-w-[460px]">
+                <>
+                  {/* Mobile card list */}
+                  <div className="md:hidden atlas-surface rounded-xl divide-y divide-[var(--border-hairline)] overflow-hidden">
+                    {effectReversePaths.incoming.map((row) => (
+                      <div
+                        key={`${row.from}-${row.ingredient}`}
+                        className="p-3.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm min-w-0"
+                      >
+                        <Link
+                          to={`/atlas/effects/${row.fromSlug}`}
+                          className="font-medium atlas-text hover:text-[var(--accent)] hover:underline"
+                        >
+                          {row.from}{' '}
+                          <span className="font-mono text-xs atlas-muted">
+                            (+{Math.round(row.fromMult * 100)}%)
+                          </span>
+                        </Link>
+                        <span className="font-mono text-xs atlas-muted">+</span>
+                        <Link
+                          to={`/atlas/ingredients/${row.ingSlug}`}
+                          className="font-semibold text-[var(--accent)] hover:underline"
+                        >
+                          {row.ingredient}
+                        </Link>
+                        <span className="font-mono text-xs atlas-muted">(${row.ingCost})</span>
+                        <span className="text-xs font-semibold atlas-text whitespace-nowrap">
+                          → {eff.name}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Desktop table */}
+                  <div className="hidden md:block atlas-surface rounded-xl overflow-hidden">
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left border-collapse min-w-[460px]">
                       <thead>
                         <tr className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[11px] font-mono uppercase tracking-wider atlas-muted">
                           <th className="py-3 px-4 font-semibold">Efek Sebelumnya</th>
@@ -972,6 +1065,7 @@ export function AtlasArticlePage() {
                     </table>
                   </div>
                 </div>
+                </>
               )}
             </section>
 
@@ -987,7 +1081,36 @@ export function AtlasArticlePage() {
                   </span>
                 </div>
 
-                <div className="atlas-surface rounded-xl overflow-hidden">
+                {/* Mobile card list */}
+                <div className="md:hidden atlas-surface rounded-xl divide-y divide-[var(--border-hairline)] overflow-hidden">
+                  {effectReversePaths.outgoing.map((row) => (
+                    <div
+                      key={`${row.ingredient}-${row.to}`}
+                      className="p-3.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm min-w-0"
+                    >
+                      <Link
+                        to={`/atlas/ingredients/${row.ingSlug}`}
+                        className="font-medium atlas-text hover:text-[var(--accent)] hover:underline"
+                      >
+                        {row.ingredient}
+                      </Link>
+                      <span className="font-mono text-xs atlas-muted">(${row.ingCost})</span>
+                      <ArrowRight className="w-3.5 h-3.5 atlas-muted shrink-0" strokeWidth={1.75} />
+                      <Link
+                        to={`/atlas/effects/${row.toSlug}`}
+                        className="font-semibold text-[var(--accent)] hover:underline"
+                      >
+                        {row.to}{' '}
+                        <span className="font-mono text-xs atlas-muted">
+                          (+{Math.round(row.toMult * 100)}%)
+                        </span>
+                      </Link>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Desktop table */}
+                <div className="hidden md:block atlas-surface rounded-xl overflow-hidden">
                   <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse min-w-[440px]">
                       <thead>
@@ -1792,7 +1915,44 @@ export function AtlasArticlePage() {
               <h2 className="font-display text-lg font-bold atlas-text">
                 Perbandingan 5 Bisnis Cuci Uang (Total $30.000/hari)
               </h2>
-              <div className="atlas-surface rounded-xl overflow-hidden">
+
+              {/* Mobile card list */}
+              <div className="md:hidden atlas-surface rounded-xl divide-y divide-[var(--border-hairline)] overflow-hidden">
+                {LAUNDERING_BUSINESSES.map((other) => {
+                  const isSelf = other.slug === biz.slug;
+                  return (
+                    <div
+                      key={other.slug}
+                      className={`p-3.5 flex items-center justify-between gap-3 min-w-0 ${isSelf ? 'bg-[var(--accent-soft)]' : ''}`}
+                    >
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <Link
+                            to={`/atlas/businesses/${other.slug}`}
+                            className={`text-sm font-semibold ${isSelf ? 'text-[var(--accent)]' : 'atlas-text hover:text-[var(--accent)]'}`}
+                          >
+                            {other.name}
+                          </Link>
+                          {other.patchBadge && (
+                            <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold atlas-pill-accent">
+                              {other.patchBadge}
+                            </span>
+                          )}
+                        </div>
+                        <div className="font-mono text-xs atlas-text-2 tabular-nums mt-0.5">
+                          Harga: ${other.price.toLocaleString('en-US')}
+                        </div>
+                      </div>
+                      <span className="font-mono text-xs font-bold text-[var(--profit)] whitespace-nowrap tabular-nums shrink-0">
+                        ${other.dailyLimit.toLocaleString('en-US')}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Desktop table */}
+              <div className="hidden md:block atlas-surface rounded-xl overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse min-w-[440px]">
                     <thead>
@@ -1972,7 +2132,45 @@ export function AtlasArticlePage() {
                 </div>
               </div>
 
-              <div className="atlas-surface rounded-xl overflow-hidden">
+              {/* Mobile card list */}
+              <div className="md:hidden atlas-surface rounded-xl divide-y divide-[var(--border-hairline)] overflow-hidden">
+                {visibleInventory.map((row) => (
+                  <div key={`${row.itemName}-${row.category}`} className="p-3.5 space-y-1.5 min-w-0">
+                    <div className="flex items-start justify-between gap-3 min-w-0">
+                      <div className="min-w-0">
+                        {row.to ? (
+                          <Link
+                            to={row.to}
+                            className="text-sm text-[var(--accent)] hover:underline inline-flex items-center gap-1 font-semibold break-words"
+                          >
+                            <span>{row.itemName}</span>
+                            <ArrowRight className="w-3 h-3 shrink-0" strokeWidth={1.75} />
+                          </Link>
+                        ) : (
+                          <span className="text-sm font-medium atlas-text break-words">{row.itemName}</span>
+                        )}
+                        <div className="text-xs atlas-text-2 mt-0.5">{row.category}</div>
+                      </div>
+                      <span className="font-mono text-xs font-semibold text-[var(--profit)] whitespace-nowrap tabular-nums shrink-0">
+                        {row.price}
+                      </span>
+                    </div>
+                    {(row.unlockRank || row.note) && (
+                      <div className="text-xs atlas-muted break-words">
+                        {[row.unlockRank, row.note].filter(Boolean).join(' · ')}
+                      </div>
+                    )}
+                  </div>
+                ))}
+                {visibleInventory.length === 0 && (
+                  <div className="py-8 px-4 text-center text-sm atlas-muted">
+                    Tidak ada item yang cocok dengan &ldquo;{shopQuery}&rdquo;.
+                  </div>
+                )}
+              </div>
+
+              {/* Desktop table */}
+              <div className="hidden md:block atlas-surface rounded-xl overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse min-w-[540px]">
                     <thead>
@@ -2070,7 +2268,26 @@ export function AtlasArticlePage() {
           <div className="space-y-8 min-w-0">
             <section className="space-y-3">
               <h2 className="font-display text-lg font-bold atlas-text">Daftar Harga Pasokan</h2>
-              <div className="atlas-surface rounded-xl overflow-hidden">
+
+              {/* Mobile card list */}
+              <div className="md:hidden atlas-surface rounded-xl divide-y divide-[var(--border-hairline)] overflow-hidden">
+                {sup.supplies.map((row) => (
+                  <div key={row.name} className="p-3.5 space-y-1 min-w-0">
+                    <div className="flex items-start justify-between gap-3 min-w-0">
+                      <span className="text-sm font-semibold atlas-text break-words">{row.name}</span>
+                      <span className="font-mono text-xs font-bold text-[var(--profit)] whitespace-nowrap shrink-0">
+                        {row.price}
+                      </span>
+                    </div>
+                    {row.note && (
+                      <p className="text-xs atlas-text-2 break-words">{row.note}</p>
+                    )}
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop table */}
+              <div className="hidden md:block atlas-surface rounded-xl overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse min-w-[440px]">
                     <thead>

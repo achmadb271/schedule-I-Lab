@@ -17,10 +17,10 @@ import { PlayOpsPage } from './features/play/PlayOpsPage';
 export function App() {
   return (
     <BrowserRouter>
-      <div className="min-h-screen flex flex-col atlas-canvas">
+      <div className="min-h-screen w-full max-w-full overflow-x-clip flex flex-col atlas-canvas">
         <TopHeader />
 
-        <div className="flex-1 flex flex-col">
+        <div className="flex-1 flex flex-col min-w-0">
           <Routes>
             <Route path="/" element={<Navigate to="/atlas" replace />} />
 

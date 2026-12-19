@@ -417,7 +417,73 @@ export function AtlasSectionPage() {
               </span>
             </div>
 
-            <div className="atlas-surface rounded-xl overflow-hidden">
+            {/* Mobile Stacked Cards */}
+            <div className="md:hidden space-y-3">
+              {filteredRanks.map((r) => {
+                const isCurrent = profile.currentRankId === r.id;
+                return (
+                  <div
+                    key={r.id}
+                    className={`atlas-surface rounded-xl p-4 space-y-3 ${
+                      isCurrent ? 'border-[var(--accent-border)] bg-[var(--accent-soft)]' : ''
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-mono text-xs atlas-muted tabular-nums">
+                            #{String(r.order).padStart(2, '0')}
+                          </span>
+                          <h3 className="font-display font-bold text-base atlas-text">
+                            {r.name}
+                          </h3>
+                          <span className="text-[11px] font-mono atlas-muted">
+                            Tier {r.tiers}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-3 mt-1 text-xs font-mono tabular-nums flex-wrap">
+                          <span className="atlas-text-2">{r.xpRange}</span>
+                          <span className="font-semibold text-[var(--profit)]">
+                            Spend {r.spendMultiplier}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <ul className="space-y-1.5 text-xs sm:text-[13px] atlas-text-2 border-t border-[var(--border-hairline)] pt-2.5">
+                      {r.unlocks.map((u) => (
+                        <li key={u} className="leading-snug flex items-start gap-2">
+                          <span className="atlas-muted shrink-0">·</span>
+                          <span>{u}</span>
+                        </li>
+                      ))}
+                    </ul>
+
+                    {isCurrent ? (
+                      <div className="w-full inline-flex items-center justify-center gap-1.5 px-3 min-h-[40px] rounded-lg atlas-pill-accent text-xs font-semibold">
+                        <Check className="w-3.5 h-3.5" strokeWidth={2} />
+                        <span>Rank Saya Saat Ini</span>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setCurrentRank(r.id)}
+                        className="w-full inline-flex items-center justify-center px-3 min-h-[40px] rounded-lg atlas-subtle hover:border-[var(--accent-border)] hover:text-[var(--accent)] text-xs font-semibold atlas-text-2 transition"
+                      >
+                        Set sebagai Rank Saya
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+              {filteredRanks.length === 0 && (
+                <div className="atlas-surface rounded-xl py-8 text-center text-sm atlas-muted">
+                  Tidak ada rank yang cocok dengan filter &ldquo;{query}&rdquo;.
+                </div>
+              )}
+            </div>
+
+            <div className="hidden md:block atlas-surface rounded-xl overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse min-w-[680px]">
                   <thead>
@@ -579,7 +645,53 @@ export function AtlasSectionPage() {
               <span className="text-xs font-mono atlas-muted">{filteredProducts.length} / {BASE_PRODUCTS.length}</span>
             </div>
 
-            <div className="atlas-surface rounded-xl overflow-hidden">
+            {/* Mobile Product List */}
+            <div className="md:hidden atlas-surface rounded-xl divide-y divide-[var(--border-hairline)]">
+              {filteredProducts.map((p) => {
+                const catMeta = CATEGORY_META[p.category];
+                const initEff = p.initialEffect ? EFFECTS[p.initialEffect] : null;
+                return (
+                  <Link
+                    key={p.slug}
+                    to={`/atlas/products/${p.slug}`}
+                    className="block p-4 space-y-2 hover:bg-[var(--bg-subtle)] transition"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <AssetImage slug={p.slug} label={p.name} boxClass="w-9 h-9 rounded-lg text-[11px]" />
+                        <div className="min-w-0">
+                          <div className="font-display font-bold text-sm atlas-text">{p.name}</div>
+                          <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
+                            <span className={`px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold ${catMeta.pillClass}`}>
+                              {catMeta.shortLabel}
+                            </span>
+                            <span className="text-[11px] atlas-muted">{p.unlockRank}</span>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="text-right shrink-0 font-mono tabular-nums">
+                        <div className="text-sm font-bold text-[var(--profit)]">${p.basePrice}</div>
+                        <div className="text-[11px] atlas-muted">Modal ${p.defaultProdCost}</div>
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-between text-xs gap-2 flex-wrap">
+                      <span className="atlas-text-2">
+                        Efek:{' '}
+                        <strong className={initEff ? 'text-[var(--accent)]' : 'atlas-muted'}>
+                          {initEff ? `${initEff.name} (+${Math.round(initEff.mult * 100)}%)` : 'Netral'}
+                        </strong>
+                      </span>
+                      <span className="atlas-muted">Adiksi: {p.addictiveness}</span>
+                    </div>
+                  </Link>
+                );
+              })}
+              {filteredProducts.length === 0 && (
+                <div className="py-8 text-center text-sm atlas-muted">Tidak ada produk yang cocok.</div>
+              )}
+            </div>
+
+            <div className="hidden md:block atlas-surface rounded-xl overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse min-w-[680px]">
                   <thead>
@@ -658,7 +770,41 @@ export function AtlasSectionPage() {
               <span className="text-xs font-mono atlas-muted">{filteredIngredients.length} / {INGREDIENTS.length}</span>
             </div>
 
-            <div className="atlas-surface rounded-xl overflow-hidden">
+            {/* Mobile Ingredient List */}
+            <div className="md:hidden atlas-surface rounded-xl divide-y divide-[var(--border-hairline)]">
+              {filteredIngredients.map((ing) => {
+                const baseEff = EFFECTS[ing.baseEffect];
+                const reactCount = Object.keys(ing.reactions).length;
+                return (
+                  <Link
+                    key={ing.slug}
+                    to={`/atlas/ingredients/${ing.slug}`}
+                    className="flex items-center justify-between gap-3 p-3.5 hover:bg-[var(--bg-subtle)] transition"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <AssetImage slug={ing.slug} label={ing.name} boxClass="w-9 h-9 rounded-lg text-[11px]" />
+                      <div className="min-w-0">
+                        <div className="font-display font-bold text-sm atlas-text">{ing.name}</div>
+                        <div className="text-xs atlas-text-2 truncate">
+                          {baseEff ? `${baseEff.name} (+${Math.round(baseEff.mult * 100)}%)` : ing.baseEffect}
+                        </div>
+                        <div className="text-[11px] atlas-muted font-mono">
+                          {reactCount} reaksi · {ing.unlockRankLabel}
+                        </div>
+                      </div>
+                    </div>
+                    <span className="font-mono text-sm font-bold atlas-text tabular-nums shrink-0">
+                      ${ing.cost}
+                    </span>
+                  </Link>
+                );
+              })}
+              {filteredIngredients.length === 0 && (
+                <div className="py-8 text-center text-sm atlas-muted">Tidak ada bahan yang cocok.</div>
+              )}
+            </div>
+
+            <div className="hidden md:block atlas-surface rounded-xl overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse min-w-[620px]">
                   <thead>
@@ -756,7 +902,39 @@ export function AtlasSectionPage() {
               </div>
             </div>
 
-            <div className="atlas-surface rounded-xl overflow-hidden">
+            {/* Mobile Effects List */}
+            <div className="md:hidden atlas-surface rounded-xl divide-y divide-[var(--border-hairline)]">
+              {filteredEffects.map((e) => (
+                <Link
+                  key={e.slug}
+                  to={`/atlas/effects/${e.slug}`}
+                  className="block p-4 space-y-1.5 hover:bg-[var(--bg-subtle)] transition"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="inline-flex items-center gap-1.5 font-display font-bold text-sm atlas-text min-w-0">
+                      <span className="truncate">{e.name}</span>
+                      {e.danger && (
+                        <AlertTriangle className="w-3.5 h-3.5 text-[var(--danger)] shrink-0" strokeWidth={2} />
+                      )}
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <span className={`font-mono text-xs font-bold tabular-nums ${e.mult > 0 ? 'text-[var(--profit)]' : 'text-[var(--danger)]'}`}>
+                        +{Math.round(e.mult * 100)}%
+                      </span>
+                      <span className={`px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold ${tierPillClass(e.tier)}`}>
+                        {e.tier}
+                      </span>
+                    </div>
+                  </div>
+                  <p className="text-xs atlas-text-2 leading-relaxed">{e.desc}</p>
+                </Link>
+              ))}
+              {filteredEffects.length === 0 && (
+                <div className="py-8 text-center text-sm atlas-muted">Tidak ada efek yang cocok.</div>
+              )}
+            </div>
+
+            <div className="hidden md:block atlas-surface rounded-xl overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse min-w-[620px]">
                   <thead>
@@ -858,7 +1036,44 @@ export function AtlasSectionPage() {
                     <span className="text-xs font-mono atlas-muted">{items.length} item</span>
                   </div>
 
-                  <div className="atlas-surface rounded-xl overflow-hidden">
+                  {/* Mobile Equipment List */}
+                  <div className="md:hidden atlas-surface rounded-xl divide-y divide-[var(--border-hairline)]">
+                    {items.map((item) => (
+                      <Link
+                        key={item.slug}
+                        to={`/atlas/equipment/${item.slug}`}
+                        className="block p-3.5 space-y-2 hover:bg-[var(--bg-subtle)] transition"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex items-center gap-3 min-w-0">
+                            <AssetImage slug={item.slug} label={item.name} boxClass="w-9 h-9 rounded-lg text-[11px]" />
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                <span className="font-display font-bold text-sm atlas-text">{item.name}</span>
+                                {item.patchBadge && (
+                                  <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold atlas-pill-accent">
+                                    {item.patchBadge}
+                                  </span>
+                                )}
+                              </div>
+                              <div className="text-xs atlas-muted mt-0.5">
+                                {item.shopName} · {item.unlockRank}
+                              </div>
+                            </div>
+                          </div>
+                          <span className="font-mono text-xs font-bold atlas-text shrink-0 tabular-nums">
+                            {item.price}
+                          </span>
+                        </div>
+                        <p className="text-xs atlas-text-2 leading-relaxed">{item.summary}</p>
+                        <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-mono font-semibold ${paymentPillClass(item.payment)}`}>
+                          {item.payment}
+                        </span>
+                      </Link>
+                    ))}
+                  </div>
+
+                  <div className="hidden md:block atlas-surface rounded-xl overflow-hidden">
                     <div className="overflow-x-auto">
                       <table className="w-full text-left border-collapse min-w-[640px]">
                         <thead>
@@ -944,7 +1159,47 @@ export function AtlasSectionPage() {
                 </span>
               </div>
 
-              <div className="atlas-surface rounded-xl overflow-hidden">
+              {/* Mobile card list */}
+              <div className="md:hidden atlas-surface rounded-xl divide-y divide-[var(--border-hairline)] overflow-hidden">
+                {filteredVehicles.map((v) => (
+                  <Link
+                    key={v.slug}
+                    to={`/atlas/vehicles/${v.slug}`}
+                    className="block p-4 space-y-2.5 hover:bg-[var(--bg-subtle)] transition min-w-0"
+                  >
+                    <div className="flex items-start justify-between gap-3 min-w-0">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <AssetImage slug={v.slug} label={v.name} boxClass="w-9 h-9 rounded-lg text-[11px] shrink-0" />
+                        <div className="min-w-0">
+                          <div className="font-semibold text-sm atlas-text break-words">{v.name}</div>
+                          <div className="text-xs atlas-text-2">{v.kind}</div>
+                        </div>
+                      </div>
+                      <span className="font-mono text-xs font-semibold text-[var(--profit)] whitespace-nowrap tabular-nums shrink-0">
+                        {v.price}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+                      <span className="font-mono atlas-text tabular-nums">
+                        <span className="atlas-muted">Bagasi:</span>{' '}
+                        {v.slots > 0 ? `${v.slots} slot` : 'Tas Pribadi'}
+                      </span>
+                      <span className="atlas-text-2">
+                        <span className="atlas-muted">Speed:</span> {v.speedRating}
+                      </span>
+                      <span className="text-[var(--accent)] font-medium">{v.shopName}</span>
+                    </div>
+                  </Link>
+                ))}
+                {filteredVehicles.length === 0 && (
+                  <div className="py-8 px-4 text-center text-sm atlas-muted">
+                    Tidak ada kendaraan yang cocok.
+                  </div>
+                )}
+              </div>
+
+              {/* Desktop table */}
+              <div className="hidden md:block atlas-surface rounded-xl overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse min-w-[640px]">
                     <thead>
@@ -1015,7 +1270,50 @@ export function AtlasSectionPage() {
                 </span>
               </div>
 
-              <div className="atlas-surface rounded-xl overflow-hidden">
+              {/* Mobile card list */}
+              <div className="md:hidden atlas-surface rounded-xl divide-y divide-[var(--border-hairline)] overflow-hidden">
+                {filteredWeapons.map((w) => (
+                  <Link
+                    key={w.slug}
+                    to={`/atlas/weapons/${w.slug}`}
+                    className="block p-4 space-y-2.5 hover:bg-[var(--bg-subtle)] transition min-w-0"
+                  >
+                    <div className="flex items-start justify-between gap-3 min-w-0">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <AssetImage slug={w.slug} label={w.name} boxClass="w-9 h-9 rounded-lg text-[11px] shrink-0" />
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="font-semibold text-sm atlas-text break-words">{w.name}</span>
+                            {w.patchBadge && (
+                              <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold atlas-pill-accent">
+                                {w.patchBadge}
+                              </span>
+                            )}
+                          </div>
+                          <span className="inline-block mt-1 px-2 py-0.5 rounded text-[11px] font-mono atlas-subtle atlas-text-2">
+                            {w.kind}
+                          </span>
+                        </div>
+                      </div>
+                      <span className="font-mono text-xs font-semibold atlas-text whitespace-nowrap tabular-nums shrink-0">
+                        {w.price}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <span className="atlas-muted">{w.unlockRank}</span>
+                      <span className="text-[var(--accent)] font-medium">{w.shopName}</span>
+                    </div>
+                  </Link>
+                ))}
+                {filteredWeapons.length === 0 && (
+                  <div className="py-8 px-4 text-center text-sm atlas-muted">
+                    Tidak ada senjata yang cocok.
+                  </div>
+                )}
+              </div>
+
+              {/* Desktop table */}
+              <div className="hidden md:block atlas-surface rounded-xl overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse min-w-[600px]">
                     <thead>
@@ -1097,7 +1395,67 @@ export function AtlasSectionPage() {
               <span className="text-xs font-mono atlas-muted">{filteredDistricts.length} / {DISTRICTS.length}</span>
             </div>
 
-            <div className="atlas-surface rounded-xl overflow-hidden">
+            {/* Mobile card list */}
+            <div className="md:hidden atlas-surface rounded-xl divide-y divide-[var(--border-hairline)] overflow-hidden">
+              {filteredDistricts.map((d) => {
+                const vipCount = d.npcs.filter((n) => n.isVip).length;
+                return (
+                  <div key={d.slug} className="p-4 space-y-2.5 min-w-0">
+                    <div className="flex items-start justify-between gap-3 min-w-0">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-mono text-xs atlas-muted tabular-nums">0{d.order}</span>
+                          <Link
+                            to={`/atlas/districts/${d.slug}`}
+                            className="font-display text-base font-bold atlas-text hover:text-[var(--accent)] transition"
+                          >
+                            {d.name}
+                          </Link>
+                        </div>
+                        <p className="text-xs atlas-muted mt-1 leading-relaxed break-words">
+                          {d.summary}
+                        </p>
+                      </div>
+                      <span
+                        className={`px-2 py-0.5 rounded text-[11px] font-mono font-semibold shrink-0 ${qualityPillClass(d.minQuality)}`}
+                      >
+                        {d.minQuality}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs">
+                      <span className="font-mono tabular-nums">
+                        <span className="atlas-text font-semibold">{d.npcs.length} NPC</span>
+                        <span className="atlas-muted"> · {vipCount} VIP</span>
+                      </span>
+                      <span className="font-mono">
+                        {d.cartelThreshold === null ? (
+                          <span className="text-[var(--profit)] font-semibold">Bebas Cartel</span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 text-[var(--danger)] font-semibold">
+                            <ShieldAlert className="w-3.5 h-3.5" strokeWidth={1.75} />
+                            <span>&lt; {d.cartelThreshold} Influence</span>
+                          </span>
+                        )}
+                      </span>
+                      <Link
+                        to={`/atlas/dealers/${d.dealerSlug}`}
+                        className="font-semibold text-[var(--accent)] hover:underline"
+                      >
+                        Dealer: {d.dealerName}
+                      </Link>
+                    </div>
+                  </div>
+                );
+              })}
+              {filteredDistricts.length === 0 && (
+                <div className="py-8 px-4 text-center text-sm atlas-muted">
+                  Tidak ada distrik yang cocok.
+                </div>
+              )}
+            </div>
+
+            {/* Desktop table */}
+            <div className="hidden md:block atlas-surface rounded-xl overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse min-w-[640px]">
                   <thead>
@@ -1181,7 +1539,44 @@ export function AtlasSectionPage() {
               <span className="text-xs font-mono atlas-muted">{filteredProperties.length} / {PROPERTIES.length}</span>
             </div>
 
-            <div className="atlas-surface rounded-xl overflow-hidden">
+            {/* Mobile card list */}
+            <div className="md:hidden atlas-surface rounded-xl divide-y divide-[var(--border-hairline)] overflow-hidden">
+              {filteredProperties.map((p) => (
+                <div key={p.slug} className="p-4 space-y-2.5 min-w-0">
+                  <div className="flex items-start justify-between gap-3 min-w-0">
+                    <Link
+                      to={`/atlas/properties/${p.slug}`}
+                      className="flex items-center gap-3 min-w-0 group"
+                    >
+                      <AssetImage slug={p.slug} label={p.name} boxClass="w-9 h-9 rounded-lg text-[11px] shrink-0" />
+                      <div className="min-w-0">
+                        <div className="font-semibold text-sm atlas-text group-hover:text-[var(--accent)] transition break-words">
+                          {p.name}
+                        </div>
+                        <div className="text-xs text-[var(--accent)]">{p.districtName}</div>
+                      </div>
+                    </Link>
+                    <div className="text-right shrink-0">
+                      <div className="font-mono text-xs font-semibold atlas-text tabular-nums">{p.price}</div>
+                      <div className="text-[11px] atlas-muted">{p.payment}</div>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+                    <span className="font-mono atlas-text tabular-nums">{p.maxStaff} staf</span>
+                    <span className="font-mono atlas-text-2 tabular-nums">{p.loadingBays} bay</span>
+                    <span className="atlas-muted">{p.unlockRank}</span>
+                  </div>
+                </div>
+              ))}
+              {filteredProperties.length === 0 && (
+                <div className="py-8 px-4 text-center text-sm atlas-muted">
+                  Tidak ada properti yang cocok.
+                </div>
+              )}
+            </div>
+
+            {/* Desktop table */}
+            <div className="hidden md:block atlas-surface rounded-xl overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse min-w-[640px]">
                   <thead>
@@ -1258,7 +1653,51 @@ export function AtlasSectionPage() {
               </span>
             </div>
 
-            <div className="atlas-surface rounded-xl overflow-hidden">
+            {/* Mobile card list */}
+            <div className="md:hidden atlas-surface rounded-xl divide-y divide-[var(--border-hairline)] overflow-hidden">
+              {filteredBusinesses.map((b) => (
+                <div key={b.slug} className="p-4 space-y-2 min-w-0">
+                  <div className="flex items-start justify-between gap-3 min-w-0">
+                    <div className="min-w-0">
+                      <Link
+                        to={`/atlas/businesses/${b.slug}`}
+                        className="inline-flex items-center gap-1.5 flex-wrap font-semibold text-sm atlas-text hover:text-[var(--accent)] transition"
+                      >
+                        <span>{b.name}</span>
+                        {b.patchBadge && (
+                          <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold atlas-pill-accent">
+                            {b.patchBadge}
+                          </span>
+                        )}
+                      </Link>
+                      <div className="mt-0.5">
+                        <Link
+                          to={`/atlas/districts/${b.districtSlug}`}
+                          className="text-xs text-[var(--accent)] hover:underline"
+                        >
+                          {b.districtName}
+                        </Link>
+                      </div>
+                    </div>
+                    <span className="font-mono text-xs font-bold text-[var(--profit)] whitespace-nowrap tabular-nums shrink-0">
+                      ${b.dailyLimit.toLocaleString('en-US')} / hari
+                    </span>
+                  </div>
+                  <div className="text-xs font-mono atlas-muted tabular-nums">
+                    Harga Beli (Bank): <span className="atlas-text">${b.price.toLocaleString('en-US')}</span>
+                  </div>
+                </div>
+              ))}
+              <div className="p-4 bg-[var(--bg-subtle)] flex items-center justify-between gap-3 text-xs font-mono">
+                <span className="font-semibold atlas-text-2">Total Kapasitas (v0.4.7)</span>
+                <span className="font-bold text-[var(--profit)] whitespace-nowrap tabular-nums">
+                  ${totalLaunderingDaily.toLocaleString('en-US')} / hari
+                </span>
+              </div>
+            </div>
+
+            {/* Desktop table */}
+            <div className="hidden md:block atlas-surface rounded-xl overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse min-w-[560px]">
                   <thead>
@@ -1324,7 +1763,45 @@ export function AtlasSectionPage() {
               <span className="text-xs font-mono atlas-muted">{filteredShops.length} / {SHOPS.length}</span>
             </div>
 
-            <div className="atlas-surface rounded-xl overflow-hidden">
+            {/* Mobile card list */}
+            <div className="md:hidden atlas-surface rounded-xl divide-y divide-[var(--border-hairline)] overflow-hidden">
+              {filteredShops.map((s) => (
+                <Link
+                  key={s.slug}
+                  to={`/atlas/shops/${s.slug}`}
+                  className="block p-4 space-y-2 hover:bg-[var(--bg-subtle)] transition min-w-0"
+                >
+                  <div className="flex items-start justify-between gap-3 min-w-0">
+                    <div className="min-w-0">
+                      <div className="font-semibold text-sm atlas-text break-words">{s.name}</div>
+                      <div className="text-xs atlas-muted mt-0.5 break-words">{s.owner}</div>
+                    </div>
+                    <span
+                      className={`px-2 py-0.5 rounded text-[11px] font-mono font-semibold shrink-0 ${paymentPillClass(s.payment)}`}
+                    >
+                      {s.payment}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 atlas-text-2">
+                      <span>{s.districtName}</span>
+                      <span className="font-mono atlas-muted">{s.hours}</span>
+                    </div>
+                    <span className="font-mono text-[var(--accent)] font-semibold whitespace-nowrap">
+                      {s.inventory.length} item →
+                    </span>
+                  </div>
+                </Link>
+              ))}
+              {filteredShops.length === 0 && (
+                <div className="py-8 px-4 text-center text-sm atlas-muted">
+                  Tidak ada toko yang cocok.
+                </div>
+              )}
+            </div>
+
+            {/* Desktop table */}
+            <div className="hidden md:block atlas-surface rounded-xl overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse min-w-[660px]">
                   <thead>
@@ -1440,7 +1917,42 @@ export function AtlasSectionPage() {
               <span className="text-xs font-mono atlas-muted">{filteredDealers.length} / {DEALERS.length}</span>
             </div>
 
-            <div className="atlas-surface rounded-xl overflow-hidden">
+            {/* Mobile card list */}
+            <div className="md:hidden atlas-surface rounded-xl divide-y divide-[var(--border-hairline)] overflow-hidden">
+              {filteredDealers.map((d) => (
+                <div key={d.slug} className="p-4 space-y-2.5 min-w-0">
+                  <div className="flex items-start justify-between gap-3 min-w-0">
+                    <Link
+                      to={`/atlas/dealers/${d.slug}`}
+                      className="flex items-center gap-3 min-w-0 group"
+                    >
+                      <AssetImage slug={d.slug} label={d.name} boxClass="w-9 h-9 rounded-lg text-[11px] shrink-0" />
+                      <div className="min-w-0">
+                        <div className="font-semibold text-sm atlas-text group-hover:text-[var(--accent)] transition break-words">
+                          {d.name}
+                        </div>
+                        <div className="text-xs text-[var(--accent)]">{d.districtName}</div>
+                      </div>
+                    </Link>
+                    <span className="font-mono text-xs font-semibold atlas-text whitespace-nowrap tabular-nums shrink-0">
+                      {d.unlockCost}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="atlas-text-2 break-words min-w-0">{d.baseLocation}</span>
+                    <span className="font-mono atlas-muted tabular-nums shrink-0">Komisi {d.cutPercent}%</span>
+                  </div>
+                </div>
+              ))}
+              {filteredDealers.length === 0 && (
+                <div className="py-8 px-4 text-center text-sm atlas-muted">
+                  Tidak ada dealer yang cocok.
+                </div>
+              )}
+            </div>
+
+            {/* Desktop table */}
+            <div className="hidden md:block atlas-surface rounded-xl overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse min-w-[640px]">
                   <thead>
@@ -1505,7 +2017,38 @@ export function AtlasSectionPage() {
               <span className="text-xs font-mono atlas-muted">{filteredEmployees.length} / {EMPLOYEES.length}</span>
             </div>
 
-            <div className="atlas-surface rounded-xl overflow-hidden">
+            {/* Mobile card list */}
+            <div className="md:hidden atlas-surface rounded-xl divide-y divide-[var(--border-hairline)] overflow-hidden">
+              {filteredEmployees.map((emp) => (
+                <Link
+                  key={emp.slug}
+                  to={`/atlas/employees/${emp.slug}`}
+                  className="block p-4 space-y-2.5 hover:bg-[var(--bg-subtle)] transition min-w-0"
+                >
+                  <div className="flex items-start justify-between gap-3 min-w-0">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <AssetImage slug={emp.slug} label={emp.name} boxClass="w-9 h-9 rounded-lg text-[11px] shrink-0" />
+                      <span className="font-semibold text-sm atlas-text break-words">{emp.name}</span>
+                    </div>
+                    <span className="font-mono text-xs font-semibold text-[var(--accent)] whitespace-nowrap tabular-nums shrink-0">
+                      {emp.dailyWage}
+                    </span>
+                  </div>
+                  <div className="text-xs atlas-text-2 break-words">{emp.capacity}</div>
+                  <div className="text-xs font-mono atlas-muted tabular-nums">
+                    Biaya Rekrut: <span className="atlas-text">{emp.hireCost}</span>
+                  </div>
+                </Link>
+              ))}
+              {filteredEmployees.length === 0 && (
+                <div className="py-8 px-4 text-center text-sm atlas-muted">
+                  Tidak ada tipe karyawan yang cocok.
+                </div>
+              )}
+            </div>
+
+            {/* Desktop table */}
+            <div className="hidden md:block atlas-surface rounded-xl overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse min-w-[600px]">
                   <thead>
