@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { AssetImage } from '../../components/ui/AssetImage';
+import { Pagination, usePagination } from '../../components/ui/Pagination';
 import { EFFECTS } from '../../data/effects';
 import { INGREDIENTS } from '../../data/ingredients';
 import { BASE_PRODUCTS, CATEGORY_META, getBaseProduct } from '../../data/products';
@@ -99,6 +100,12 @@ export function PlayLabPage() {
       );
     });
   }, [ingSearch, filterLabByRank, profile.currentRankId]);
+
+  const ingredientsPager = usePagination(
+    visibleIngredients,
+    10,
+    `${ingSearch}-${filterLabByRank}-${profile.currentRankId}`
+  );
 
   return (
     <div className="space-y-4">
@@ -352,7 +359,7 @@ export function PlayLabPage() {
 
               {/* Section 2: 16 Gas-Mart Ingredients */}
               <section className="space-y-3">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div id="lab-ingredients-grid" className="scroll-mt-24 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                   <h2 className="font-display font-bold text-sm uppercase tracking-wider atlas-muted">
                     2. Tambah Bahan Gas-Mart ({visibleIngredients.length}/{INGREDIENTS.length})
                   </h2>
@@ -398,7 +405,7 @@ export function PlayLabPage() {
 
                 {/* 16 Ingredient Cards */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {visibleIngredients.map((ing) => {
+                  {ingredientsPager.pageItems.map((ing) => {
                     const preview = previewIngredientImpact(
                       base,
                       sim.effects,
@@ -490,6 +497,18 @@ export function PlayLabPage() {
                     );
                   })}
                 </div>
+
+                <Pagination
+                  page={ingredientsPager.page}
+                  totalPages={ingredientsPager.totalPages}
+                  totalItems={ingredientsPager.totalItems}
+                  pageSize={ingredientsPager.pageSize}
+                  startIndex={ingredientsPager.startIndex}
+                  endIndex={ingredientsPager.endIndex}
+                  onPageChange={ingredientsPager.setPage}
+                  itemLabel="bahan"
+                  scrollToId="lab-ingredients-grid"
+                />
               </section>
             </div>
 

@@ -21,6 +21,7 @@ import {
   X,
 } from 'lucide-react';
 import { AssetImage } from '../../components/ui/AssetImage';
+import { Paginated } from '../../components/ui/Pagination';
 import { BASE_PRODUCTS, CATEGORY_META, getBaseProduct } from '../../data/products';
 import { INGREDIENTS, getIngredientBySlug } from '../../data/ingredients';
 import { EFFECTS, getEffectBySlug } from '../../data/effects';
@@ -608,7 +609,7 @@ export function AtlasArticlePage() {
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_20rem] gap-8 items-start">
           <div className="space-y-8 min-w-0">
             {/* Full Mutation Table */}
-            <section className="space-y-3">
+            <section id="ingredient-reactions" className="scroll-mt-24 space-y-3">
               <div className="flex items-baseline justify-between gap-2">
                 <h2 className="font-display text-lg sm:text-xl font-bold atlas-text">
                   Tabel Mutasi {ing.name}
@@ -618,9 +619,18 @@ export function AtlasArticlePage() {
                 </span>
               </div>
 
+              <Paginated
+                items={reactionEntries}
+                pageSize={10}
+                resetKey={ing.slug}
+                itemLabel="reaksi"
+                scrollToId="ingredient-reactions"
+              >
+                {(pageReactions) => (
+                  <>
               {/* Mobile card list */}
               <div className="md:hidden atlas-surface rounded-xl divide-y divide-[var(--border-hairline)] overflow-hidden">
-                {reactionEntries.map(([fromName, toName]) => {
+                {pageReactions.map(([fromName, toName]) => {
                   const fromEff = EFFECTS[fromName];
                   const toEff = EFFECTS[toName];
                   const deltaPct = Math.round(((toEff?.mult ?? 0) - (fromEff?.mult ?? 0)) * 100);
@@ -690,7 +700,7 @@ export function AtlasArticlePage() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[var(--border-hairline)] text-sm">
-                      {reactionEntries.map(([fromName, toName]) => {
+                      {pageReactions.map(([fromName, toName]) => {
                         const fromEff = EFFECTS[fromName];
                         const toEff = EFFECTS[toName];
                         const deltaPct = Math.round(((toEff?.mult ?? 0) - (fromEff?.mult ?? 0)) * 100);
@@ -752,6 +762,9 @@ export function AtlasArticlePage() {
                   </table>
                 </div>
               </div>
+                  </>
+                )}
+              </Paginated>
             </section>
 
             {/* Curated Recipes using this Ingredient */}
@@ -970,7 +983,7 @@ export function AtlasArticlePage() {
             </section>
 
             {/* Reverse-Lookup Mutation Table (Incoming) */}
-            <section className="space-y-3">
+            <section id="effect-incoming" className="scroll-mt-24 space-y-3">
               <div className="flex items-baseline justify-between gap-2">
                 <h2 className="font-display text-lg sm:text-xl font-bold atlas-text">
                   Cara Mendapatkan {eff.name} (Reverse Lookup)
@@ -985,10 +998,18 @@ export function AtlasArticlePage() {
                   Tidak ada mutasi yang menghasilkan {eff.name} secara tidak langsung.
                 </p>
               ) : (
+                <Paginated
+                  items={effectReversePaths.incoming}
+                  pageSize={10}
+                  resetKey={eff.slug}
+                  itemLabel="jalur"
+                  scrollToId="effect-incoming"
+                >
+                  {(pageIncoming) => (
                 <>
                   {/* Mobile card list */}
                   <div className="md:hidden atlas-surface rounded-xl divide-y divide-[var(--border-hairline)] overflow-hidden">
-                    {effectReversePaths.incoming.map((row) => (
+                    {pageIncoming.map((row) => (
                       <div
                         key={`${row.from}-${row.ingredient}`}
                         className="p-3.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm min-w-0"
@@ -1030,7 +1051,7 @@ export function AtlasArticlePage() {
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-[var(--border-hairline)] text-sm">
-                        {effectReversePaths.incoming.map((row) => (
+                        {pageIncoming.map((row) => (
                           <tr
                             key={`${row.from}-${row.ingredient}`}
                             className="hover:bg-[var(--bg-subtle)] transition"
@@ -1066,12 +1087,14 @@ export function AtlasArticlePage() {
                   </div>
                 </div>
                 </>
+                  )}
+                </Paginated>
               )}
             </section>
 
             {/* Outgoing Mutations */}
             {effectReversePaths.outgoing.length > 0 && (
-              <section className="space-y-3">
+              <section id="effect-outgoing" className="scroll-mt-24 space-y-3">
                 <div className="flex items-baseline justify-between gap-2">
                   <h2 className="font-display text-lg font-bold atlas-text">
                     Mutasi Lanjutan dari {eff.name}
@@ -1081,9 +1104,18 @@ export function AtlasArticlePage() {
                   </span>
                 </div>
 
+                <Paginated
+                  items={effectReversePaths.outgoing}
+                  pageSize={10}
+                  resetKey={eff.slug}
+                  itemLabel="cabang"
+                  scrollToId="effect-outgoing"
+                >
+                  {(pageOutgoing) => (
+                    <>
                 {/* Mobile card list */}
                 <div className="md:hidden atlas-surface rounded-xl divide-y divide-[var(--border-hairline)] overflow-hidden">
-                  {effectReversePaths.outgoing.map((row) => (
+                  {pageOutgoing.map((row) => (
                     <div
                       key={`${row.ingredient}-${row.to}`}
                       className="p-3.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm min-w-0"
@@ -1121,7 +1153,7 @@ export function AtlasArticlePage() {
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-[var(--border-hairline)] text-sm">
-                        {effectReversePaths.outgoing.map((row) => (
+                        {pageOutgoing.map((row) => (
                           <tr
                             key={`${row.ingredient}-${row.to}`}
                             className="hover:bg-[var(--bg-subtle)] transition"
@@ -1155,28 +1187,41 @@ export function AtlasArticlePage() {
                     </table>
                   </div>
                 </div>
+                    </>
+                  )}
+                </Paginated>
               </section>
             )}
 
             {/* NPCs who prefer this effect */}
             {fanNpcs.length > 0 && (
-              <section className="space-y-3">
+              <section id="effect-fan-npcs" className="scroll-mt-24 space-y-3">
                 <h2 className="font-display text-lg font-bold atlas-text">
                   NPC Penggemar {eff.name} ({fanNpcs.length})
                 </h2>
-                <div className="flex flex-wrap gap-2">
-                  {fanNpcs.map((n) => (
-                    <Link
-                      key={`${n.districtSlug}-${n.name}`}
-                      to={`/atlas/districts/${n.districtSlug}`}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-lg atlas-surface hover:border-[var(--accent-border)] text-xs font-medium atlas-text transition"
-                    >
-                      {n.isVip && <Star className="w-3 h-3 text-[var(--accent)] fill-[var(--accent)]" />}
-                      <span>{n.name}</span>
-                      <span className="atlas-muted">· {n.districtName}</span>
-                    </Link>
-                  ))}
-                </div>
+                <Paginated
+                  items={fanNpcs}
+                  pageSize={10}
+                  resetKey={eff.slug}
+                  itemLabel="NPC"
+                  scrollToId="effect-fan-npcs"
+                >
+                  {(pageFans) => (
+                    <div className="flex flex-wrap gap-2">
+                      {pageFans.map((n) => (
+                        <Link
+                          key={`${n.districtSlug}-${n.name}`}
+                          to={`/atlas/districts/${n.districtSlug}`}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-lg atlas-surface hover:border-[var(--accent-border)] text-xs font-medium atlas-text transition"
+                        >
+                          {n.isVip && <Star className="w-3 h-3 text-[var(--accent)] fill-[var(--accent)]" />}
+                          <span>{n.name}</span>
+                          <span className="atlas-muted">· {n.districtName}</span>
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </Paginated>
               </section>
             )}
           </div>
@@ -1622,8 +1667,17 @@ export function AtlasArticlePage() {
               </div>
 
               {/* NPC Rows */}
-              <div className="atlas-surface rounded-xl divide-y divide-[var(--border-hairline)]">
-                {visibleNpcs.map((npc) => (
+              <div id="district-npcs" className="scroll-mt-24 space-y-2">
+                <Paginated
+                  items={visibleNpcs}
+                  pageSize={10}
+                  resetKey={`${district.slug}-${npcQuery}-${npcVipOnly}`}
+                  itemLabel="NPC"
+                  scrollToId="district-npcs"
+                >
+                  {(pageNpcs) => (
+                    <div className="atlas-surface rounded-xl divide-y divide-[var(--border-hairline)]">
+                      {pageNpcs.map((npc) => (
                   <div key={npc.name} className="p-4 sm:p-5 space-y-3">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="space-y-1 min-w-0">
@@ -1700,6 +1754,9 @@ export function AtlasArticlePage() {
                     Tidak ada NPC yang cocok dengan filter saat ini.
                   </div>
                 )}
+                    </div>
+                  )}
+                </Paginated>
               </div>
             </section>
           </div>
@@ -2132,9 +2189,19 @@ export function AtlasArticlePage() {
                 </div>
               </div>
 
+              <div id="shop-inventory" className="scroll-mt-24 space-y-2">
+                <Paginated
+                  items={visibleInventory}
+                  pageSize={10}
+                  resetKey={`${shop.slug}-${shopQuery}`}
+                  itemLabel="item"
+                  scrollToId="shop-inventory"
+                >
+                  {(pageInventory) => (
+                    <>
               {/* Mobile card list */}
               <div className="md:hidden atlas-surface rounded-xl divide-y divide-[var(--border-hairline)] overflow-hidden">
-                {visibleInventory.map((row) => (
+                {pageInventory.map((row) => (
                   <div key={`${row.itemName}-${row.category}`} className="p-3.5 space-y-1.5 min-w-0">
                     <div className="flex items-start justify-between gap-3 min-w-0">
                       <div className="min-w-0">
@@ -2182,7 +2249,7 @@ export function AtlasArticlePage() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[var(--border-hairline)] text-sm">
-                      {visibleInventory.map((row) => (
+                      {pageInventory.map((row) => (
                         <tr key={`${row.itemName}-${row.category}`} className="hover:bg-[var(--bg-subtle)] transition">
                           <td className="py-3 px-4 font-medium">
                             {row.to ? (
@@ -2216,6 +2283,10 @@ export function AtlasArticlePage() {
                     </tbody>
                   </table>
                 </div>
+              </div>
+                    </>
+                  )}
+                </Paginated>
               </div>
             </section>
 

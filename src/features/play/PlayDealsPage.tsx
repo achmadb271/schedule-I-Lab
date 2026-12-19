@@ -22,6 +22,7 @@ import {
   X,
 } from 'lucide-react';
 import { AssetImage } from '../../components/ui/AssetImage';
+import { Pagination, usePagination } from '../../components/ui/Pagination';
 import { EFFECTS } from '../../data/effects';
 import { CATEGORY_META, getBaseProduct } from '../../data/products';
 import { CURATED_RECIPES } from '../../data/systems';
@@ -199,6 +200,17 @@ export function PlayDealsPage() {
       );
     });
   }, [allNpcs, npcSearch, npcDistrict, vipOnly]);
+
+  const recipesPager = usePagination(
+    filteredRecipes,
+    10,
+    `${recipeCategory}-${recipeSearch}`
+  );
+  const npcsPager = usePagination(
+    filteredNpcs,
+    10,
+    `${npcDistrict}-${vipOnly}-${npcSearch}`
+  );
 
   const jumpToNego = (id: string) => {
     setNegoRecipeId(id);
@@ -417,7 +429,7 @@ export function PlayDealsPage() {
           </section>
 
           {/* Full Buku Resep */}
-          <section className="space-y-3">
+          <section id="buku-resep-list" className="scroll-mt-24 space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
               <h2 className="font-display font-bold text-base atlas-text">
                 Buku Resep ({filteredRecipes.length})
@@ -466,8 +478,20 @@ export function PlayDealsPage() {
             </div>
 
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
-              {filteredRecipes.map((rec) => renderRecipeCard(rec, false))}
+              {recipesPager.pageItems.map((rec) => renderRecipeCard(rec, false))}
             </div>
+
+            <Pagination
+              page={recipesPager.page}
+              totalPages={recipesPager.totalPages}
+              totalItems={recipesPager.totalItems}
+              pageSize={recipesPager.pageSize}
+              startIndex={recipesPager.startIndex}
+              endIndex={recipesPager.endIndex}
+              onPageChange={recipesPager.setPage}
+              itemLabel="resep"
+              scrollToId="buku-resep-list"
+            />
           </section>
         </div>
       )}
@@ -880,7 +904,7 @@ export function PlayDealsPage() {
             </div>
           </div>
 
-          <div className="text-xs atlas-muted">
+          <div id="cari-npc-list" className="scroll-mt-24 text-xs atlas-muted">
             Menampilkan <strong className="atlas-text">{filteredNpcs.length}</strong> dari {allNpcs.length} pelanggan Hyland Point.
           </div>
 
@@ -889,8 +913,9 @@ export function PlayDealsPage() {
               Tidak ada NPC yang cocok dengan pencarian &ldquo;{npcSearch}&rdquo;.
             </div>
           ) : (
+            <>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 min-w-0">
-              {filteredNpcs.map((npc) => (
+              {npcsPager.pageItems.map((npc) => (
                 <div
                   key={`${npc.districtSlug}-${npc.name}`}
                   className={`p-4 rounded-2xl atlas-surface flex flex-col justify-between gap-3 min-w-0 overflow-hidden ${
@@ -977,6 +1002,19 @@ export function PlayDealsPage() {
                 </div>
               ))}
             </div>
+
+            <Pagination
+              page={npcsPager.page}
+              totalPages={npcsPager.totalPages}
+              totalItems={npcsPager.totalItems}
+              pageSize={npcsPager.pageSize}
+              startIndex={npcsPager.startIndex}
+              endIndex={npcsPager.endIndex}
+              onPageChange={npcsPager.setPage}
+              itemLabel="NPC"
+              scrollToId="cari-npc-list"
+            />
+            </>
           )}
         </div>
       )}

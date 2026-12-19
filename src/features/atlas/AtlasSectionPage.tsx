@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { AssetImage } from '../../components/ui/AssetImage';
+import { Pagination, usePagination } from '../../components/ui/Pagination';
 import { BASE_PRODUCTS, CATEGORY_META } from '../../data/products';
 import { INGREDIENTS } from '../../data/ingredients';
 import { EFFECT_LIST, EFFECTS } from '../../data/effects';
@@ -121,6 +122,147 @@ const EQUIPMENT_GROUPS: EquipmentGroup[] = [
   'Lab & Packing',
   'Storage & Buildables',
 ];
+
+function EquipmentGroupSection({
+  group,
+  items,
+  resetKey,
+}: {
+  group: EquipmentGroup;
+  items: typeof EQUIPMENT_ITEMS;
+  resetKey: string;
+}) {
+  const pager = usePagination(items, 10, resetKey);
+  const sectionDomId = `equip-group-${group.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+
+  return (
+    <section id={sectionDomId} className="scroll-mt-24 space-y-3">
+      <div className="flex items-baseline justify-between gap-2">
+        <h2 className="font-display text-lg sm:text-xl font-bold atlas-text">{group}</h2>
+        <span className="text-xs font-mono atlas-muted">{items.length} item</span>
+      </div>
+
+      {/* Mobile Equipment List */}
+      <div className="md:hidden atlas-surface rounded-xl divide-y divide-[var(--border-hairline)]">
+        {pager.pageItems.map((item) => (
+          <Link
+            key={item.slug}
+            to={`/atlas/equipment/${item.slug}`}
+            className="block p-3.5 space-y-2 hover:bg-[var(--bg-subtle)] transition"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-3 min-w-0">
+                <AssetImage slug={item.slug} label={item.name} boxClass="w-9 h-9 rounded-lg text-[11px]" />
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className="font-display font-bold text-sm atlas-text">{item.name}</span>
+                    {item.patchBadge && (
+                      <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold atlas-pill-accent">
+                        {item.patchBadge}
+                      </span>
+                    )}
+                  </div>
+                  <div className="text-xs atlas-muted mt-0.5">
+                    {item.shopName} · {item.unlockRank}
+                  </div>
+                </div>
+              </div>
+              <span className="font-mono text-xs font-bold atlas-text shrink-0 tabular-nums">
+                {item.price}
+              </span>
+            </div>
+            <p className="text-xs atlas-text-2 leading-relaxed">{item.summary}</p>
+            <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-mono font-semibold ${paymentPillClass(item.payment)}`}>
+              {item.payment}
+            </span>
+          </Link>
+        ))}
+      </div>
+
+      <div className="hidden md:block atlas-surface rounded-xl overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse min-w-[640px]">
+            <thead>
+              <tr className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[11px] font-mono uppercase tracking-wider atlas-muted">
+                <th className="py-3 px-4 font-semibold">Peralatan</th>
+                <th className="py-3 px-4 font-semibold">Harga</th>
+                <th className="py-3 px-4 font-semibold">Toko</th>
+                <th className="py-3 px-4 font-semibold">Bayar</th>
+                <th className="py-3 px-4 font-semibold">Unlock</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[var(--border-hairline)] text-sm">
+              {pager.pageItems.map((item) => (
+                <tr key={item.slug} className="hover:bg-[var(--bg-subtle)] transition">
+                  <td className="py-3 px-4">
+                    <Link
+                      to={`/atlas/equipment/${item.slug}`}
+                      className="inline-flex items-center gap-3 group"
+                    >
+                      <AssetImage
+                        slug={item.slug}
+                        label={item.name}
+                        boxClass="w-8 h-8 rounded-lg text-[11px]"
+                      />
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-semibold atlas-text group-hover:text-[var(--accent)] transition">
+                            {item.name}
+                          </span>
+                          {item.patchBadge && (
+                            <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold atlas-pill-accent">
+                              {item.patchBadge}
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-xs atlas-muted line-clamp-1 mt-0.5">
+                          {item.summary}
+                        </div>
+                      </div>
+                    </Link>
+                  </td>
+                  <td className="py-3 px-4 font-mono text-xs font-semibold atlas-text whitespace-nowrap tabular-nums">
+                    {item.price}
+                  </td>
+                  <td className="py-3 px-4 text-xs whitespace-nowrap">
+                    <Link
+                      to={`/atlas/shops/${item.shopSlug}`}
+                      className="text-[var(--accent)] hover:underline"
+                    >
+                      {item.shopName}
+                    </Link>
+                  </td>
+                  <td className="py-3 px-4 whitespace-nowrap">
+                    <span
+                      className={`px-2 py-0.5 rounded text-[11px] font-mono font-semibold ${paymentPillClass(item.payment)}`}
+                    >
+                      {item.payment}
+                    </span>
+                  </td>
+                  <td className="py-3 px-4 text-xs atlas-muted whitespace-nowrap">
+                    {item.unlockRank}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <Pagination
+        page={pager.page}
+        totalPages={pager.totalPages}
+        totalItems={pager.totalItems}
+        pageSize={pager.pageSize}
+        startIndex={pager.startIndex}
+        endIndex={pager.endIndex}
+        onPageChange={pager.setPage}
+        itemLabel={`alat ${group}`}
+        scrollToId={sectionDomId}
+      />
+    </section>
+  );
+}
 
 export function AtlasSectionPage() {
   const { sectionId } = useParams<{ sectionId: string }>();
@@ -308,6 +450,10 @@ export function AtlasSectionPage() {
     [q]
   );
 
+  const ranksPager = usePagination(filteredRanks, 10, `${sectionId}-${q}`);
+  const ingredientsPager = usePagination(filteredIngredients, 10, `${sectionId}-${q}`);
+  const effectsPager = usePagination(filteredEffects, 10, `${sectionId}-${q}-${effectTierFilter}`);
+
   if (!meta) {
     return (
       <div className="max-w-xl py-12 space-y-4">
@@ -419,7 +565,7 @@ export function AtlasSectionPage() {
 
             {/* Mobile Stacked Cards */}
             <div className="md:hidden space-y-3">
-              {filteredRanks.map((r) => {
+              {ranksPager.pageItems.map((r) => {
                 const isCurrent = profile.currentRankId === r.id;
                 return (
                   <div
@@ -497,7 +643,7 @@ export function AtlasSectionPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--border-hairline)] text-sm">
-                    {filteredRanks.map((r) => {
+                    {ranksPager.pageItems.map((r) => {
                       const isCurrent = profile.currentRankId === r.id;
                       return (
                         <tr
@@ -556,6 +702,18 @@ export function AtlasSectionPage() {
                 </table>
               </div>
             </div>
+
+            <Pagination
+              page={ranksPager.page}
+              totalPages={ranksPager.totalPages}
+              totalItems={ranksPager.totalItems}
+              pageSize={ranksPager.pageSize}
+              startIndex={ranksPager.startIndex}
+              endIndex={ranksPager.endIndex}
+              onPageChange={ranksPager.setPage}
+              itemLabel="rank"
+              scrollToId="ranks-table"
+            />
           </section>
 
           {/* Patch Timeline */}
@@ -772,7 +930,7 @@ export function AtlasSectionPage() {
 
             {/* Mobile Ingredient List */}
             <div className="md:hidden atlas-surface rounded-xl divide-y divide-[var(--border-hairline)]">
-              {filteredIngredients.map((ing) => {
+              {ingredientsPager.pageItems.map((ing) => {
                 const baseEff = EFFECTS[ing.baseEffect];
                 const reactCount = Object.keys(ing.reactions).length;
                 return (
@@ -817,7 +975,7 @@ export function AtlasSectionPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--border-hairline)] text-sm">
-                    {filteredIngredients.map((ing) => {
+                    {ingredientsPager.pageItems.map((ing) => {
                       const baseEff = EFFECTS[ing.baseEffect];
                       const reactCount = Object.keys(ing.reactions).length;
                       return (
@@ -869,6 +1027,18 @@ export function AtlasSectionPage() {
                 </table>
               </div>
             </div>
+
+            <Pagination
+              page={ingredientsPager.page}
+              totalPages={ingredientsPager.totalPages}
+              totalItems={ingredientsPager.totalItems}
+              pageSize={ingredientsPager.pageSize}
+              startIndex={ingredientsPager.startIndex}
+              endIndex={ingredientsPager.endIndex}
+              onPageChange={ingredientsPager.setPage}
+              itemLabel="bahan"
+              scrollToId="ingredients"
+            />
           </section>
 
           {/* 35 Effects Filterable Table */}
@@ -904,7 +1074,7 @@ export function AtlasSectionPage() {
 
             {/* Mobile Effects List */}
             <div className="md:hidden atlas-surface rounded-xl divide-y divide-[var(--border-hairline)]">
-              {filteredEffects.map((e) => (
+              {effectsPager.pageItems.map((e) => (
                 <Link
                   key={e.slug}
                   to={`/atlas/effects/${e.slug}`}
@@ -947,7 +1117,7 @@ export function AtlasSectionPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--border-hairline)] text-sm">
-                    {filteredEffects.map((e) => (
+                    {effectsPager.pageItems.map((e) => (
                       <tr key={e.slug} className="hover:bg-[var(--bg-subtle)] transition">
                         <td className="py-3 px-4 whitespace-nowrap">
                           <Link
@@ -997,6 +1167,18 @@ export function AtlasSectionPage() {
                 </table>
               </div>
             </div>
+
+            <Pagination
+              page={effectsPager.page}
+              totalPages={effectsPager.totalPages}
+              totalItems={effectsPager.totalItems}
+              pageSize={effectsPager.pageSize}
+              startIndex={effectsPager.startIndex}
+              endIndex={effectsPager.endIndex}
+              onPageChange={effectsPager.setPage}
+              itemLabel="efek"
+              scrollToId="effects"
+            />
           </section>
         </div>
       )}
@@ -1030,119 +1212,12 @@ export function AtlasSectionPage() {
               const items = filteredEquipment.filter((i) => i.group === group);
               if (items.length === 0 && q) return null;
               return (
-                <section key={group} className="space-y-3">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <h2 className="font-display text-lg sm:text-xl font-bold atlas-text">{group}</h2>
-                    <span className="text-xs font-mono atlas-muted">{items.length} item</span>
-                  </div>
-
-                  {/* Mobile Equipment List */}
-                  <div className="md:hidden atlas-surface rounded-xl divide-y divide-[var(--border-hairline)]">
-                    {items.map((item) => (
-                      <Link
-                        key={item.slug}
-                        to={`/atlas/equipment/${item.slug}`}
-                        className="block p-3.5 space-y-2 hover:bg-[var(--bg-subtle)] transition"
-                      >
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="flex items-center gap-3 min-w-0">
-                            <AssetImage slug={item.slug} label={item.name} boxClass="w-9 h-9 rounded-lg text-[11px]" />
-                            <div className="min-w-0">
-                              <div className="flex items-center gap-1.5 flex-wrap">
-                                <span className="font-display font-bold text-sm atlas-text">{item.name}</span>
-                                {item.patchBadge && (
-                                  <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold atlas-pill-accent">
-                                    {item.patchBadge}
-                                  </span>
-                                )}
-                              </div>
-                              <div className="text-xs atlas-muted mt-0.5">
-                                {item.shopName} · {item.unlockRank}
-                              </div>
-                            </div>
-                          </div>
-                          <span className="font-mono text-xs font-bold atlas-text shrink-0 tabular-nums">
-                            {item.price}
-                          </span>
-                        </div>
-                        <p className="text-xs atlas-text-2 leading-relaxed">{item.summary}</p>
-                        <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-mono font-semibold ${paymentPillClass(item.payment)}`}>
-                          {item.payment}
-                        </span>
-                      </Link>
-                    ))}
-                  </div>
-
-                  <div className="hidden md:block atlas-surface rounded-xl overflow-hidden">
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-left border-collapse min-w-[640px]">
-                        <thead>
-                          <tr className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[11px] font-mono uppercase tracking-wider atlas-muted">
-                            <th className="py-3 px-4 font-semibold">Peralatan</th>
-                            <th className="py-3 px-4 font-semibold">Harga</th>
-                            <th className="py-3 px-4 font-semibold">Toko</th>
-                            <th className="py-3 px-4 font-semibold">Bayar</th>
-                            <th className="py-3 px-4 font-semibold">Unlock</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-[var(--border-hairline)] text-sm">
-                          {items.map((item) => (
-                            <tr key={item.slug} className="hover:bg-[var(--bg-subtle)] transition">
-                              <td className="py-3 px-4">
-                                <Link
-                                  to={`/atlas/equipment/${item.slug}`}
-                                  className="inline-flex items-center gap-3 group"
-                                >
-                                  <AssetImage
-                                    slug={item.slug}
-                                    label={item.name}
-                                    boxClass="w-8 h-8 rounded-lg text-[11px]"
-                                  />
-                                  <div className="min-w-0">
-                                    <div className="flex items-center gap-2 flex-wrap">
-                                      <span className="font-semibold atlas-text group-hover:text-[var(--accent)] transition">
-                                        {item.name}
-                                      </span>
-                                      {item.patchBadge && (
-                                        <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold atlas-pill-accent">
-                                          {item.patchBadge}
-                                        </span>
-                                      )}
-                                    </div>
-                                    <div className="text-xs atlas-muted line-clamp-1 mt-0.5">
-                                      {item.summary}
-                                    </div>
-                                  </div>
-                                </Link>
-                              </td>
-                              <td className="py-3 px-4 font-mono text-xs font-semibold atlas-text whitespace-nowrap tabular-nums">
-                                {item.price}
-                              </td>
-                              <td className="py-3 px-4 text-xs whitespace-nowrap">
-                                <Link
-                                  to={`/atlas/shops/${item.shopSlug}`}
-                                  className="text-[var(--accent)] hover:underline"
-                                >
-                                  {item.shopName}
-                                </Link>
-                              </td>
-                              <td className="py-3 px-4 whitespace-nowrap">
-                                <span
-                                  className={`px-2 py-0.5 rounded text-[11px] font-mono font-semibold ${paymentPillClass(item.payment)}`}
-                                >
-                                  {item.payment}
-                                </span>
-                              </td>
-                              <td className="py-3 px-4 text-xs atlas-muted whitespace-nowrap">
-                                {item.unlockRank}
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-                </section>
+                <EquipmentGroupSection
+                  key={group}
+                  group={group}
+                  items={items}
+                  resetKey={`${sectionId}-${q}-${equipFilter}`}
+                />
               );
             })}
           </div>

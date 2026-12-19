@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { AssetImage } from '../../components/ui/AssetImage';
+import { Pagination, usePagination } from '../../components/ui/Pagination';
 import { EFFECT_LIST, EFFECTS } from '../../data/effects';
 import { BASE_PRODUCTS, getBaseProduct } from '../../data/products';
 import { DISTRICTS } from '../../data/world';
@@ -75,6 +76,12 @@ export function SolverSubView({ onLoadedToLab }: SolverSubViewProps) {
       (e) => e.name.toLowerCase().includes(q) || e.tier.toLowerCase().includes(q)
     );
   }, [effectSearch]);
+
+  const resultsPager = usePagination(
+    results,
+    10,
+    `${effectiveMode}-${base.id}-${maxStepsProfit}-${maxStepsTarget}-${solverTargetEffects.join('|')}`
+  );
 
   const toggleTargetEffect = (name: string) => {
     const exists = solverTargetEffects.includes(name);
@@ -322,7 +329,7 @@ export function SolverSubView({ onLoadedToLab }: SolverSubViewProps) {
       </div>
 
       {/* Results List */}
-      <div className="space-y-3">
+      <div id="solver-results-list" className="scroll-mt-24 space-y-3">
         <div className="flex items-center justify-between">
           <h3 className="font-display font-bold text-base atlas-text">
             {effectiveMode === 'profit'
@@ -344,10 +351,13 @@ export function SolverSubView({ onLoadedToLab }: SolverSubViewProps) {
             </p>
           </div>
         ) : (
+          <>
           <div className="grid md:grid-cols-2 gap-3">
-            {results.map((res, idx) => (
+            {resultsPager.pageItems.map((res, idx) => {
+              const globalRank = resultsPager.startIndex + idx;
+              return (
               <div
-                key={`${res.ingredients.join('-')}-${idx}`}
+                key={`${res.ingredients.join('-')}-${globalRank}`}
                 className="p-4 rounded-2xl atlas-surface flex flex-col justify-between gap-3"
               >
                 <div className="space-y-2.5">
@@ -355,10 +365,10 @@ export function SolverSubView({ onLoadedToLab }: SolverSubViewProps) {
                     <div className="flex items-center gap-2">
                       <span
                         className={`w-6 h-6 rounded-lg font-mono text-xs font-bold flex items-center justify-center ${
-                          idx === 0 ? 'atlas-btn-accent' : 'atlas-elevated atlas-text-2'
+                          globalRank === 0 ? 'atlas-btn-accent' : 'atlas-elevated atlas-text-2'
                         }`}
                       >
-                        #{idx + 1}
+                        #{globalRank + 1}
                       </span>
                       <span className="font-mono text-xs font-semibold atlas-text-2">
                         {res.ingredients.length} Bahan • +{Math.round(res.totalMultiplier * 100)}%
@@ -445,8 +455,22 @@ export function SolverSubView({ onLoadedToLab }: SolverSubViewProps) {
                   </button>
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
+
+          <Pagination
+            page={resultsPager.page}
+            totalPages={resultsPager.totalPages}
+            totalItems={resultsPager.totalItems}
+            pageSize={resultsPager.pageSize}
+            startIndex={resultsPager.startIndex}
+            endIndex={resultsPager.endIndex}
+            onPageChange={resultsPager.setPage}
+            itemLabel="kombinasi"
+            scrollToId="solver-results-list"
+          />
+          </>
         )}
       </div>
     </div>
